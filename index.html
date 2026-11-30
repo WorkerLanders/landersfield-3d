@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>랜더스필드 3D 둘러보기</title>
+<meta name="description" content="인천SSG 랜더스필드 실측 모델을 자유 카메라로 둘러보는 페이지">
+<style>
+  :root {
+    --bg: #0d1014;
+    --panel: rgba(16, 19, 24, 0.84);
+    --panel-solid: #14181e;
+    --line: rgba(255, 255, 255, 0.10);
+    --text: #e9edf2;
+    --muted: #9aa4b0;
+    --accent: #e0263c;
+    --accent-soft: rgba(224, 38, 60, 0.18);
+    --ok: #3ec28f;
+    --radius: 10px;
+    --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 13px/1.45 var(--font); }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+  #view.locked { cursor: none; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* 위 막대 */
+  #topbar { position: fixed; top: 12px; left: 12px; display: flex; gap: 8px; align-items: center; z-index: 5; pointer-events: none; }
+  #topbar > * { pointer-events: auto; }
+  #menuBtn { width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); font-size: 17px; }
+  .title { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 12px; display: flex; gap: 10px; align-items: baseline; backdrop-filter: blur(8px); }
+  .title b { font-size: 14px; letter-spacing: -0.2px; }
+  .title .ver { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: #ff8a97; }
+
+  /* 왼쪽 패널 */
+  #panel { position: fixed; top: 58px; left: 12px; width: 292px; max-height: calc(100% - 70px); overflow-y: auto; z-index: 4;
+           background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(8px);
+           padding: 4px 14px 14px; scrollbar-width: thin; }
+  #panel.hidden { display: none; }
+  #panel section { padding-top: 12px; }
+  #panel section + section { border-top: 1px solid var(--line); margin-top: 12px; }
+  #panel h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn { border: 1px solid var(--line); background: rgba(255,255,255,0.04); border-radius: 8px; padding: 7px 8px; text-align: left; line-height: 1.25; }
+  .btn:hover { background: rgba(255,255,255,0.09); }
+  .btn kbd { float: right; color: var(--muted); font: 11px var(--font); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); text-align: center; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; padding: 7px; }
+  .seg button.on { background: var(--accent); font-weight: 600; }
+  .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .row label { color: var(--muted); min-width: 52px; }
+  .row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .row .val { min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  select { width: 100%; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .seat { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; }
+  .seat + .btn { margin-top: 8px; width: 100%; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; padding: 2px 0; }
+  .checks input { accent-color: var(--accent); }
+  .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .wide { width: 100%; margin-top: 8px; }
+
+  /* 도움말·좌표 */
+  #help { position: fixed; right: 12px; top: 12px; z-index: 4; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 10px 14px; backdrop-filter: blur(8px); max-width: 300px; }
+  #help.hidden { display: none; }
+  #help h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  #help table { border-collapse: collapse; }
+  #help td { padding: 2px 0; vertical-align: top; }
+  #help td:first-child { padding-right: 12px; white-space: nowrap; }
+  kbd.k { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 11px/17px var(--font); text-align: center; background: rgba(255,255,255,0.05); }
+  .touch-only { display: none; }
+  #hud { position: fixed; right: 12px; bottom: 12px; z-index: 4; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+         padding: 6px 10px; font-variant-numeric: tabular-nums; color: var(--muted); backdrop-filter: blur(8px); text-align: right; }
+  #hud b { color: var(--text); font-weight: 500; }
+  #cross { position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; z-index: 3; pointer-events: none; display: none; }
+  #cross::before, #cross::after { content: ""; position: absolute; background: rgba(255,255,255,0.8); }
+  #cross::before { left: 6px; top: 0; width: 2px; height: 14px; }
+  #cross::after { top: 6px; left: 0; height: 2px; width: 14px; }
+  #view.locked ~ #cross { display: block; }
+  #toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 6; background: var(--panel-solid); border: 1px solid var(--line);
+           border-radius: 99px; padding: 7px 16px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  #toast.show { opacity: 1; }
+
+  /* 터치 */
+  #joy { position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35);
+         background: rgba(0,0,0,0.15); z-index: 3; display: none; pointer-events: none; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+  #touchUD { position: fixed; right: 16px; bottom: 74px; z-index: 4; display: none; flex-direction: column; gap: 10px; }
+  #touchUD button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); font-size: 18px; touch-action: none; }
+
+  /* 불러오기 */
+  #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1b2230, #0b0d11 70%); }
+  #loading .box { width: min(420px, calc(100% - 32px)); }
+  #loading h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.4px; }
+  #loading p { margin: 0 0 18px; color: var(--muted); }
+  .bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #loadText { margin-top: 10px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+  #loading.error .bar i { background: #888; }
+
+  @media (pointer: coarse) {
+    .touch-only { display: revert; }
+    .mouse-only, .btn kbd { display: none; }
+  }
+  @media (max-width: 640px) {
+    #panel { left: 8px; right: 8px; width: auto; top: 54px; max-height: 60%; }
+    #topbar { left: 8px; top: 8px; }
+    #help { left: 8px; right: 8px; top: auto; bottom: 54px; max-width: none; }
+    #hud { right: 8px; bottom: 8px; font-size: 11px; }
+    .title .ver { display: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+} }
+</script>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="cross"></div>
+
+<div id="topbar">
+  <button id="menuBtn" title="메뉴 (M)" aria-label="메뉴">☰</button>
+  <div class="title"><b>인천SSG 랜더스필드</b><span class="ver" id="ver"></span><span class="badge" id="modeBadge">비행</span></div>
+</div>
+
+<aside id="panel">
+  <section>
+    <h3>시점</h3>
+    <div class="grid" id="presets"></div>
+  </section>
+  <section>
+    <h3>내 자리에서 보기</h3>
+    <div class="seat">
+      <select id="seatBlock" aria-label="블록"></select>
+      <select id="seatRow" aria-label="열"></select>
+      <select id="seatNo" aria-label="번호"></select>
+    </div>
+    <button class="btn primary" id="seatGo">이 자리에 앉기</button>
+    <p class="note" id="seatNote">좌석 번호 표(등판 뒤 번호) 기준, 앉은 눈높이로 옮깁니다.</p>
+  </section>
+  <section>
+    <h3>이동</h3>
+    <div class="seg" id="modeSeg"><button data-mode="fly" class="on">비행</button><button data-mode="walk">걷기</button></div>
+    <div class="row"><label for="speed">속도</label><input type="range" id="speed" min="0" max="100" value="45"><span class="val" id="speedVal"></span></div>
+    <p class="note" id="walkNote">걷기: 중력·충돌이 켜지고 계단을 오를 수 있습니다.</p>
+  </section>
+  <section>
+    <h3>보이기</h3>
+    <div class="checks" id="layers"></div>
+  </section>
+  <section>
+    <h3>빛</h3>
+    <div class="row"><label for="sunAz">해 방위</label><input type="range" id="sunAz" min="60" max="300" value="245"><span class="val" id="sunAzVal"></span></div>
+    <div class="row"><label for="sunEl">해 높이</label><input type="range" id="sunEl" min="2" max="80" value="32"><span class="val" id="sunElVal"></span></div>
+    <div class="row"><label for="quality">화질</label><select id="quality"><option value="high">높음</option><option value="mid" selected>보통</option><option value="low">낮음 (그림자 끔)</option></select></div>
+  </section>
+  <section>
+    <button class="btn wide" id="copyLink">지금 시점 링크 복사</button>
+    <p class="note" id="info"></p>
+  </section>
+</aside>
+
+<div id="help">
+  <h3>조작</h3>
+  <table class="mouse-only">
+    <tr><td>클릭</td><td>마우스 잠금 (<kbd class="k">Esc</kbd> 풀기) · 드래그로 둘러보기</td></tr>
+    <tr><td><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd></td><td>앞·왼쪽·뒤·오른쪽</td></tr>
+    <tr><td><kbd class="k">E</kbd> <kbd class="k">Q</kbd></td><td>위 · 아래 (걷기: <kbd class="k">Space</kbd> 점프)</td></tr>
+    <tr><td><kbd class="k">Shift</kbd> <kbd class="k">Ctrl</kbd></td><td>빠르게 · 천천히, 휠: 기본 속도</td></tr>
+    <tr><td><kbd class="k">G</kbd></td><td>비행 ↔ 걷기</td></tr>
+    <tr><td><kbd class="k">1</kbd>~<kbd class="k">9</kbd></td><td>시점 바로가기</td></tr>
+    <tr><td><kbd class="k">M</kbd> <kbd class="k">H</kbd></td><td>메뉴 · 이 도움말 숨기기</td></tr>
+  </table>
+  <table class="touch-only">
+    <tr><td>왼쪽 아래 끌기</td><td>이동</td></tr>
+    <tr><td>나머지 끌기</td><td>둘러보기</td></tr>
+    <tr><td>▲ ▼</td><td>위·아래 (걷기: ▲ 점프)</td></tr>
+  </table>
+</div>
+
+<div id="hud"><span id="pos"></span><br><span id="fps"></span></div>
+<div id="joy"><i></i></div>
+<div id="touchUD"><button id="upBtn" aria-label="위로">▲</button><button id="downBtn" aria-label="아래로">▼</button></div>
+<div id="toast"></div>
+
+<div id="loading">
+  <div class="box">
+    <h1>랜더스필드 3D 둘러보기</h1>
+    <p>Blender 실측 모델을 불러오는 중입니다.</p>
+    <div class="bar"><i id="loadBar"></i></div>
+    <div id="loadText">준비 중…</div>
+  </div>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+ "version": "v61",
+ "blend": "landers_v61_skytable.blend",
+ "generated": "2026-11-30 16:52",
+ "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
+ "files": [
+  {
+   "name": "Field",
+   "file": "Field.glb",
+   "bytes": 79436,
+   "tris": 6172,
+   "objects": 13
+  },
+  {
+   "name": "Logos",
+   "file": "Logos.glb",
+   "bytes": 862320,
+   "tris": 2386,
+   "objects": 18
+  },
+  {
+   "name": "Fence",
+   "file": "Fence.glb",
+   "bytes": 35328,
+   "tris": 4062,
+   "objects": 7
+  },
+  {
+   "name": "Stands",
+   "file": "Stands.glb",
+   "bytes": 1080648,
+   "tris": 180358,
+   "objects": 39
+  },
+  {
+   "name": "Structures",
+   "file": "Structures.glb",
+   "bytes": 638496,
+   "tris": 70554,
+   "objects": 12
+  },
+  {
+   "name": "Details",
+   "file": "Details.glb",
+   "bytes": 7395616,
+   "tris": 1091482,
+   "objects": 61
+  },
+  {
+   "name": "Exterior",
+   "file": "Exterior.glb",
+   "bytes": 314496,
+   "tris": 38702,
+   "objects": 22
+  },
+  {
+   "name": "Entrances",
+   "file": "Entrances.glb",
+   "bytes": 1265588,
+   "tris": 177232,
+   "objects": 34
+  }
+ ]
+}
