@@ -30,6 +30,10 @@ const PRESETS = [
   { name: '1루 응원석 3B', seat: ['3B', 'H'] },
   { name: '4층 홈 뒤 410B', seat: ['410B', 'J'] },
   { name: '외야 좌익 110B', seat: ['110B', 'E'] },
+  { name: '그린존 · 크리스피크림', pos: [132.0, 63.2, 15.0], yaw: -66, pitch: 3 },
+  { name: '빅보드 밑 · 가챠/만두', pos: [147.86, 19.2, 14.75], yaw: 58, pitch: -2 },
+  { name: '외야 7 GATE · 자담', pos: [144.76, -14.4, 14.75], yaw: 44, pitch: -2 },
+  { name: '우익 푸드코트 · 26번', pos: [68.0, -28.0, 21.0], yaw: -48, pitch: -8 },
 ];
 
 // ---------- 렌더러·장면 ----------
@@ -186,9 +190,9 @@ function fixMaterial(mesh) {
     m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true;
     mesh.castShadow = false;
   }
-  if (/^M_Logo_(BigBoard|Backstop_LED)/.test(n) && m.map) {
+  if (/^M_Logo_(BigBoard|Backstop_LED|LineScore413)/.test(n) && m.map) {
     m.emissiveMap = m.map; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.9;
-  } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel') {
+  } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel' || n === 'M_LineScore_Led' || n === 'M_Clock_Orange') {
     m.emissive.copy(m.color); m.emissiveIntensity = 1.0;
   }
 }
@@ -212,7 +216,7 @@ async function loadAll() {
       ? `내려받는 중 ${(sum / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
       : `압축 푸는 중 ${decoded} / ${manifest.files.length}`;
   };
-  const seatsP = fetch('data/seats.json').then((r) => r.json()).catch(() => null);
+  const seatsP = fetch(`data/seats.json?v=${manifest.version}`).then((r) => r.json()).catch(() => null);
   await Promise.all(manifest.files.map((f) => new Promise((resolve, reject) => {
     loader.load(`models/${f.file}?v=${manifest.version}`, (gltf) => {
       const g = gltf.scene;
