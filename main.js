@@ -11,7 +11,11 @@ const DEG = Math.PI / 180;
 const $ = (id) => document.getElementById(id);
 const fromBlender = (x, y, z) => new THREE.Vector3(x, z, -y);
 const fromUE = (x, y, z) => new THREE.Vector3(x / 100, z / 100, y / 100);
-const FIELD_AZIMUTH = 174.1;   // 중견수 방향(+X) 방위각 (specs.md 0장)
+// 인천SSG랜더스필드 실제 지리 좌표 및 방위 (구글 지도 Zoom 19 위성사진 · specs.md 1장 검증)
+const STADIUM_LAT = 37.437226;     // 홈플레이트 위도 (북위 °)
+const STADIUM_LON = 126.693239;    // 홈플레이트 경도 (동경 °)
+const STADIUM_TZ = 9;              // 한국표준시 KST (UTC+9, 기준 경선 135°E)
+const FIELD_AZIMUTH = 174.1;       // 홈→중견수(+X) 진북 기준 시계방향 방위각 (거의 정남 · 3루 84.1° 동 · 1루 264.1° 서)
 
 const LAYER_NAMES = {
   Field: '그라운드', Logos: '로고·광고', Fence: '펜스', Stands: '관중석 바닥',
@@ -34,6 +38,8 @@ const PRESETS = [
   { name: '빅보드 밑 · 가챠/만두', pos: [147.86, 19.2, 14.75], yaw: 58, pitch: -2 },
   { name: '외야 7 GATE · 자담', pos: [144.76, -14.4, 14.75], yaw: 44, pitch: -2 },
   { name: '우익 푸드코트 · 26번', pos: [68.0, -28.0, 21.0], yaw: -48, pitch: -8 },
+  { name: '1루 2층 스타벅스', pos: [20.5, -93.16, 14.75], yaw: -123.4, pitch: 0.7 },
+  { name: '4층 게이트 · 보조계단', pos: [-20.08, 24.1, 27.5], yaw: 117.6, pitch: -15.6 },
 ];
 
 // ---------- 렌더러·장면 ----------
@@ -50,20 +56,21 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 6000);
 camera.rotation.order = 'YXZ';
 
-// 하늘: 해 높이에 따라 색이 바뀌는 그라데이션 + 해 둘레 빛 (물리 하늘은 해가 높으면 회색으로 바램)
+// 하늘: 해 높이에 따라 낮·노을·박명·밤으로 바뀌는 그라데이션 + 해 둘레 빛
 const skyMat = new THREE.ShaderMaterial({
   uniforms: {
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, zenith: { value: new THREE.Color() },
-    horizon: { value: new THREE.Color() }, sunColor: { value: new THREE.Color() }, groundCol: { value: new THREE.Color(0.22, 0.22, 0.22) },
+    horizon: { value: new THREE.Color() }, sunColor: { value: new THREE.Color() },
+    sunDisc: { value: 1.0 }, sunGlow: { value: 1.0 },
   },
   vertexShader: `varying vec3 vDir;
     void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vDir = wp.xyz - cameraPosition;
       gl_Position = projectionMatrix * viewMatrix * wp; gl_Position.z = gl_Position.w; }`,
-  fragmentShader: `uniform vec3 sunDir, zenith, horizon, sunColor, groundCol; varying vec3 vDir;
+  fragmentShader: `uniform vec3 sunDir, zenith, horizon, sunColor; uniform float sunDisc, sunGlow; varying vec3 vDir;
     void main() { vec3 d = normalize(vDir); float h = d.y;
       vec3 col = h > 0.0 ? mix(horizon, zenith, pow(h, 0.5)) : horizon;
       float s = max(dot(d, sunDir), 0.0);
-      col += sunColor * (pow(s, 1500.0) * 30.0 + pow(s, 16.0) * 0.35 + pow(s, 3.0) * 0.08);
+      col += sunColor * (pow(s, 1500.0) * 30.0 * sunDisc + pow(s, 16.0) * 0.35 * sunGlow + pow(s, 3.0) * 0.08 * sunGlow);
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
     }`,
@@ -90,6 +97,23 @@ sun.shadow.normalBias = 0.05;
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6b5a48, 0.2);
 scene.add(hemi);
+
+// 야간 경기 조명(외야 좌·우 조명탑 + 내야 지붕 투광등) — 해가 질 때 서서히 켜짐
+const nightTarget = new THREE.Object3D();
+nightTarget.position.copy(fromBlender(42, 0, 0));
+scene.add(nightTarget);
+const nightLights = [
+  [fromBlender(122, 68, 44), 0.72, 0xf2f6ff],
+  [fromBlender(128, -56, 44), 0.72, 0xf2f6ff],
+  [fromBlender(-45, 0, 36), 0.62, 0xfff8ee],
+].map(([p, maxI, col]) => {
+  const l = new THREE.DirectionalLight(col, 0);
+  l.position.copy(p);
+  l.target = nightTarget;
+  scene.add(l);
+  return { light: l, maxI };
+});
+const lampMats = [];   // M_Light_Panel 등 야간 발광 연동 재질
 
 const root = new THREE.Group();
 root.scale.setScalar(0.01);
@@ -123,30 +147,220 @@ function forward(v = new THREE.Vector3()) {
   return v.set(cp * Math.cos(state.yaw), Math.sin(state.pitch), -cp * Math.sin(state.yaw));
 }
 
-// ---------- 해 ----------
-function updateSun() {
-  const az = +$('sunAz').value, el = +$('sunEl').value;
-  const ys = (FIELD_AZIMUTH - az) * DEG, e = el * DEG;
-  const dir = fromBlender(Math.cos(e) * Math.cos(ys), Math.cos(e) * Math.sin(ys), Math.sin(e)).normalize();
+// ---------- 해 (인천 실제 위도·경도·KST 천문 궤적) ----------
+const DIR8 = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+const STADIUM_SIDE8 = ['외야·빅보드', '우익·1루', '1루', '1루·홈', '홈 뒤', '3루·홈', '3루', '좌익·3루'];
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const dir8 = (az) => DIR8[Math.round((((az % 360) + 360) % 360) / 45) % 8];
+const stadiumSide = (az) => {
+  const rel = (((az - FIELD_AZIMUTH) % 360) + 360) % 360;
+  return STADIUM_SIDE8[Math.round(rel / 45) % 8];
+};
+const fmtHM = (min) => {
+  const m = ((Math.round(min) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+
+function parseDateParts(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+  if (!m) return { y: 2026, mo: 6, d: 21 };
+  return { y: +m[1], mo: +m[2], d: +m[3] };
+}
+function dayOfYear(y, mo, d) {
+  return Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
+}
+
+// NOAA 정밀 태양 위치 계산 (진북 0° 시계방향 방위각, 대기굴절 보정 고도각)
+function solarPosition(dateStr, minutesKST) {
+  const { y, mo, d } = parseDateParts(dateStr);
+  const doy = dayOfYear(y, mo, d);
+  const gamma = (2 * Math.PI / 365) * (doy - 1 + (minutesKST / 60 - 12) / 24);
+  const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+    - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+    - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+    - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  const timeOffset = eqtime + 4 * STADIUM_LON - 60 * STADIUM_TZ;
+  const tst = minutesKST + timeOffset;
+  const ha = (tst / 4 - 180) * DEG;
+  const lat = STADIUM_LAT * DEG;
+  const E = -Math.cos(decl) * Math.sin(ha);
+  const N = Math.sin(decl) * Math.cos(lat) - Math.cos(decl) * Math.sin(lat) * Math.cos(ha);
+  const U = Math.sin(decl) * Math.sin(lat) + Math.cos(decl) * Math.cos(lat) * Math.cos(ha);
+  const az = ((Math.atan2(E, N) / DEG) + 360) % 360;
+  const elTrue = Math.asin(Math.max(-1, Math.min(1, U))) / DEG;
+  // 지평선 부근 표준 대기 굴절 보정 (일출·일몰 시 el ≈ 0°)
+  let refr = 0;
+  if (elTrue > -0.575) {
+    if (elTrue > 85) refr = 0;
+    else if (elTrue > 5) {
+      const te = Math.tan(elTrue * DEG);
+      refr = (58.1 / te - 0.07 / (te ** 3) + 0.000086 / (te ** 5)) / 3600;
+    } else {
+      refr = (1735 + elTrue * (-518.2 + elTrue * (103.4 + elTrue * (-12.79 + elTrue * 0.711)))) / 3600;
+    }
+  } else {
+    refr = (-20.774 / Math.tan(elTrue * DEG)) / 3600;
+  }
+  const el = elTrue > -2 ? elTrue + Math.max(0, Math.min(0.65, refr)) : elTrue;
+  return { az, el, elTrue, eqtime, decl };
+}
+
+// 해당 날짜의 일출·남중·일몰 시각(분 KST) 및 방위·고도 계산 (공식 기준 진고도 -0.833°)
+function sunEvents(dateStr) {
+  const lat = STADIUM_LAT * DEG;
+  const ref = solarPosition(dateStr, 750);
+  const noonMin = 720 - 4 * STADIUM_LON - ref.eqtime + 60 * STADIUM_TZ;
+  const noonPos = solarPosition(dateStr, noonMin);
+  const cosHa = (Math.sin(-0.833 * DEG) - Math.sin(lat) * Math.sin(ref.decl)) / (Math.cos(lat) * Math.cos(ref.decl));
+  const haDeg = Math.acos(Math.max(-1, Math.min(1, cosHa))) / DEG;
+  let riseMin = noonMin - haDeg * 4;
+  let setMin = noonMin + haDeg * 4;
+  // 일출·일몰 시각에서 1회 보정해 정밀도 향상
+  for (let i = 0; i < 2; i++) {
+    const r = solarPosition(dateStr, riseMin);
+    const rNoon = 720 - 4 * STADIUM_LON - r.eqtime + 60 * STADIUM_TZ;
+    const rHa = Math.acos(Math.max(-1, Math.min(1, (Math.sin(-0.833 * DEG) - Math.sin(lat) * Math.sin(r.decl)) / (Math.cos(lat) * Math.cos(r.decl))))) / DEG;
+    riseMin = rNoon - rHa * 4;
+    const s = solarPosition(dateStr, setMin);
+    const sNoon = 720 - 4 * STADIUM_LON - s.eqtime + 60 * STADIUM_TZ;
+    const sHa = Math.acos(Math.max(-1, Math.min(1, (Math.sin(-0.833 * DEG) - Math.sin(lat) * Math.sin(s.decl)) / (Math.cos(lat) * Math.cos(s.decl))))) / DEG;
+    setMin = sNoon + sHa * 4;
+  }
+  const risePos = solarPosition(dateStr, riseMin);
+  const setPos = solarPosition(dateStr, setMin);
+  return { riseMin, riseAz: risePos.az, noonMin, noonEl: noonPos.el, setMin, setAz: setPos.az };
+}
+
+const sunState = {
+  mode: 'real', date: '2026-06-21', minutes: 990, az: 273, el: 36,
+  playing: false, quality: 'mid', lastEnvT: 0, lastEnvAz: -999, lastEnvEl: -999,
+  evDate: '', ev: null,
+};
+function getSunEvents(dateStr) {
+  if (sunState.evDate !== dateStr || !sunState.ev) {
+    sunState.evDate = dateStr;
+    sunState.ev = sunEvents(dateStr);
+  }
+  return sunState.ev;
+}
+
+function updateCompass() {
+  const camAz = (((FIELD_AZIMUTH - state.yaw / DEG) % 360) + 360) % 360;
+  $('compassDial').setAttribute('transform', `rotate(${(-camAz).toFixed(1)} 34 34)`);
+  const sRad = sunState.az * DEG;
+  const sx = 34 + 26 * Math.sin(sRad);
+  const sy = 34 - 26 * Math.cos(sRad);
+  const dot = $('compassSun');
+  dot.setAttribute('cx', sx.toFixed(1));
+  dot.setAttribute('cy', sy.toFixed(1));
+  dot.setAttribute('fill', sunState.el > -1 ? '#ffd25a' : '#7a5230');
+  dot.setAttribute('opacity', sunState.el > -6 ? '1' : '0.45');
+  $('compassLabel').innerHTML = `<b>${Math.round(camAz)}°</b> ${dir8(camAz)}`;
+}
+
+function updateSun(fromAnim = false) {
+  let az, el, ev = null;
+  if (sunState.mode === 'real') {
+    sunState.date = $('sunDate').value || '2026-06-21';
+    if (!fromAnim) sunState.minutes = +$('sunTime').value;
+    const pos = solarPosition(sunState.date, sunState.minutes);
+    az = pos.az;
+    el = pos.el;
+    ev = getSunEvents(sunState.date);
+    $('sunTimeVal').textContent = fmtHM(sunState.minutes);
+    $('sunAz').value = Math.round(az);
+    $('sunEl').value = Math.max(-10, Math.min(85, Math.round(el)));
+  } else {
+    az = +$('sunAz').value;
+    el = +$('sunEl').value;
+  }
+  sunState.az = az;
+  sunState.el = el;
+
+  const ys = (FIELD_AZIMUTH - az) * DEG;
+  const eSky = el * DEG;
+  const skyDir = fromBlender(Math.cos(eSky) * Math.cos(ys), Math.cos(eSky) * Math.sin(ys), Math.sin(eSky)).normalize();
+  const eLight = Math.max(1.5, el) * DEG;
+  const lightDir = fromBlender(Math.cos(eLight) * Math.cos(ys), Math.cos(eLight) * Math.sin(ys), Math.sin(eLight)).normalize();
   const c = bounds.getCenter(new THREE.Vector3());
   sun.target.position.copy(c);
-  sun.position.copy(c).addScaledVector(dir, 600);
-  const t = Math.min(1, el / 25);   // 낮은 해는 주황빛·약하게, 하늘도 노을빛
-  sun.color.setRGB(1, 0.72 + 0.24 * t, 0.5 + 0.4 * t);
-  sun.intensity = 1.0 + 1.8 * t;
+  sun.position.copy(c).addScaledVector(lightDir, 600);
+
+  const day = clamp01(el / 25);              // 낮 푸른 하늘 비중
+  const twi = clamp01((el + 9) / 15);        // 밤(-9°) → 일출/일몰(+6°)
+  const above = clamp01((el + 1.2) / 4.2);   // 지평선 통과 시 직사광 부드러운 점멸
+  const night = clamp01((5 - el) / 10);      // 해질녘(+5°) → 야간(-5°) 조명탑 점등
+
+  sun.color.setRGB(1, 0.58 + 0.38 * day, 0.32 + 0.58 * day);
+  sun.intensity = (0.75 + 2.05 * day) * above;
+  sun.castShadow = (sunState.quality !== 'low') && above > 0.08;
+
+  // 야간 조명탑 라이트 및 환경광 전환
+  for (const nl of nightLights) nl.light.intensity = nl.maxI * night;
+  for (const m of lampMats) m.emissiveIntensity = 1.0 + 1.8 * night;
+  hemi.intensity = 0.2 + 0.14 * night;
+  hemi.color.setRGB(0.25 + 0.56 * twi, 0.32 + 0.56 * twi, 0.52 + 0.48 * twi);
+  hemi.groundColor.setRGB(0.14 + 0.28 * twi, 0.13 + 0.22 * twi, 0.16 + 0.12 * twi);
+  scene.environmentIntensity = 0.35 + 0.55 * twi;
+
   const u = skyMat.uniforms;
-  u.sunDir.value.copy(dir);
-  u.zenith.value.setRGB(0.05 + 0.05 * t, 0.12 + 0.13 * t, 0.32 + 0.3 * t);
-  u.horizon.value.setRGB(0.85 - 0.3 * t, 0.55 + 0.13 * t, 0.4 + 0.42 * t);
+  u.sunDir.value.copy(skyDir);
+  u.sunDisc.value = clamp01((el + 1.2) / 2.2);
+  u.sunGlow.value = clamp01((el + 7) / 11);
+  // 낮·노을·박명·밤 하늘색 보간
+  const zR = (0.012 + 0.04 * twi) + 0.05 * day;
+  const zG = (0.018 + 0.10 * twi) + 0.13 * day;
+  const zB = (0.055 + 0.26 * twi) + 0.31 * day;
+  const hR = (0.03 + 0.85 * twi) - 0.33 * day;
+  const hG = (0.04 + 0.46 * twi) + 0.18 * day;
+  const hB = (0.09 + 0.28 * twi) + 0.45 * day;
+  u.zenith.value.setRGB(zR, zG, zB);
+  u.horizon.value.setRGB(hR, hG, hB);
   u.sunColor.value.copy(sun.color);
   scene.fog.color.copy(u.horizon.value);
-  if (envRT) envRT.dispose();
-  envRT = pmrem.fromScene(envScene, 0, 0.1, 100);
-  scene.environment = envRT.texture;
-  const names = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
-  $('sunAzVal').textContent = `${az}° ${names[Math.round(az / 45) % 8]}`;
-  $('sunElVal').textContent = `${el}°`;
+
+  // 타임랩스 재생 중에는 PMREM 환경맵 갱신을 쓰로틀링해 부드러운 프레임 유지
+  const now = performance.now();
+  const movedDeg = Math.hypot(az - sunState.lastEnvAz, el - sunState.lastEnvEl);
+  if (!fromAnim || (now - sunState.lastEnvT > 110 && movedDeg > 1.2)) {
+    if (envRT) envRT.dispose();
+    envRT = pmrem.fromScene(envScene, 0, 0.1, 100);
+    scene.environment = envRT.texture;
+    sunState.lastEnvT = now;
+    sunState.lastEnvAz = az;
+    sunState.lastEnvEl = el;
+  }
+
+  $('sunAzVal').textContent = `${Math.round(az)}° ${dir8(az)}`;
+  $('sunElVal').textContent = `${el.toFixed(1)}°`;
+  if (ev) {
+    const phase = el > 0 ? `${stadiumSide(az)} 하늘` : (el > -6 ? '박명 · 조명탑 점등' : '야간 · 조명탑 점등');
+    $('sunInfo').innerHTML =
+      `현재 해: <b>${Math.round(az)}° ${dir8(az)}</b> (${phase}) · 고도 <b>${el.toFixed(1)}°</b><br>`
+      + `일출 <b>${fmtHM(ev.riseMin)}</b> (${stadiumSide(ev.riseAz)}) · 남중 <b>${fmtHM(ev.noonMin)}</b> (${ev.noonEl.toFixed(0)}°) · 일몰 <b>${fmtHM(ev.setMin)}</b> (${stadiumSide(ev.setAz)})<br>`
+      + `구장 실제 방위: 홈(북) → 외야(남 ${FIELD_AZIMUTH}°) · 3루 동 · 1루 서`;
+  }
+  updateCompass();
   renderer.shadowMap.needsUpdate = true;
+  markDirty();
+}
+
+function setSunMode(mode) {
+  sunState.mode = mode;
+  if (mode !== 'real' && sunState.playing) setSunPlay(false);
+  for (const b of $('sunModeSeg').children) b.classList.toggle('on', b.dataset.sunmode === mode);
+  $('sunRealBox').classList.toggle('hidden', mode !== 'real');
+  $('sunManualBox').classList.toggle('hidden', mode !== 'manual');
+  updateSun(false);
+}
+
+function setSunPlay(on) {
+  sunState.playing = on;
+  const btn = $('sunPlayBtn');
+  btn.classList.toggle('on', on);
+  btn.textContent = on ? '❚❚ 정지' : '▶ 재생';
+  if (!on) updateSun(false);   // 정지 시 최종 고품질 환경맵 1회 갱신
   markDirty();
 }
 
@@ -159,12 +373,13 @@ function fitShadow() {
 }
 
 function setQuality(q) {
+  sunState.quality = q;
   const dpr = devicePixelRatio || 1;
   const coarse = matchMedia('(pointer: coarse)').matches;
   renderer.setPixelRatio(q === 'high' ? Math.min(dpr, 2) : q === 'mid' ? Math.min(dpr, coarse ? 1.25 : 1.5) : Math.min(dpr, 1) * 0.85);
   const shadows = q !== 'low';
   const map = q === 'high' ? 8192 : coarse ? 2048 : 4096;
-  sun.castShadow = shadows;
+  sun.castShadow = shadows && sunState.el > -1;
   if (sun.shadow.map && sun.shadow.mapSize.x !== map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   sun.shadow.mapSize.set(map, map);
   renderer.shadowMap.needsUpdate = true;
@@ -192,8 +407,9 @@ function fixMaterial(mesh) {
   }
   if (/^M_Logo_(BigBoard|Backstop_LED|LineScore413)/.test(n) && m.map) {
     m.emissiveMap = m.map; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.9;
-  } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel' || n === 'M_LineScore_Led' || n === 'M_Clock_Orange') {
+  } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel' || n === 'M_LineScore_Led' || n === 'M_Clock_Orange' || n === 'M_Facade_PinkLight') {
     m.emissive.copy(m.color); m.emissiveIntensity = 1.0;
+    if (n === 'M_Light_Panel' && !lampMats.includes(m)) lampMats.push(m);
   }
 }
 
@@ -585,8 +801,49 @@ function updateSpeed() {
 $('speed').addEventListener('input', updateSpeed);
 $('menuBtn').addEventListener('click', () => $('panel').classList.toggle('hidden'));
 for (const b of $('modeSeg').children) b.addEventListener('click', () => setMode(b.dataset.mode));
-$('sunAz').addEventListener('input', updateSun);
-$('sunEl').addEventListener('input', updateSun);
+$('sunAz').addEventListener('input', () => updateSun(false));
+$('sunEl').addEventListener('input', () => updateSun(false));
+for (const b of $('sunModeSeg').children) b.addEventListener('click', () => setSunMode(b.dataset.sunmode));
+$('sunDate').addEventListener('change', () => {
+  const md = ($('sunDate').value || '').slice(5);
+  for (const b of $('seasonChips').children) b.classList.toggle('on', b.dataset.md === md);
+  updateSun(false);
+});
+for (const b of $('seasonChips').children) {
+  b.addEventListener('click', () => {
+    const y = ($('sunDate').value || '2026-06-21').slice(0, 4);
+    $('sunDate').value = `${y}-${b.dataset.md}`;
+    for (const o of $('seasonChips').children) o.classList.toggle('on', o === b);
+    updateSun(false);
+  });
+}
+$('sunTime').addEventListener('input', () => {
+  if (sunState.playing) setSunPlay(false);
+  updateSun(false);
+});
+for (const b of $('timeChips').children) {
+  if (b.id === 'sunPlayBtn') continue;
+  b.addEventListener('click', () => {
+    if (sunState.playing) setSunPlay(false);
+    const ev = sunEvents($('sunDate').value);
+    const t = b.dataset.t === 'rise' ? Math.round(ev.riseMin)
+      : b.dataset.t === 'noon' ? Math.round(ev.noonMin)
+      : b.dataset.t === 'set' ? Math.round(ev.setMin) : +b.dataset.t;
+    $('sunTime').value = Math.max(270, Math.min(1260, t));
+    updateSun(false);
+  });
+}
+$('sunPlayBtn').addEventListener('click', () => {
+  if (!sunState.playing) {
+    const ev = getSunEvents($('sunDate').value);
+    if (+$('sunTime').value >= Math.min(1250, ev.setMin + 35)) {
+      const startM = Math.max(270, Math.round(ev.riseMin - 15));
+      $('sunTime').value = startM;
+      sunState.minutes = startM;
+    }
+  }
+  setSunPlay(!sunState.playing);
+});
 $('quality').addEventListener('change', (e) => setQuality(e.target.value));
 $('copyLink').addEventListener('click', async () => {
   writeHash(true);
@@ -652,6 +909,16 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  if (sunState.playing && sunState.mode === 'real') {
+    const ev = getSunEvents(sunState.date);
+    const startM = Math.max(270, ev.riseMin - 20);
+    const endM = Math.min(1260, ev.setMin + 40);
+    let nextM = sunState.minutes + dt * 75;
+    if (nextM > endM) nextM = startM;
+    sunState.minutes = nextM;
+    $('sunTime').value = Math.round(nextM);
+    updateSun(true);
+  }
   const moved = update(dt);
   if (moved || dirty) {
     applyCamera();
@@ -659,7 +926,9 @@ function frame(now) {
     dirty = false;
     frames++;
     const p = state.pos;
-    $('pos').innerHTML = `X <b>${p.x.toFixed(1)}</b> Y <b>${(-p.z).toFixed(1)}</b> Z <b>${p.y.toFixed(1)}</b> m · 방향 <b>${(((state.yaw / DEG) % 360 + 360) % 360).toFixed(0)}°</b>`;
+    const camAz = (((FIELD_AZIMUTH - state.yaw / DEG) % 360) + 360) % 360;
+    $('pos').innerHTML = `X <b>${p.x.toFixed(1)}</b> Y <b>${(-p.z).toFixed(1)}</b> Z <b>${p.y.toFixed(1)}</b> m · 방위 <b>${Math.round(camAz)}° ${dir8(camAz)}</b>`;
+    updateCompass();
     hashT = now;
   }
   if (hashT && now - hashT > 500) { writeHash(); hashT = 0; }
@@ -669,8 +938,8 @@ function frame(now) {
   }
 }
 
-// 콘솔 점검용 (성능 재기·걷기 시험)
-window.__lf = { THREE, renderer, scene, camera, state, setMode, update, applyCamera, sitAt, goPreset };
+// 콘솔 점검용 (성능 재기·걷기·태양 궤적 시험)
+window.__lf = { THREE, renderer, scene, camera, state, sunState, solarPosition, sunEvents, setSunMode, setSunPlay, updateSun, setMode, update, applyCamera, sitAt, goPreset };
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;

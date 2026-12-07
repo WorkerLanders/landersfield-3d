@@ -65,6 +65,22 @@
   .checks input { accent-color: var(--accent); }
   .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
   .wide { width: 100%; margin-top: 8px; }
+  .hidden { display: none !important; }
+  input[type=date] { flex: 1; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; color: inherit; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .chips button { flex: 1 1 auto; border: 1px solid var(--line); background: rgba(255,255,255,0.04); border-radius: 6px; padding: 4px 5px; font-size: 11px; color: var(--text); white-space: nowrap; }
+  .chips button:hover { background: rgba(255,255,255,0.11); }
+  .chips button.on { background: var(--accent-soft); border-color: var(--accent); color: #ff9aa6; font-weight: 600; }
+  .chips button.play.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sun-info { margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.035); border: 1px solid var(--line); font-size: 11.5px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sun-info b { color: var(--text); font-weight: 500; }
+
+  /* 나침반 */
+  #compass { position: fixed; right: 12px; bottom: 58px; z-index: 4; width: 74px; padding: 5px 5px 4px; border-radius: var(--radius);
+             background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(8px); text-align: center; pointer-events: none; }
+  #compass svg { display: block; width: 62px; height: 62px; margin: 0 auto; }
+  #compassLabel { margin-top: 1px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.25; }
+  #compassLabel b { color: var(--text); font-weight: 600; }
 
   /* 도움말·좌표 */
   #help { position: fixed; right: 12px; top: 12px; z-index: 4; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
@@ -114,6 +130,8 @@
     #topbar { left: 8px; top: 8px; }
     #help { left: 8px; right: 8px; top: auto; bottom: 54px; max-width: none; }
     #hud { right: 8px; bottom: 8px; font-size: 11px; }
+    #compass { right: 8px; bottom: 48px; width: 64px; padding: 4px; }
+    #compass svg { width: 54px; height: 54px; }
     .title .ver { display: none; }
   }
 </style>
@@ -160,9 +178,32 @@
     <div class="checks" id="layers"></div>
   </section>
   <section>
-    <h3>빛</h3>
-    <div class="row"><label for="sunAz">해 방위</label><input type="range" id="sunAz" min="60" max="300" value="245"><span class="val" id="sunAzVal"></span></div>
-    <div class="row"><label for="sunEl">해 높이</label><input type="range" id="sunEl" min="2" max="80" value="32"><span class="val" id="sunElVal"></span></div>
+    <h3>해 · 빛 (인천 실제 방위)</h3>
+    <div class="seg" id="sunModeSeg"><button data-sunmode="real" class="on">실제 해</button><button data-sunmode="manual">직접 조절</button></div>
+    <div id="sunRealBox">
+      <div class="row"><label for="sunDate">날짜</label><input type="date" id="sunDate" value="2026-06-21"></div>
+      <div class="chips" id="seasonChips">
+        <button type="button" data-md="04-01">4월</button>
+        <button type="button" data-md="06-21" class="on">6월</button>
+        <button type="button" data-md="08-15">8월</button>
+        <button type="button" data-md="10-01">10월</button>
+        <button type="button" data-md="12-21">12월</button>
+      </div>
+      <div class="row"><label for="sunTime">시각</label><input type="range" id="sunTime" min="270" max="1260" step="1" value="990"><span class="val" id="sunTimeVal">16:30</span></div>
+      <div class="chips" id="timeChips">
+        <button type="button" data-t="rise">일출</button>
+        <button type="button" data-t="noon">남중</button>
+        <button type="button" data-t="840">14시</button>
+        <button type="button" data-t="1020">17시</button>
+        <button type="button" data-t="set">일몰</button>
+        <button type="button" id="sunPlayBtn" class="play">▶ 재생</button>
+      </div>
+      <div class="sun-info" id="sunInfo"></div>
+    </div>
+    <div id="sunManualBox" class="hidden">
+      <div class="row"><label for="sunAz">해 방위</label><input type="range" id="sunAz" min="0" max="360" value="273"><span class="val" id="sunAzVal"></span></div>
+      <div class="row"><label for="sunEl">해 높이</label><input type="range" id="sunEl" min="-10" max="85" value="36"><span class="val" id="sunElVal"></span></div>
+    </div>
     <div class="row"><label for="quality">화질</label><select id="quality"><option value="high">높음</option><option value="mid" selected>보통</option><option value="low">낮음 (그림자 끔)</option></select></div>
   </section>
   <section>
@@ -189,6 +230,22 @@
   </table>
 </div>
 
+<div id="compass" title="진북(N) 기준 실시간 나침반 · 노란 점은 현재 태양 방향">
+  <svg viewBox="0 0 68 68" aria-hidden="true">
+    <circle cx="34" cy="34" r="29" fill="rgba(0,0,0,0.28)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+    <polygon points="34,2 30.8,8.5 37.2,8.5" fill="#e0263c"/>
+    <g id="compassDial">
+      <path d="M34,34 L47.2,44.7 A17,17 0 0,1 23.3,47.2 Z" fill="rgba(62,194,143,0.22)" stroke="rgba(62,194,143,0.55)" stroke-width="0.8"/>
+      <text x="34" y="16" text-anchor="middle" fill="#ff6b7a" font-size="9.5" font-weight="700">N</text>
+      <text x="55" y="37" text-anchor="middle" fill="#cfd6df" font-size="8.5" font-weight="600">E</text>
+      <text x="34" y="59" text-anchor="middle" fill="#cfd6df" font-size="8.5" font-weight="600">S</text>
+      <text x="13" y="37" text-anchor="middle" fill="#cfd6df" font-size="8.5" font-weight="600">W</text>
+      <circle cx="34" cy="34" r="2.2" fill="rgba(255,255,255,0.55)"/>
+      <circle id="compassSun" cx="8" cy="34" r="4.2" fill="#ffd25a" stroke="#14181e" stroke-width="1.2"/>
+    </g>
+  </svg>
+  <div id="compassLabel"><b>174°</b> 남</div>
+</div>
 <div id="hud"><span id="pos"></span><br><span id="fps"></span></div>
 <div id="joy"><i></i></div>
 <div id="touchUD"><button id="upBtn" aria-label="위로">▲</button><button id="downBtn" aria-label="아래로">▼</button></div>
