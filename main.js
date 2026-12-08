@@ -45,7 +45,9 @@ const PRESETS = [
 // ---------- 렌더러·장면 ----------
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
-renderer.setSize(innerWidth, innerHeight);
+// 캔버스 크기는 CSS(화면 전체)가 정하고, 그리는 해상도만 맞춘다 — 인라인 px 크기를 박으면
+// 휴대폰을 돌릴 때 옛 크기가 남아 화면이 늘어나거나 iOS가 확대된 채로 남는다 (fitView 참고)
+renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
@@ -850,9 +852,12 @@ $('copyLink').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(location.href); toast('시점 링크를 복사했습니다'); }
   catch { toast('복사가 막혀 있어 주소창의 링크를 쓰세요'); }
 });
-if (innerWidth <= 640) { $('panel').classList.add('hidden'); $('help').classList.add('hidden'); }
+if (isCompact()) { $('panel').classList.add('hidden'); $('help').classList.add('hidden'); }
 
-function closePanelIfNarrow() { if (innerWidth <= 640) $('panel').classList.add('hidden'); }
+// 휴대폰(세로·가로 모두) 또는 좁은 창: 메뉴가 화면을 많이 가린다
+function isPhone() { return matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 500; }
+function isCompact() { return innerWidth <= 640 || isPhone(); }
+function closePanelIfNarrow() { if (isCompact()) $('panel').classList.add('hidden'); }
 
 let toastTimer = 0;
 function toast(msg) {
@@ -941,12 +946,48 @@ function frame(now) {
 // 콘솔 점검용 (성능 재기·걷기·태양 궤적 시험)
 window.__lf = { THREE, renderer, scene, camera, state, sunState, solarPosition, sunEvents, setSunMode, setSunPlay, updateSun, setMode, update, applyCamera, sitAt, goPreset };
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-  markDirty();
-});
+// ---------- 화면 크기 · 가로/세로 전환 ----------
+// 휴대폰을 돌리면 캔버스(CSS로 화면 전체)가 새 크기가 되고, 그 크기에 해상도·화면비를 맞춘다.
+// iOS는 resize 때 innerWidth/innerHeight가 늦게 바뀌는 일이 있어 실제 캔버스 크기를 재고,
+// 돌린 뒤 잠깐 더 다시 잰다.
+let viewW = 0, viewH = 0, viewLand = null;
+function fitView() {
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  if (!w || !h) return;
+  if (w !== viewW || h !== viewH) {
+    viewW = w; viewH = h;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    markDirty();
+  }
+  const land = w > h;
+  if (viewLand !== null && land !== viewLand) onRotate(land);
+  viewLand = land;
+}
+function onRotate(land) {
+  // 돌리는 동안 떨어진 손가락은 놓은 것으로 (조이스틱이 밀린 채 남지 않게)
+  touch.joyId = touch.lookId = null; touch.jx = touch.jy = 0; touch.up = touch.down = false;
+  $('joy').style.display = 'none';
+  if (document.activeElement instanceof HTMLElement && document.activeElement.matches('select, input')) document.activeElement.blur();
+  if (isPhone()) {
+    // 휴대폰 가로 = 꽉 찬 3D 보기: 메뉴·도움말을 접는다 (☰로 다시 열기)
+    $('help').classList.add('hidden');
+    if (land) $('panel').classList.add('hidden');
+  }
+}
+function refitSoon() {
+  fitView();
+  requestAnimationFrame(fitView);
+  setTimeout(fitView, 150);
+  setTimeout(fitView, 500);
+}
+if ('ResizeObserver' in window) new ResizeObserver(fitView).observe(canvas);
+addEventListener('resize', refitSoon);
+addEventListener('orientationchange', refitSoon);
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', refitSoon);
+if (window.visualViewport) visualViewport.addEventListener('resize', fitView);
+fitView();
 
 // ---------- 시작 ----------
 (async () => {
