@@ -1,7 +1,7 @@
 {
- "version": "v99",
- "blend": "landers_v99_dug3b_wheelchair.blend",
- "generated": "2026-12-09 09:58",
+ "version": "v102",
+ "blend": "landers_v102_famrise.blend",
+ "generated": "2026-12-10 08:51",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,7 +14,7 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 2535520,
+   "bytes": 2535572,
    "tris": 3122,
    "objects": 70
   },
@@ -28,36 +28,36 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1229196,
-   "tris": 194356,
-   "objects": 44
+   "bytes": 1227552,
+   "tris": 194506,
+   "objects": 45
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 740996,
+   "bytes": 740608,
    "tris": 81776,
    "objects": 14
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7625304,
-   "tris": 1119344,
+   "bytes": 7615564,
+   "tris": 1119354,
    "objects": 64
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 479992,
-   "tris": 50388,
+   "bytes": 479948,
+   "tris": 50346,
    "objects": 31
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 2862400,
-   "tris": 425924,
+   "bytes": 2879648,
+   "tris": 426940,
    "objects": 49
   }
  ]
