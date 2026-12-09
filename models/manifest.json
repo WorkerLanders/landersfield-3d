@@ -1,7 +1,7 @@
 {
- "version": "v97",
- "blend": "landers_v97_upper4f_frontstairs.blend",
- "generated": "2026-12-07 19:35",
+ "version": "v99",
+ "blend": "landers_v99_dug3b_wheelchair.blend",
+ "generated": "2026-12-09 09:58",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,23 +28,23 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1205912,
-   "tris": 192220,
-   "objects": 42
+   "bytes": 1229196,
+   "tris": 194356,
+   "objects": 44
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 742748,
-   "tris": 82040,
+   "bytes": 740996,
+   "tris": 81776,
    "objects": 14
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7484080,
-   "tris": 1099344,
-   "objects": 65
+   "bytes": 7625304,
+   "tris": 1119344,
+   "objects": 64
   },
   {
    "name": "Exterior",
