@@ -1,7 +1,7 @@
 {
- "version": "v113",
- "blend": "landers_v113_liveledge.blend",
- "generated": "2026-12-11 06:37",
+ "version": "v114",
+ "blend": "landers_v114_v3rail.blend",
+ "generated": "2026-12-11 07:52",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7632188,
-   "tris": 13188568,
+   "bytes": 7633496,
+   "tris": 13188616,
    "objects": 63
   },
   {
