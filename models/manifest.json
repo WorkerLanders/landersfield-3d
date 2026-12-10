@@ -1,7 +1,7 @@
 {
- "version": "v104e",
- "blend": "landers_v104e_seattex.blend",
- "generated": "2026-12-10 16:03",
+ "version": "v105",
+ "blend": "landers_v105_sky3fold.blend",
+ "generated": "2026-12-10 16:25",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 6905244,
-   "tris": 8851738,
-   "objects": 63
+   "bytes": 6784100,
+   "tris": 9303346,
+   "objects": 62
   },
   {
    "name": "Exterior",
@@ -80,6 +80,28 @@
     "variants": 4,
     "bytes": 252312
    }
+  },
+  {
+   "name": "Seat3",
+   "layer": "Details",
+   "file": "Seat3.glb",
+   "matrices": "Seat3.bin",
+   "sky": "Seat3_sky.bin",
+   "count": 767,
+   "tris": 516,
+   "bytes": 44223,
+   "source": "SM_Seats_Upper3"
+  },
+  {
+   "name": "Seat3F",
+   "layer": "Details",
+   "file": "Seat3F.glb",
+   "matrices": "Seat3F.bin",
+   "sky": "Seat3F_sky.bin",
+   "count": 807,
+   "tris": 92,
+   "bytes": 43011,
+   "source": "SM_Seats_Upper3_Frame"
   }
  ]
 }
