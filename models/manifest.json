@@ -1,7 +1,7 @@
 {
- "version": "v103",
- "blend": "landers_v103_c1deck.blend",
- "generated": "2026-12-10 09:28",
+ "version": "v104c",
+ "blend": "landers_v104c_sky4front.blend",
+ "generated": "2026-12-10 13:48",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7614932,
-   "tris": 1119354,
-   "objects": 64
+   "bytes": 6905244,
+   "tris": 8851738,
+   "objects": 63
   },
   {
    "name": "Exterior",
@@ -59,6 +59,18 @@
    "bytes": 2879648,
    "tris": 426940,
    "objects": 49
+  }
+ ],
+ "instances": [
+  {
+   "name": "Seat4",
+   "layer": "Details",
+   "file": "Seat4.glb",
+   "matrices": "Seat4.bin",
+   "count": 7988,
+   "tris": 974,
+   "bytes": 393232,
+   "source": "SM_Seats_Upper"
   }
  ]
 }

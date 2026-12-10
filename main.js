@@ -421,10 +421,34 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 let manifest = null;
 let seatData = null;
 
+// 의자 하나(gltf) × 자리별 행렬(float32 12개, 행 우선 3×4, glTF cm 좌표) → 재질마다 InstancedMesh 하나, 보이기 묶음에 붙임
+function placeInstances(s, gltf, buf) {
+  const a = new Float32Array(buf);
+  const n = Math.floor(a.length / 12);
+  const parent = layers[s.layer] || root;
+  const m4 = new THREE.Matrix4();
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const im = new THREE.InstancedMesh(o.geometry, o.material, n);
+    im.name = `${s.name}_${o.material.name || o.name}`;
+    for (let k = 0, j = 0; k < n; k++, j += 12) {
+      m4.set(a[j], a[j + 1], a[j + 2], a[j + 3], a[j + 4], a[j + 5], a[j + 6], a[j + 7], a[j + 8], a[j + 9], a[j + 10], a[j + 11], 0, 0, 0, 1);
+      im.setMatrixAt(k, m4.multiply(o.matrixWorld));
+    }
+    im.instanceMatrix.needsUpdate = true;
+    im.computeBoundingBox();
+    im.computeBoundingSphere();
+    fixMaterial(im);
+    parent.add(im);
+  });
+}
+
 async function loadAll() {
   manifest = await (await fetch('models/manifest.json', { cache: 'no-cache' })).json();
   $('ver').textContent = manifest.version;
-  const total = manifest.files.reduce((s, f) => s + f.bytes, 0);
+  const inst = manifest.instances || [];   // v104c: 같은 의자를 자리마다 놓는 묶음 (의자 하나 glb + 3×4 행렬 bin)
+  const total = manifest.files.reduce((s, f) => s + f.bytes, 0) + inst.reduce((s, f) => s + f.bytes, 0);
   const got = {};
   let decoded = 0;
   const show = () => {
@@ -435,6 +459,10 @@ async function loadAll() {
       : `압축 푸는 중 ${decoded} / ${manifest.files.length}`;
   };
   const seatsP = fetch(`data/seats.json?v=${manifest.version}`).then((r) => r.json()).catch(() => null);
+  const instP = Promise.all(inst.map((s) => Promise.all([
+    loader.loadAsync(`models/${s.file}?v=${manifest.version}`, (e) => { got[`${s.name}.glb`] = e.loaded; show(); }),
+    fetch(`models/${s.matrices}?v=${manifest.version}`).then((r) => r.arrayBuffer()).then((b) => { got[`${s.name}.bin`] = b.byteLength; show(); return b; }),
+  ])));
   await Promise.all(manifest.files.map((f) => new Promise((resolve, reject) => {
     loader.load(`models/${f.file}?v=${manifest.version}`, (gltf) => {
       const g = gltf.scene;
@@ -445,6 +473,7 @@ async function loadAll() {
       decoded++; show(); resolve();
     }, (e) => { got[f.name] = e.loaded; show(); }, reject);
   })));
+  (await instP).forEach(([gltf, buf], i) => placeInstances(inst[i], gltf, buf));
   seatData = await seatsP;
   root.updateMatrixWorld(true);
   bounds = new THREE.Box3().setFromObject(root);
@@ -591,7 +620,7 @@ let bvhReady = false;
 
 async function buildBVH() {
   const meshes = [];
-  root.traverse((o) => { if (o.isMesh && !/Seat_Number/.test(o.material.name)) meshes.push(o); });
+  root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !/Seat_Number/.test(o.material.name)) meshes.push(o); });   // 반복 의자(InstancedMesh)는 충돌 없음
   meshes.push(...extras);
   const total = meshes.reduce((s, m) => s + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0);
   let done = 0;
