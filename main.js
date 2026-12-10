@@ -425,12 +425,28 @@ let seatData = null;
 // 그 의자의 간접광(환경광·반구광)을 줄이고 가려진 만큼 색을 무채색 쪽으로 돌린다(그늘 속은 파란 하늘빛보다 주변 반사광).
 // 해 직사광과 그림자는 그대로다. SKY_FLOOR = 완전히 가려져도 남는 반사광.
 const SKY_FLOOR = 0.45;   // 410B Q06 13시 그늘 의자 면 sRGB (102,108,117) — 드론 98초 (99,101,110)·사진 410B (115,121,128) 사이
-function addSkyShade(mat) {
+// v104e: variants > 1이면 질감 텍스처 아틀라스(변형을 가로로 붙임)에서 의자마다 하나를 고른다 (gl_InstanceID 황금비 해시).
+function addSkyShade(mat, variants = 1) {
+  const nv = variants.toFixed(1);
+  const pick = variants > 1 ? `
+#ifdef USE_INSTANCING
+  float seatVar = floor(fract(float(gl_InstanceID) * 0.6180339887) * ${nv});
+  #ifdef USE_MAP
+    vMapUv.x = (seatVar + clamp(vMapUv.x, 0.004, 0.996)) / ${nv};
+  #endif
+  #ifdef USE_NORMALMAP
+    vNormalMapUv.x = (seatVar + clamp(vNormalMapUv.x, 0.004, 0.996)) / ${nv};
+  #endif
+  #ifdef USE_ROUGHNESSMAP
+    vRoughnessMapUv.x = (seatVar + clamp(vRoughnessMapUv.x, 0.004, 0.996)) / ${nv};
+  #endif
+#endif` : '';
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float skyVis;
 varying float vSkyVis;`)
+      .replace('#include <uv_vertex>', `#include <uv_vertex>${pick}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vSkyVis = skyVis;`);
     sh.fragmentShader = sh.fragmentShader
@@ -444,7 +460,28 @@ varying float vSkyVis;`)
     reflectedLight.indirectSpecular *= skyK;
   }`);
   };
-  mat.customProgramCacheKey = () => 'skyVis1';
+  mat.customProgramCacheKey = () => `skyVis2_${variants}`;
+  mat.needsUpdate = true;
+}
+
+// v104e: 셸 질감 (make_seat_tex.py) — 반사율(색 포함, sRGB)·거칠기(G)·법선. UV는 glTF 그대로라 flipY 없음.
+const SEAT_NORMAL_SCALE = 1.0;
+function applySeatTextures(mat, tex) {
+  const tl = new THREE.TextureLoader();
+  const load = (url, srgb) => {
+    const t = tl.load(`${url}?v=${manifest.version}-${tex.bytes || 0}`);   // 텍스처만 다시 만들어도 캐시가 바뀌게
+    t.flipY = false;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  };
+  mat.map = load(tex.albedo, true);
+  mat.normalMap = load(tex.normal, false);
+  mat.normalScale.set(SEAT_NORMAL_SCALE, SEAT_NORMAL_SCALE);
+  mat.roughnessMap = load(tex.rough, false);
+  mat.color.setRGB(1, 1, 1);          // 색은 텍스처에 들어 있음 (06_details "seat_sky" 0.46)
+  mat.roughness = 1.0;                // 최종 거칠기 = 1 × 텍스처 G
   mat.needsUpdate = true;
 }
 
@@ -465,7 +502,9 @@ function placeInstances(s, gltf, buf, skyBuf) {
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
-    if (skyAttr) { o.geometry.setAttribute('skyVis', skyAttr); addSkyShade(o.material); }
+    const texd = s.tex && o.material.name === s.tex.material ? s.tex : null;
+    if (texd) applySeatTextures(o.material, texd);
+    if (skyAttr) { o.geometry.setAttribute('skyVis', skyAttr); addSkyShade(o.material, texd ? texd.variants : 1); }
     const im = new THREE.InstancedMesh(o.geometry, o.material, n);
     im.name = `${s.name}_${o.material.name || o.name}`;
     for (let k = 0, j = 0; k < n; k++, j += 12) {

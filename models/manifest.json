@@ -1,7 +1,7 @@
 {
- "version": "v104d",
- "blend": "landers_v104d_sky4color.blend",
- "generated": "2026-12-10 14:06",
+ "version": "v104e",
+ "blend": "landers_v104e_seattex.blend",
+ "generated": "2026-12-10 16:03",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -70,8 +70,16 @@
    "sky": "Seat4_sky.bin",
    "count": 7988,
    "tris": 974,
-   "bytes": 401220,
-   "source": "SM_Seats_Upper"
+   "bytes": 400660,
+   "source": "SM_Seats_Upper",
+   "tex": {
+    "albedo": "textures/seat4_albedo.webp",
+    "normal": "textures/seat4_normal.webp",
+    "rough": "textures/seat4_rough.webp",
+    "material": "M_Seat_Sky_Grey",
+    "variants": 4,
+    "bytes": 252312
+   }
   }
  ]
 }
