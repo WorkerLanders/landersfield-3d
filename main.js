@@ -102,7 +102,9 @@ scene.add(hemi);
 
 // 경기 조명 (v106): 지붕 앞 끝 LED 투광등 28묶음 208개 + 조명탑 2개 × 100개 (2021 진우엘텍 LED, 총 308개).
 //   manifest.lamps.groups(Blender m)에서 자리를 받아 스포트라이트(지붕 3·탑 2)와 빛 번짐을 둔다. 저녁부터 자동으로 켜짐(자동·켜기·끄기).
-const gameLights = { mode: 'auto', level: 0, spots: [], glows: [], mats: [] };
+const gameLights = { mode: 'auto', level: 0, spots: [], glows: [], mats: [], warmMats: [], patches: [] };
+const WARM_COL = 0xffa04a;   // v107: 지붕 밑 주황 조명 (4층 뒤 벽 위 업라이트)
+const PATCH_K = 1.0;          // 막에 비친 주황 빛 세기 (사진 o90 대조)
 const LIGHT_COL = 0xf4f7ff;   // LED 5700 K 쯤
 function makeGlowTex() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -120,14 +122,47 @@ function addSpot(pos, dir, maxI, angle) {
   scene.add(l, l.target);
   gameLights.spots.push({ light: l, maxI });
 }
+function makePatchTex() {   // v107: 막 아랫면에 비친 주황 빛 — 가운데 진하고 가장자리로 옅어지는 타원
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 70, 0, 64, 70, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.28)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function addUplight(g, tex, ptex) {   // v107: 등 빛 번짐(작은 주황 점) + 빛 받는 막 아랫면 격자
+  const p = fromBlender(...g.p), d = fromBlender(...g.d).normalize();
+  const sm = new THREE.SpriteMaterial({ map: tex, color: WARM_COL, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const sp = new THREE.Sprite(sm);
+  sp.position.copy(p).addScaledVector(d, 0.35); sp.scale.set(2.2, 2.2, 1); sp.visible = false; sp.renderOrder = 5;
+  scene.add(sp);
+  gameLights.glows.push({ sprite: sp, d, base: 0.9 });
+  if (!g.g) return;
+  const { nx, ny, pts } = g.g;
+  const pos = new Float32Array(nx * ny * 3), uv = new Float32Array(nx * ny * 2), idx = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const k = j * nx + i, v = fromBlender(pts[3 * k], pts[3 * k + 1], pts[3 * k + 2]);
+    pos.set([v.x, v.y, v.z], 3 * k); uv.set([i / (nx - 1), j / (ny - 1)], 2 * k);
+    if (i < nx - 1 && j < ny - 1) idx.push(k, k + 1, k + nx, k + 1, k + nx + 1, k + nx);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+  const pm = new THREE.MeshBasicMaterial({ map: ptex, color: new THREE.Color().setRGB(1.5, 0.36, 0.06), transparent: true, opacity: 0, depthWrite: false,
+    side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });   // 톤 매핑 밖: 노란빛으로 바래지 않게 (사진 o90 진한 주황)
+  const mesh = new THREE.Mesh(geo, pm);
+  mesh.visible = false; mesh.renderOrder = 4; mesh.frustumCulled = true; geo.computeBoundingSphere();
+  scene.add(mesh);
+  gameLights.patches.push(mesh);
+}
 function setupGameLights(groups) {
   if (!groups || !groups.length) {   // 옛 manifest: 대강 자리
     groups = [{ kind: 'tower', n: 100, p: [138, 77, 42], d: [-0.85, -0.45, -0.28] }, { kind: 'tower', n: 100, p: [138, -67, 42], d: [-0.85, 0.45, -0.28] },
       { kind: 'roof', n: 208, p: [-38, 0, 37], d: [0.8, 0, -0.6] }];
   }
-  const tex = makeGlowTex();
+  const tex = makeGlowTex(), ptex = makePatchTex();
   const roof = { home: [], b3: [], b1: [] };
   for (const g of groups) {
+    if (g.kind === 'uplight') { addUplight(g, tex, ptex); continue; }
     const p = fromBlender(...g.p), d = fromBlender(...g.d).normalize();
     if (g.kind === 'tower') addSpot(p, d, 1.05, 0.62);
     else {
@@ -357,6 +392,8 @@ function updateSun(fromAnim = false) {
   const dark = clamp01((8 - el) / 14);   // 하늘이 어두울수록 조명이 두드러짐 (낮에 켜도 해보다 약함)
   for (const s of gameLights.spots) s.light.intensity = s.maxI * lv * (0.55 + 0.45 * dark);
   for (const m of gameLights.mats) m.emissiveIntensity = lv * (2.5 + 5.5 * dark);
+  for (const m of gameLights.warmMats) m.emissiveIntensity = lv * (1.5 + 3.5 * dark);
+  for (const pm of gameLights.patches) { pm.material.opacity = lv * (0.25 + 0.75 * dark) * PATCH_K; pm.visible = lv > 0.01; }
   renderer.toneMappingExposure = 1 + 0.5 * lv * dark;   // 밤 경기 사진처럼 조명 받은 곳에 노출을 맞춤 (하늘은 톤 매핑 밖)
   updateGlows();
   for (const m of lampMats) m.emissiveIntensity = 1.0 + 1.8 * night;
@@ -472,6 +509,10 @@ function fixMaterial(mesh) {
   } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel' || n === 'M_LineScore_Led' || n === 'M_Clock_Orange' || n === 'M_Facade_PinkLight') {
     m.emissive.copy(m.color); m.emissiveIntensity = 1.0;
     if (n === 'M_Light_Panel' && !lampMats.includes(m)) lampMats.push(m);
+  } else if (n === 'M_Lamp_Warm') {   // v107: 지붕 밑 주황 업라이트 앞 유리
+    m.emissive.setHex(WARM_COL); m.emissiveIntensity = gameLights.level * 4;
+    mesh.castShadow = false;
+    if (!gameLights.warmMats.includes(m)) gameLights.warmMats.push(m);
   } else if (n === 'M_Lamp_LED') {   // v106: 경기장 LED 투광등 앞 유리 — 경기 조명이 켜지면 발광
     m.emissive.setHex(LIGHT_COL); m.emissiveIntensity = gameLights.level * 8;
     mesh.castShadow = false;
