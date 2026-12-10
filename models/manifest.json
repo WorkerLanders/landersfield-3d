@@ -1,7 +1,7 @@
 {
- "version": "v112",
- "blend": "landers_v112_concrete.blend",
- "generated": "2026-12-10 20:41",
+ "version": "v113",
+ "blend": "landers_v113_liveledge.blend",
+ "generated": "2026-12-11 06:37",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7039548,
-   "tris": 13186762,
-   "objects": 62
+   "bytes": 7632188,
+   "tris": 13188568,
+   "objects": 63
   },
   {
    "name": "Exterior",
