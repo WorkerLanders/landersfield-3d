@@ -1,7 +1,7 @@
 {
- "version": "v110",
- "blend": "landers_v110_skychair.blend",
- "generated": "2026-12-10 19:34",
+ "version": "v112",
+ "blend": "landers_v112_concrete.blend",
+ "generated": "2026-12-10 20:41",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -21,14 +21,14 @@
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 381000,
+   "bytes": 646896,
    "tris": 50872,
    "objects": 13
   },
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1227552,
+   "bytes": 1493484,
    "tris": 194506,
    "objects": 45
   },
@@ -42,21 +42,21 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 6665504,
+   "bytes": 7039548,
    "tris": 13186762,
    "objects": 62
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 479948,
+   "bytes": 858068,
    "tris": 50346,
    "objects": 31
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 2879648,
+   "bytes": 3386592,
    "tris": 426940,
    "objects": 49
   }

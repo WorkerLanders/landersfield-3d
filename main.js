@@ -624,6 +624,20 @@ function placeInstances(s, gltf, buf, skyBuf) {
   });
 }
 
+// v112: 여러 glb에 같은 이름·같은 텍스처로 들어간 재질(관중석 콘크리트 등)은 처음 것 하나만 쓴다 — 텍스처를 GPU에 한 번만 올린다.
+const sharedMats = new Map();
+function shareMaterial(o) {
+  const m = o.material;
+  if (!m || Array.isArray(m) || !m.map || !m.name) return;
+  const key = `${m.name}|${m.vertexColors}|${m.flatShading}`;
+  const s = sharedMats.get(key);
+  if (!s) { sharedMats.set(key, m); return; }
+  if (s === m) return;
+  o.material = s;
+  for (const k of ['map', 'roughnessMap', 'metalnessMap', 'normalMap']) if (m[k] && m[k] !== s[k]) m[k].dispose();
+  m.dispose();
+}
+
 async function loadAll() {
   manifest = await (await fetch('models/manifest.json', { cache: 'no-cache' })).json();
   $('ver').textContent = manifest.version;
@@ -648,7 +662,7 @@ async function loadAll() {
     loader.load(`models/${f.file}?v=${manifest.version}`, (gltf) => {
       const g = gltf.scene;
       g.name = f.name;
-      g.traverse((o) => { if (o.isMesh) fixMaterial(o); });
+      g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
       root.add(g);
       layers[f.name] = g;
       decoded++; show(); resolve();
