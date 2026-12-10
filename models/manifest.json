@@ -1,7 +1,7 @@
 {
- "version": "v102",
- "blend": "landers_v102_famrise.blend",
- "generated": "2026-12-10 08:51",
+ "version": "v103",
+ "blend": "landers_v103_c1deck.blend",
+ "generated": "2026-12-10 09:28",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,7 +42,7 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7615564,
+   "bytes": 7614932,
    "tris": 1119354,
    "objects": 64
   },
