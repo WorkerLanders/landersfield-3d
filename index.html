@@ -218,13 +218,14 @@
         <button type="button" data-md="10-01">10월</button>
         <button type="button" data-md="12-21">12월</button>
       </div>
-      <div class="row"><label for="sunTime">시각</label><input type="range" id="sunTime" min="270" max="1260" step="1" value="990"><span class="val" id="sunTimeVal">16:30</span></div>
+      <div class="row"><label for="sunTime">시각</label><input type="range" id="sunTime" min="270" max="1410" step="1" value="990"><span class="val" id="sunTimeVal">16:30</span></div>
       <div class="chips" id="timeChips">
         <button type="button" data-t="rise">일출</button>
         <button type="button" data-t="noon">남중</button>
         <button type="button" data-t="840">14시</button>
         <button type="button" data-t="1020">17시</button>
         <button type="button" data-t="set">일몰</button>
+        <button type="button" data-t="1170">19:30</button>
         <button type="button" id="sunPlayBtn" class="play">▶ 재생</button>
       </div>
       <div class="sun-info" id="sunInfo"></div>
@@ -233,6 +234,7 @@
       <div class="row"><label for="sunAz">해 방위</label><input type="range" id="sunAz" min="0" max="360" value="273"><span class="val" id="sunAzVal"></span></div>
       <div class="row"><label for="sunEl">해 높이</label><input type="range" id="sunEl" min="-10" max="85" value="36"><span class="val" id="sunElVal"></span></div>
     </div>
+    <div class="row"><label for="gameLight">경기 조명</label><select id="gameLight"><option value="auto" selected>자동 (저녁부터 켜짐)</option><option value="on">켜기</option><option value="off">끄기</option></select></div>
     <div class="row"><label for="quality">화질</label><select id="quality"><option value="high">높음</option><option value="mid" selected>보통</option><option value="low">낮음 (그림자 끔)</option></select></div>
   </section>
   <section>

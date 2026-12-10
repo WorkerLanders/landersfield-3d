@@ -100,21 +100,67 @@ scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6b5a48, 0.2);
 scene.add(hemi);
 
-// 야간 경기 조명(외야 좌·우 조명탑 + 내야 지붕 투광등) — 해가 질 때 서서히 켜짐
-const nightTarget = new THREE.Object3D();
-nightTarget.position.copy(fromBlender(42, 0, 0));
-scene.add(nightTarget);
-const nightLights = [
-  [fromBlender(122, 68, 44), 0.72, 0xf2f6ff],
-  [fromBlender(128, -56, 44), 0.72, 0xf2f6ff],
-  [fromBlender(-45, 0, 36), 0.62, 0xfff8ee],
-].map(([p, maxI, col]) => {
-  const l = new THREE.DirectionalLight(col, 0);
-  l.position.copy(p);
-  l.target = nightTarget;
-  scene.add(l);
-  return { light: l, maxI };
-});
+// 경기 조명 (v106): 지붕 앞 끝 LED 투광등 28묶음 208개 + 조명탑 2개 × 100개 (2021 진우엘텍 LED, 총 308개).
+//   manifest.lamps.groups(Blender m)에서 자리를 받아 스포트라이트(지붕 3·탑 2)와 빛 번짐을 둔다. 저녁부터 자동으로 켜짐(자동·켜기·끄기).
+const gameLights = { mode: 'auto', level: 0, spots: [], glows: [], mats: [] };
+const LIGHT_COL = 0xf4f7ff;   // LED 5700 K 쯤
+function makeGlowTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(252,253,255,0.95)'); gr.addColorStop(0.42, 'rgba(230,238,255,0.35)');
+  gr.addColorStop(0.7, 'rgba(215,228,255,0.08)'); gr.addColorStop(1, 'rgba(210,225,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function addSpot(pos, dir, maxI, angle) {
+  const l = new THREE.SpotLight(LIGHT_COL, 0, 0, angle, 0.55, 0);   // 거리 감쇠 없음 (방향광처럼 밝기 고정, 원뿔 밖은 어둠)
+  l.position.copy(pos);
+  const t = dir.y < -0.05 ? pos.clone().addScaledVector(dir, -pos.y / dir.y) : pos.clone().addScaledVector(dir, 100);   // 땅에 닿는 곳
+  l.target.position.copy(t);
+  scene.add(l, l.target);
+  gameLights.spots.push({ light: l, maxI });
+}
+function setupGameLights(groups) {
+  if (!groups || !groups.length) {   // 옛 manifest: 대강 자리
+    groups = [{ kind: 'tower', n: 100, p: [138, 77, 42], d: [-0.85, -0.45, -0.28] }, { kind: 'tower', n: 100, p: [138, -67, 42], d: [-0.85, 0.45, -0.28] },
+      { kind: 'roof', n: 208, p: [-38, 0, 37], d: [0.8, 0, -0.6] }];
+  }
+  const tex = makeGlowTex();
+  const roof = { home: [], b3: [], b1: [] };
+  for (const g of groups) {
+    const p = fromBlender(...g.p), d = fromBlender(...g.d).normalize();
+    if (g.kind === 'tower') addSpot(p, d, 1.05, 0.62);
+    else {
+      const dev = 180 - Math.abs(Math.atan2(g.p[1], g.p[0]) / DEG);
+      roof[dev < 32 ? 'home' : g.p[1] > 0 ? 'b3' : 'b1'].push({ p, d, n: g.n });
+    }
+    const m = new THREE.SpriteMaterial({ map: tex, color: LIGHT_COL, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const s = new THREE.Sprite(m);
+    s.position.copy(p).addScaledVector(d, g.kind === 'tower' ? 1.2 : 0.6);
+    const sz = g.kind === 'tower' ? 18 : 3.0 + 1.5 * Math.sqrt(g.n);   // 사진 o90처럼 등 묶음마다 하얗게 번짐
+    s.scale.set(sz, sz, 1);
+    s.visible = false; s.renderOrder = 5;
+    scene.add(s);
+    gameLights.glows.push({ sprite: s, d, base: g.kind === 'tower' ? 1.0 : 0.85 });
+  }
+  for (const k of ['b3', 'home', 'b1']) {   // 지붕 묶음은 3·홈·1루 세 덩이로 모아 스포트 하나씩 (빛 수를 줄여 휴대폰 부담 낮춤)
+    const L = roof[k]; if (!L.length) continue;
+    const n = L.reduce((s, q) => s + q.n, 0);
+    const p = L.reduce((v, q) => v.addScaledVector(q.p, q.n / n), new THREE.Vector3());
+    const d = L.reduce((v, q) => v.addScaledVector(q.d, q.n / n), new THREE.Vector3()).normalize();
+    addSpot(p, d, 0.37 + 0.94 * n / 208, 1.05);
+  }
+}
+const _toCam = new THREE.Vector3();
+function updateGlows() {   // 빛 번짐: 등이 카메라 쪽을 볼수록 진하게 (컷-오프 바이저라 옆·뒤에선 거의 안 보임)
+  const lv = gameLights.level;
+  for (const g of gameLights.glows) {
+    _toCam.copy(camera.position).sub(g.sprite.position).normalize();
+    const f = Math.max(0, Math.min(1, (g.d.dot(_toCam) + 0.15) / 0.75));
+    g.sprite.material.opacity = lv * g.base * (0.08 + 0.92 * f * f);
+    g.sprite.visible = lv > 0.01;
+  }
+}
 const lampMats = [];   // M_Light_Panel 등 야간 발광 연동 재질
 
 const root = new THREE.Group();
@@ -298,8 +344,21 @@ function updateSun(fromAnim = false) {
   sun.intensity = (0.75 + 2.05 * day) * above;
   sun.castShadow = (sunState.quality !== 'low') && above > 0.08;
 
-  // 야간 조명탑 라이트 및 환경광 전환
-  for (const nl of nightLights) nl.light.intensity = nl.maxI * night;
+  // 경기 조명 (v106): 자동 = 오후에 해 지기 70분 전부터 30분 동안 켜져 밤새 켜짐, 새벽·오전엔 꺼짐 (경기가 없음)
+  let auto;
+  if (sunState.mode === 'real' && ev) {
+    const m = sunState.minutes;
+    auto = m < 12 * 60 ? 0 : clamp01((m - (ev.setMin - 70)) / 30);
+  } else {
+    auto = (((az % 360) + 360) % 360) >= 180 ? clamp01((10 - el) / 6) : 0;   // 직접 조절: 해가 서쪽(오후)이고 낮을 때
+  }
+  const lv = gameLights.mode === 'on' ? 1 : gameLights.mode === 'off' ? 0 : auto;
+  gameLights.level = lv;
+  const dark = clamp01((8 - el) / 14);   // 하늘이 어두울수록 조명이 두드러짐 (낮에 켜도 해보다 약함)
+  for (const s of gameLights.spots) s.light.intensity = s.maxI * lv * (0.55 + 0.45 * dark);
+  for (const m of gameLights.mats) m.emissiveIntensity = lv * (2.5 + 5.5 * dark);
+  renderer.toneMappingExposure = 1 + 0.5 * lv * dark;   // 밤 경기 사진처럼 조명 받은 곳에 노출을 맞춤 (하늘은 톤 매핑 밖)
+  updateGlows();
   for (const m of lampMats) m.emissiveIntensity = 1.0 + 1.8 * night;
   hemi.intensity = 0.2 + 0.14 * night;
   hemi.color.setRGB(0.25 + 0.56 * twi, 0.32 + 0.56 * twi, 0.52 + 0.48 * twi);
@@ -337,7 +396,8 @@ function updateSun(fromAnim = false) {
   $('sunAzVal').textContent = `${Math.round(az)}° ${dir8(az)}`;
   $('sunElVal').textContent = `${el.toFixed(1)}°`;
   if (ev) {
-    const phase = el > 0 ? `${stadiumSide(az)} 하늘` : (el > -6 ? '박명 · 조명탑 점등' : '야간 · 조명탑 점등');
+    const lt = lv > 0.98 ? '경기 조명 켜짐' : lv > 0.01 ? '경기 조명 켜는 중' : '';
+    const phase = (el > 0 ? `${stadiumSide(az)} 하늘` : (el > -6 ? '박명' : '밤')) + (lt ? ` · ${lt}` : '');
     $('sunInfo').innerHTML =
       `현재 해: <b>${Math.round(az)}° ${dir8(az)}</b> (${phase}) · 고도 <b>${el.toFixed(1)}°</b><br>`
       + `일출 <b>${fmtHM(ev.riseMin)}</b> (${stadiumSide(ev.riseAz)}) · 남중 <b>${fmtHM(ev.noonMin)}</b> (${ev.noonEl.toFixed(0)}°) · 일몰 <b>${fmtHM(ev.setMin)}</b> (${stadiumSide(ev.setAz)})<br>`
@@ -412,6 +472,10 @@ function fixMaterial(mesh) {
   } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel' || n === 'M_LineScore_Led' || n === 'M_Clock_Orange' || n === 'M_Facade_PinkLight') {
     m.emissive.copy(m.color); m.emissiveIntensity = 1.0;
     if (n === 'M_Light_Panel' && !lampMats.includes(m)) lampMats.push(m);
+  } else if (n === 'M_Lamp_LED') {   // v106: 경기장 LED 투광등 앞 유리 — 경기 조명이 켜지면 발광
+    m.emissive.setHex(LIGHT_COL); m.emissiveIntensity = gameLights.level * 8;
+    mesh.castShadow = false;
+    if (!gameLights.mats.includes(m)) gameLights.mats.push(m);
   }
 }
 
@@ -936,14 +1000,14 @@ for (const b of $('timeChips').children) {
     const t = b.dataset.t === 'rise' ? Math.round(ev.riseMin)
       : b.dataset.t === 'noon' ? Math.round(ev.noonMin)
       : b.dataset.t === 'set' ? Math.round(ev.setMin) : +b.dataset.t;
-    $('sunTime').value = Math.max(270, Math.min(1260, t));
+    $('sunTime').value = Math.max(270, Math.min(1410, t));
     updateSun(false);
   });
 }
 $('sunPlayBtn').addEventListener('click', () => {
   if (!sunState.playing) {
     const ev = getSunEvents($('sunDate').value);
-    if (+$('sunTime').value >= Math.min(1250, ev.setMin + 35)) {
+    if (+$('sunTime').value >= Math.min(1400, ev.setMin + 115)) {
       const startM = Math.max(270, Math.round(ev.riseMin - 15));
       $('sunTime').value = startM;
       sunState.minutes = startM;
@@ -952,6 +1016,7 @@ $('sunPlayBtn').addEventListener('click', () => {
   setSunPlay(!sunState.playing);
 });
 $('quality').addEventListener('change', (e) => setQuality(e.target.value));
+$('gameLight').addEventListener('change', (e) => { gameLights.mode = e.target.value; updateSun(false); });
 $('copyLink').addEventListener('click', async () => {
   writeHash(true);
   try { await navigator.clipboard.writeText(location.href); toast('시점 링크를 복사했습니다'); }
@@ -1022,7 +1087,7 @@ function frame(now) {
   if (sunState.playing && sunState.mode === 'real') {
     const ev = getSunEvents(sunState.date);
     const startM = Math.max(270, ev.riseMin - 20);
-    const endM = Math.min(1260, ev.setMin + 40);
+    const endM = Math.min(1410, ev.setMin + 120);   // v106: 해 진 뒤 2시간까지 (경기 조명이 켜진 밤도 보이게)
     let nextM = sunState.minutes + dt * 75;
     if (nextM > endM) nextM = startM;
     sunState.minutes = nextM;
@@ -1032,6 +1097,7 @@ function frame(now) {
   const moved = update(dt);
   if (moved || dirty) {
     applyCamera();
+    if (gameLights.level > 0.01) updateGlows();
     renderer.render(scene, camera);
     dirty = false;
     frames++;
@@ -1100,6 +1166,7 @@ fitView();
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2를 쓸 수 없는 브라우저입니다');
     updateSpeed();
     await loadAll();
+    setupGameLights(manifest.lamps && manifest.lamps.groups);   // v106
     buildLayerUI();
     buildPresetUI();
     buildSeatUI();
