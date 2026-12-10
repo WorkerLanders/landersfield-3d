@@ -421,15 +421,51 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 let manifest = null;
 let seatData = null;
 
+// v104d: 지붕 그늘 — 환경광(하늘)은 지붕에 가려지지 않으므로, 의자마다 잰 하늘 보임(0~1, export_web.py)만큼
+// 그 의자의 간접광(환경광·반구광)을 줄이고 가려진 만큼 색을 무채색 쪽으로 돌린다(그늘 속은 파란 하늘빛보다 주변 반사광).
+// 해 직사광과 그림자는 그대로다. SKY_FLOOR = 완전히 가려져도 남는 반사광.
+const SKY_FLOOR = 0.45;   // 410B Q06 13시 그늘 의자 면 sRGB (102,108,117) — 드론 98초 (99,101,110)·사진 410B (115,121,128) 사이
+function addSkyShade(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute float skyVis;
+varying float vSkyVis;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vSkyVis = skyVis;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying float vSkyVis;`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+  {
+    float skyK = ${SKY_FLOOR.toFixed(3)} + ${(1 - SKY_FLOOR).toFixed(3)} * vSkyVis;
+    float li = dot(reflectedLight.indirectDiffuse, vec3(0.2126, 0.7152, 0.0722));
+    reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(li), 0.7 * (1.0 - vSkyVis)) * skyK;
+    reflectedLight.indirectSpecular *= skyK;
+  }`);
+  };
+  mat.customProgramCacheKey = () => 'skyVis1';
+  mat.needsUpdate = true;
+}
+
 // 의자 하나(gltf) × 자리별 행렬(float32 12개, 행 우선 3×4, glTF cm 좌표) → 재질마다 InstancedMesh 하나, 보이기 묶음에 붙임
-function placeInstances(s, gltf, buf) {
+// skyBuf(있으면): 자리별 하늘 보임 uint8 0~255 → 간접광 줄이기
+function placeInstances(s, gltf, buf, skyBuf) {
   const a = new Float32Array(buf);
   const n = Math.floor(a.length / 12);
   const parent = layers[s.layer] || root;
   const m4 = new THREE.Matrix4();
+  let skyAttr = null;
+  if (skyBuf && skyBuf.byteLength >= n) {
+    const u8 = new Uint8Array(skyBuf);
+    const f = new Float32Array(n);
+    for (let k = 0; k < n; k++) f[k] = u8[k] / 255;
+    skyAttr = new THREE.InstancedBufferAttribute(f, 1);
+  }
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
+    if (skyAttr) { o.geometry.setAttribute('skyVis', skyAttr); addSkyShade(o.material); }
     const im = new THREE.InstancedMesh(o.geometry, o.material, n);
     im.name = `${s.name}_${o.material.name || o.name}`;
     for (let k = 0, j = 0; k < n; k++, j += 12) {
@@ -462,6 +498,7 @@ async function loadAll() {
   const instP = Promise.all(inst.map((s) => Promise.all([
     loader.loadAsync(`models/${s.file}?v=${manifest.version}`, (e) => { got[`${s.name}.glb`] = e.loaded; show(); }),
     fetch(`models/${s.matrices}?v=${manifest.version}`).then((r) => r.arrayBuffer()).then((b) => { got[`${s.name}.bin`] = b.byteLength; show(); return b; }),
+    s.sky ? fetch(`models/${s.sky}?v=${manifest.version}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { if (b) { got[`${s.name}_sky`] = b.byteLength; show(); } return b; }).catch(() => null) : null,
   ])));
   await Promise.all(manifest.files.map((f) => new Promise((resolve, reject) => {
     loader.load(`models/${f.file}?v=${manifest.version}`, (gltf) => {
@@ -473,7 +510,7 @@ async function loadAll() {
       decoded++; show(); resolve();
     }, (e) => { got[f.name] = e.loaded; show(); }, reject);
   })));
-  (await instP).forEach(([gltf, buf], i) => placeInstances(inst[i], gltf, buf));
+  (await instP).forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky));
   seatData = await seatsP;
   root.updateMatrixWorld(true);
   bounds = new THREE.Box3().setFromObject(root);

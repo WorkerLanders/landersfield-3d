@@ -1,7 +1,7 @@
 {
- "version": "v104c",
- "blend": "landers_v104c_sky4front.blend",
- "generated": "2026-12-10 13:48",
+ "version": "v104d",
+ "blend": "landers_v104d_sky4color.blend",
+ "generated": "2026-12-10 14:06",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -67,9 +67,10 @@
    "layer": "Details",
    "file": "Seat4.glb",
    "matrices": "Seat4.bin",
+   "sky": "Seat4_sky.bin",
    "count": 7988,
    "tris": 974,
-   "bytes": 393232,
+   "bytes": 401220,
    "source": "SM_Seats_Upper"
   }
  ]
