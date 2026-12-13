@@ -1,7 +1,7 @@
 {
- "version": "v122",
- "blend": "landers_v122_field1bullpen.blend",
- "generated": "2026-12-13 10:37",
+ "version": "v123",
+ "blend": "landers_v123_cheer1chair.blend",
+ "generated": "2026-12-13 11:03",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7715688,
-   "tris": 13193104,
+   "bytes": 7335540,
+   "tris": 22829206,
    "objects": 65
   },
   {
@@ -124,6 +124,36 @@
    "tris": 2212,
    "bytes": 38052,
    "source": "SM_Seats_SkyTable_Frame"
+  },
+  {
+   "name": "SeatC",
+   "layer": "Details",
+   "file": "SeatC.glb",
+   "matrices": "SeatC.bin",
+   "sky": "SeatC_sky.bin",
+   "count": 2295,
+   "tris": 1426,
+   "bytes": 124587,
+   "source": "SM_Seats_Cheer1",
+   "tex": {
+    "albedo": "textures/seatc_albedo.webp",
+    "normal": "textures/seatc_normal.webp",
+    "rough": "textures/seatc_rough.webp",
+    "material": "M_Seat_Cheer_Green",
+    "variants": 4,
+    "bytes": 274542
+   }
+  },
+  {
+   "name": "SeatCF",
+   "layer": "Details",
+   "file": "SeatCF.glb",
+   "matrices": "SeatCF.bin",
+   "sky": "SeatCF_sky.bin",
+   "count": 2523,
+   "tris": 2544,
+   "bytes": 145971,
+   "source": "SM_Seats_Cheer1_Frame"
   }
  ],
  "lamps": {
