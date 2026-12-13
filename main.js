@@ -639,7 +639,7 @@ function shareMaterial(o) {
 }
 
 async function loadAll() {
-  manifest = await (await fetch('models/manifest.json', { cache: 'no-cache' })).json();
+  manifest = await (await fetch(`models/manifest.json?t=${Date.now()}`, { cache: 'no-store' })).json();
   $('ver').textContent = manifest.version;
   const inst = manifest.instances || [];   // v104c: 같은 의자를 자리마다 놓는 묶음 (의자 하나 glb + 3×4 행렬 bin)
   const total = manifest.files.reduce((s, f) => s + f.bytes, 0) + inst.reduce((s, f) => s + f.bytes, 0);
