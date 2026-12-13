@@ -1,7 +1,7 @@
 {
- "version": "v127",
- "blend": "landers_v127_steps1b_fix.blend",
- "generated": "2026-12-14 00:59",
+ "version": "v128",
+ "blend": "landers_v128_stairs1b_fix.blend",
+ "generated": "2026-12-14 08:59",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,9 +28,9 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1609748,
-   "tris": 214281,
-   "objects": 46
+   "bytes": 1620756,
+   "tris": 215205,
+   "objects": 47
   },
   {
    "name": "Structures",
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7362996,
-   "tris": 22833194,
+   "bytes": 7409088,
+   "tris": 22840560,
    "objects": 66
   },
   {
