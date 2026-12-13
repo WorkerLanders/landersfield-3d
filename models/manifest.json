@@ -1,7 +1,7 @@
 {
- "version": "v126",
- "blend": "landers_v126_field1b_fix.blend",
- "generated": "2026-12-13 14:52",
+ "version": "v127",
+ "blend": "landers_v127_steps1b_fix.blend",
+ "generated": "2026-12-14 00:59",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,23 +14,23 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 2535732,
+   "bytes": 2535724,
    "tris": 3136,
    "objects": 70
   },
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 650868,
+   "bytes": 650944,
    "tris": 50836,
    "objects": 13
   },
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1635520,
-   "tris": 214271,
-   "objects": 45
+   "bytes": 1609748,
+   "tris": 214281,
+   "objects": 46
   },
   {
    "name": "Structures",
@@ -42,22 +42,22 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7355648,
-   "tris": 22832002,
+   "bytes": 7362996,
+   "tris": 22833194,
    "objects": 66
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 865692,
-   "tris": 51252,
+   "bytes": 865184,
+   "tris": 51136,
    "objects": 31
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3385788,
-   "tris": 426628,
+   "bytes": 3387440,
+   "tris": 426940,
    "objects": 49
   }
  ],
