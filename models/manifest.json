@@ -1,7 +1,7 @@
 {
- "version": "v123",
- "blend": "landers_v123_cheer1chair.blend",
- "generated": "2026-12-13 11:03",
+ "version": "v124",
+ "blend": "landers_v124_field1polar.blend",
+ "generated": "2026-12-13 11:27",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1515520,
-   "tris": 196223,
+   "bytes": 1515888,
+   "tris": 196260,
    "objects": 45
   },
   {
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7335540,
-   "tris": 22829206,
+   "bytes": 7331656,
+   "tris": 22829248,
    "objects": 65
   },
   {
@@ -56,7 +56,7 @@
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3386156,
+   "bytes": 3386388,
    "tris": 426628,
    "objects": 49
   }
