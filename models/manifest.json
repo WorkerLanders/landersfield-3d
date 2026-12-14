@@ -1,7 +1,7 @@
 {
- "version": "v133",
- "blend": "landers_v133_cheer_prefab.blend",
- "generated": "2026-12-14 14:30",
+ "version": "v134",
+ "blend": "landers_v134_sky4_prefab.blend",
+ "generated": "2026-12-14 14:44",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -43,7 +43,7 @@
    "name": "Details",
    "file": "Details.glb",
    "bytes": 7408920,
-   "tris": 23120496,
+   "tris": 23332728,
    "objects": 66
   },
   {
@@ -68,10 +68,29 @@
    "file": "Seat4.glb",
    "matrices": "Seat4.bin",
    "sky": "Seat4_sky.bin",
-   "count": 7988,
-   "tris": 974,
-   "bytes": 400660,
+   "count": 7522,
+   "tris": 986,
+   "bytes": 377946,
    "source": "SM_Seats_Upper",
+   "tex": {
+    "albedo": "textures/seat4_albedo.webp",
+    "normal": "textures/seat4_normal.webp",
+    "rough": "textures/seat4_rough.webp",
+    "material": "M_Seat_Sky_Grey",
+    "variants": 4,
+    "bytes": 252312
+   }
+  },
+  {
+   "name": "Seat4E",
+   "layer": "Details",
+   "file": "Seat4E.glb",
+   "matrices": "Seat4E.bin",
+   "sky": "Seat4E_sky.bin",
+   "count": 466,
+   "tris": 974,
+   "bytes": 32082,
+   "source": "SM_Seats_Upper_End",
    "tex": {
     "albedo": "textures/seat4_albedo.webp",
     "normal": "textures/seat4_normal.webp",
@@ -87,21 +106,43 @@
    "file": "Seat3.glb",
    "matrices": "Seat3.bin",
    "sky": "Seat3_sky.bin",
-   "count": 767,
-   "tris": 1508,
-   "bytes": 49575,
+   "count": 694,
+   "tris": 3832,
+   "bytes": 62854,
    "source": "SM_Seats_Upper3"
   },
   {
-   "name": "Seat3F",
+   "name": "Seat3E",
    "layer": "Details",
-   "file": "Seat3F.glb",
-   "matrices": "Seat3F.bin",
-   "sky": "Seat3F_sky.bin",
-   "count": 807,
-   "tris": 2212,
-   "bytes": 57047,
-   "source": "SM_Seats_Upper3_Frame"
+   "file": "Seat3E.glb",
+   "matrices": "Seat3E.bin",
+   "sky": "Seat3E_sky.bin",
+   "count": 35,
+   "tris": 6044,
+   "bytes": 43619,
+   "source": "SM_Seats_Upper3_End"
+  },
+  {
+   "name": "Seat3N",
+   "layer": "Details",
+   "file": "Seat3N.glb",
+   "matrices": "Seat3N.bin",
+   "sky": "Seat3N_sky.bin",
+   "count": 33,
+   "tris": 3832,
+   "bytes": 30877,
+   "source": "SM_Seats_Upper3N"
+  },
+  {
+   "name": "Seat3NE",
+   "layer": "Details",
+   "file": "Seat3NE.glb",
+   "matrices": "Seat3NE.bin",
+   "sky": "Seat3NE_sky.bin",
+   "count": 5,
+   "tris": 6044,
+   "bytes": 42865,
+   "source": "SM_Seats_Upper3N_End"
   },
   {
    "name": "SeatT",
@@ -109,21 +150,21 @@
    "file": "SeatT.glb",
    "matrices": "SeatT.bin",
    "sky": "SeatT_sky.bin",
-   "count": 322,
-   "tris": 1568,
-   "bytes": 29990,
+   "count": 228,
+   "tris": 3892,
+   "bytes": 42372,
    "source": "SM_Seats_SkyTable"
   },
   {
-   "name": "SeatTF",
+   "name": "SeatTE",
    "layer": "Details",
-   "file": "SeatTF.glb",
-   "matrices": "SeatTF.bin",
-   "sky": "SeatTF_sky.bin",
-   "count": 416,
-   "tris": 2212,
-   "bytes": 38052,
-   "source": "SM_Seats_SkyTable_Frame"
+   "file": "SeatTE.glb",
+   "matrices": "SeatTE.bin",
+   "sky": "SeatTE_sky.bin",
+   "count": 94,
+   "tris": 6104,
+   "bytes": 48886,
+   "source": "SM_Seats_SkyTable_End"
   },
   {
    "name": "SeatC",
