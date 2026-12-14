@@ -42,6 +42,16 @@ const PRESETS = [
   { name: '4층 게이트 · 보조계단', pos: [-20.08, 24.1, 27.5], yaw: 117.6, pitch: -15.6 },
 ];
 
+// 전경 6구역 바로가기 버튼: 3D 앵커(Blender m) + 화면 미세 보정(px) + 클릭 시 가까이 비추는 목표 시점
+const OVERVIEW_ZONES = [
+  { name: '3루 외야', anchor: [110, 62, 16], ox: 0, oy: 0, pos: [52, 16, 20], yaw: 42, pitch: -12 },
+  { name: '1루 외야', anchor: [110, -62, 16], ox: 0, oy: 0, pos: [52, -16, 20], yaw: -42, pitch: -12 },
+  { name: '3루 내야', anchor: [34, 58, 14], ox: 0, oy: 0, pos: [38, -12, 22], yaw: 94, pitch: -14 },
+  { name: '1루 내야', anchor: [34, -58, 14], ox: 0, oy: 0, pos: [38, 12, 22], yaw: -94, pitch: -14 },
+  { name: '중앙 상단', anchor: [-38, 0, 36], ox: 0, oy: -28, pos: [32, 0, 28], yaw: 180, pitch: -5 },
+  { name: '중앙 하단', anchor: [-12, 0, 8], ox: 0, oy: 20, pos: [28, 0, 14], yaw: 180, pitch: -8 },
+];
+
 // ---------- 렌더러·장면 ----------
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
@@ -792,6 +802,8 @@ function seatRecord(block, row, no) {
 function sitAt(block, row, no) {
   const s = seatRecord(block, row, no);
   if (!s) return toast('그 좌석을 찾지 못했습니다');
+  cancelFly();
+  hideOverviewPins();
   const [num, x, y, z, yawUE] = s;
   const dir = new THREE.Vector3(Math.cos(yawUE * DEG), 0, Math.sin(yawUE * DEG));
   const eye = fromUE(x, y, z).addScaledVector(dir, 0.25);
@@ -799,6 +811,90 @@ function sitAt(block, row, no) {
   setMode('fly', true);
   setView(eye, -yawUE, -9);
   toast(`${block} ${row}열 ${num}번에 앉았습니다`);
+}
+
+// ---------- 전경 6구역 바로가기 · 부드러운 카메라 비행 ----------
+const overviewPins = { el: $('overviewPins'), buttons: [], visible: false };
+const _proj = new THREE.Vector3();
+let flyAnim = null;
+
+function cancelFly() { flyAnim = null; }
+function flyTo(pos, yawDeg, pitchDeg, duration = 0.85) {
+  setMode('fly', true);
+  const startYaw = state.yaw;
+  let dYaw = (yawDeg * DEG) - startYaw;
+  dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));   // 최단 각도 회전
+  flyAnim = {
+    t: 0, dur: duration,
+    p0: state.pos.clone(), p1: pos.clone(),
+    y0: startYaw, y1: startYaw + dYaw,
+    pt0: state.pitch, pt1: pitchDeg * DEG,
+  };
+  markDirty();
+}
+function updateFly(dt) {
+  if (!flyAnim) return false;
+  flyAnim.t = Math.min(flyAnim.dur, flyAnim.t + dt);
+  const u = flyAnim.t / flyAnim.dur;
+  const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;   // easeInOutCubic
+  state.pos.lerpVectors(flyAnim.p0, flyAnim.p1, e);
+  state.yaw = flyAnim.y0 + (flyAnim.y1 - flyAnim.y0) * e;
+  state.pitch = flyAnim.pt0 + (flyAnim.pt1 - flyAnim.pt0) * e;
+  state.vy = 0;
+  if (flyAnim.t >= flyAnim.dur) flyAnim = null;
+  return true;
+}
+
+function buildOverviewPins() {
+  const box = overviewPins.el;
+  if (!box) return;
+  box.innerHTML = '';
+  overviewPins.buttons = OVERVIEW_ZONES.map((z) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'zone-pin';
+    b.textContent = z.name;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideOverviewPins();
+      flyTo(fromBlender(...z.pos), z.yaw, z.pitch);
+      toast(z.name);
+      closePanelIfNarrow();
+    });
+    box.appendChild(b);
+    return { z, b, anchor: fromBlender(...z.anchor) };
+  });
+}
+function showOverviewPins() {
+  if (!overviewPins.el || !overviewPins.buttons.length) return;
+  overviewPins.visible = true;
+  overviewPins.el.classList.remove('hidden');
+  updateOverviewPins();
+  requestAnimationFrame(() => { if (overviewPins.visible) overviewPins.el.classList.add('show'); });
+}
+function hideOverviewPins() {
+  if (!overviewPins.visible) return;
+  overviewPins.visible = false;
+  overviewPins.el.classList.remove('show');
+  overviewPins.el.classList.add('hidden');
+}
+function updateOverviewPins() {
+  if (!overviewPins.visible) return;
+  const w = viewW || canvas.clientWidth || innerWidth;
+  const h = viewH || canvas.clientHeight || innerHeight;
+  if (!w || !h) return;
+  applyCamera();
+  camera.updateMatrixWorld();
+  const padX = 56, padY = 26;
+  for (const item of overviewPins.buttons) {
+    _proj.copy(item.anchor).project(camera);
+    if (_proj.z > 1) { item.b.style.display = 'none'; continue; }
+    item.b.style.display = '';
+    const sx = Math.max(padX, Math.min(w - padX, (_proj.x * 0.5 + 0.5) * w + item.z.ox));
+    const sy = Math.max(padY, Math.min(h - padY, (-_proj.y * 0.5 + 0.5) * h + item.z.oy));
+    item.b.style.left = `${sx.toFixed(1)}px`;
+    item.b.style.top = `${sy.toFixed(1)}px`;
+  }
 }
 
 // ---------- 시점 버튼 ----------
@@ -812,13 +908,16 @@ function buildPresetUI() {
     box.appendChild(b);
   });
 }
-function goPreset(i) {
+function goPreset(i, quiet = false) {
   const p = PRESETS[i];
   if (!p) return;
+  cancelFly();
   if (p.seat) return sitAt(p.seat[0], p.seat[1], null);
   setMode('fly', true);
   setView(fromBlender(...p.pos), p.yaw, p.pitch);
-  toast(p.name);
+  if (i === 0) showOverviewPins();
+  else hideOverviewPins();
+  if (!quiet) toast(p.name);
 }
 
 // ---------- 충돌 (걷기) ----------
@@ -943,6 +1042,7 @@ const keys = new Set();
 const touch = { joyId: null, jcx: 0, jcy: 0, jx: 0, jy: 0, lookId: null, lx: 0, ly: 0, up: false, down: false };
 const SENS = 0.0022;
 function look(dx, dy, k = 1) {
+  if (dx || dy) { cancelFly(); hideOverviewPins(); }
   state.yaw -= dx * SENS * k;
   state.pitch = Math.max(-89 * DEG, Math.min(89 * DEG, state.pitch - dy * SENS * k));
   markDirty();
@@ -977,13 +1077,22 @@ addEventListener('mouseup', () => {
   }
   drag = null;
 });
-document.addEventListener('pointerlockchange', () => canvas.classList.toggle('locked', document.pointerLockElement === canvas));
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === canvas;
+  canvas.classList.toggle('locked', locked);
+  if (locked) { cancelFly(); hideOverviewPins(); }
+});
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
+  cancelFly();
+  hideOverviewPins();
   const s = $('speed');
   s.value = Math.max(0, Math.min(100, +s.value + (e.deltaY < 0 ? 4 : -4)));
   updateSpeed();
 }, { passive: false });
+addEventListener('wheel', (e) => {
+  if (overviewPins.visible && !(e.target instanceof HTMLElement && e.target.closest('#panel, #help'))) hideOverviewPins();
+}, { passive: true });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 canvas.addEventListener('touchstart', (e) => {
@@ -1163,9 +1272,12 @@ function frame(now) {
     $('sunTime').value = Math.round(nextM);
     updateSun(true);
   }
+  const flying = updateFly(dt);
   const moved = update(dt);
-  if (moved || dirty) {
+  if (moved) { cancelFly(); hideOverviewPins(); }
+  if (flying || moved || dirty) {
     applyCamera();
+    if (overviewPins.visible) updateOverviewPins();
     if (gameLights.level > 0.01) updateGlows();
     renderer.render(scene, camera);
     dirty = false;
@@ -1184,7 +1296,7 @@ function frame(now) {
 }
 
 // 콘솔 점검용 (성능 재기·걷기·태양 궤적 시험)
-window.__lf = { THREE, renderer, scene, camera, state, sunState, solarPosition, sunEvents, setSunMode, setSunPlay, updateSun, setMode, update, applyCamera, sitAt, goPreset };
+window.__lf = { THREE, renderer, scene, camera, state, sunState, solarPosition, sunEvents, setSunMode, setSunPlay, updateSun, setMode, update, applyCamera, sitAt, goPreset, flyTo, showOverviewPins, hideOverviewPins };
 
 // ---------- 화면 크기 · 가로/세로 전환 ----------
 // 휴대폰을 돌리면 캔버스(CSS로 화면 전체)가 새 크기가 되고, 그 크기에 해상도·화면비를 맞춘다.
@@ -1238,10 +1350,11 @@ fitView();
     setupGameLights(manifest.lamps && manifest.lamps.groups);   // v106
     buildLayerUI();
     buildPresetUI();
+    buildOverviewPins();
     buildSeatUI();
     setQuality($('quality').value);
     updateSun();
-    if (!readHash()) goPreset(0);
+    if (!readHash()) goPreset(0, true);
     $('loading').remove();
     requestAnimationFrame(frame);
     // 데스크톱은 걷기용 충돌 구조를 미리 만들어 둔다 (휴대폰은 메모리 때문에 걷기를 켤 때)
