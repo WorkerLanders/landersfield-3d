@@ -1,7 +1,7 @@
 {
- "version": "v132",
- "blend": "landers_v132_foul1b_concrete.blend",
- "generated": "2026-12-14 12:49",
+ "version": "v133",
+ "blend": "landers_v133_cheer_prefab.blend",
+ "generated": "2026-12-14 14:30",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -35,7 +35,7 @@
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 1164212,
+   "bytes": 1164224,
    "tris": 122004,
    "objects": 16
   },
@@ -43,13 +43,13 @@
    "name": "Details",
    "file": "Details.glb",
    "bytes": 7408920,
-   "tris": 22840560,
+   "tris": 23120496,
    "objects": 66
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 976376,
+   "bytes": 976392,
    "tris": 60126,
    "objects": 31
   },
@@ -131,9 +131,9 @@
    "file": "SeatC.glb",
    "matrices": "SeatC.bin",
    "sky": "SeatC_sky.bin",
-   "count": 2295,
-   "tris": 1426,
-   "bytes": 124587,
+   "count": 2058,
+   "tris": 4082,
+   "bytes": 128978,
    "source": "SM_Seats_Cheer1",
    "tex": {
     "albedo": "textures/seatc_albedo.webp",
@@ -145,15 +145,23 @@
    }
   },
   {
-   "name": "SeatCF",
+   "name": "SeatCE",
    "layer": "Details",
-   "file": "SeatCF.glb",
-   "matrices": "SeatCF.bin",
-   "sky": "SeatCF_sky.bin",
-   "count": 2523,
-   "tris": 2544,
-   "bytes": 145971,
-   "source": "SM_Seats_Cheer1_Frame"
+   "file": "SeatCE.glb",
+   "matrices": "SeatCE.bin",
+   "sky": "SeatCE_sky.bin",
+   "count": 237,
+   "tris": 6626,
+   "bytes": 51573,
+   "source": "SM_Seats_Cheer1_End",
+   "tex": {
+    "albedo": "textures/seatc_albedo.webp",
+    "normal": "textures/seatc_normal.webp",
+    "rough": "textures/seatc_rough.webp",
+    "material": "M_Seat_Cheer_Green",
+    "variants": 4,
+    "bytes": 274542
+   }
   }
  ],
  "lamps": {
