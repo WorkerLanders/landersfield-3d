@@ -1,7 +1,7 @@
 {
- "version": "v134",
- "blend": "landers_v134_sky4_prefab.blend",
- "generated": "2026-12-14 14:44",
+ "version": "v135",
+ "blend": "landers_v135_bullpen1b.blend",
+ "generated": "2026-12-14 15:46",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,16 +14,16 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 2864132,
-   "tris": 3258,
+   "bytes": 2863860,
+   "tris": 3312,
    "objects": 81
   },
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 650440,
-   "tris": 50836,
-   "objects": 13
+   "bytes": 692412,
+   "tris": 53944,
+   "objects": 16
   },
   {
    "name": "Stands",
@@ -42,14 +42,14 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7408920,
-   "tris": 23332728,
-   "objects": 66
+   "bytes": 7406044,
+   "tris": 23332498,
+   "objects": 65
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 976392,
+   "bytes": 976388,
    "tris": 60126,
    "objects": 31
   },
