@@ -197,6 +197,7 @@ function updateGlows() {   // 빛 번짐: 등이 카메라 쪽을 볼수록 진�
   }
 }
 const lampMats = [];   // M_Light_Panel 등 야간 발광 연동 재질
+const crownNeonMats = [];   // v129: 빅보드 상단 비행기·배·인천대교 네온사인 및 SSG Landers 로고 야간 발광 재질
 
 const root = new THREE.Group();
 root.scale.setScalar(0.01);
@@ -397,6 +398,7 @@ function updateSun(fromAnim = false) {
   renderer.toneMappingExposure = 1 + 0.5 * lv * dark;   // 밤 경기 사진처럼 조명 받은 곳에 노출을 맞춤 (하늘은 톤 매핑 밖)
   updateGlows();
   for (const m of lampMats) m.emissiveIntensity = 1.0 + 1.8 * night;
+  for (const c of crownNeonMats) c.mat.emissiveIntensity = c.day + c.night * Math.max(night, lv * dark);
   hemi.intensity = 0.2 + 0.14 * night;
   hemi.color.setRGB(0.25 + 0.56 * twi, 0.32 + 0.56 * twi, 0.52 + 0.48 * twi);
   hemi.groundColor.setRGB(0.14 + 0.28 * twi, 0.13 + 0.22 * twi, 0.16 + 0.12 * twi);
@@ -517,6 +519,18 @@ function fixMaterial(mesh) {
     m.emissive.setHex(LIGHT_COL); m.emissiveIntensity = gameLights.level * 8;
     mesh.castShadow = false;
     if (!gameLights.mats.includes(m)) gameLights.mats.push(m);
+  } else if (n === 'M_Crown_NeonW') {   // v129: 빅보드 상단 인천대교·비행기·배 네온사인 채널
+    m.emissive.setHex(0xdff4ff); m.emissiveIntensity = 0.06;
+    if (!crownNeonMats.some((c) => c.mat === m)) crownNeonMats.push({ mat: m, day: 0.06, night: 1.55 });
+  } else if (n === 'M_Crown_LogoRed') {   // v129: 빅보드 상단 SSG Landers 빨간 입체 로고
+    m.emissive.setHex(0xff1e26); m.emissiveIntensity = 0.08;
+    if (!crownNeonMats.some((c) => c.mat === m)) crownNeonMats.push({ mat: m, day: 0.08, night: 1.95 });
+  } else if (n === 'M_Crown_LogoGold') {   // v129: 빅보드 상단 SSG Landers 노란 별·궤적
+    m.emissive.setHex(0xffc61c); m.emissiveIntensity = 0.08;
+    if (!crownNeonMats.some((c) => c.mat === m)) crownNeonMats.push({ mat: m, day: 0.08, night: 1.95 });
+  } else if (n === 'M_Crown_Blue') {   // v129: 비행기·배 내부 하늘색 루버(야간 네온 반사)
+    m.emissive.setHex(0x4cb8e8); m.emissiveIntensity = 0.0;
+    if (!crownNeonMats.some((c) => c.mat === m)) crownNeonMats.push({ mat: m, day: 0.0, night: 0.55 });
   }
 }
 

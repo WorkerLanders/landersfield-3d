@@ -1,7 +1,7 @@
 {
- "version": "v128",
- "blend": "landers_v128_stairs1b_fix.blend",
- "generated": "2026-12-14 08:59",
+ "version": "v129",
+ "blend": "landers_v129_board_crown.blend",
+ "generated": "2026-12-14 09:22",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -35,14 +35,14 @@
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 1089472,
-   "tris": 116436,
+   "bytes": 1139708,
+   "tris": 119840,
    "objects": 16
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7409088,
+   "bytes": 7409104,
    "tris": 22840560,
    "objects": 66
   },
@@ -163,8 +163,8 @@
     "kind": "tower",
     "n": 100,
     "p": [
-     137.15,
-     76.09,
+     137.08,
+     76.17,
      41.67
     ],
     "d": [
@@ -177,13 +177,13 @@
     "kind": "tower",
     "n": 100,
     "p": [
-     136.66,
-     -66.44,
+     134.96,
+     -68.71,
      41.67
     ],
     "d": [
-     -0.776,
-     0.533,
+     -0.763,
+     0.551,
      -0.338
     ]
    },
