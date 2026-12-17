@@ -814,6 +814,162 @@ function sitAt(block, row, no) {
   toast(`${block} ${row}열 ${num}번에 앉았습니다`);
 }
 
+// ---------- 구역 번호 보기: 좌석 블록(구역)마다 반투명 음영 + 구역 번호 (좌석 번호 표 data/seats.json 기준) ----------
+//   의자마다 줄 간격 × 옆 의자 간격 크기의 판을 의자 등판 위(번호 판 + 22 cm)에 깔아 블록 전체를 한 색으로 덮고,
+//   서로 맞닿은 블록은 다른 색(욕심쟁이 색칠)이 되게 한다. 충돌(걷기)·그림자에는 넣지 않는다 (root 밖 scene에 붙임).
+//   번호표는 깊이 검사를 켜서 지붕·벽 뒤에 숨은 블록 번호가 비쳐 보이지 않게 한다.
+const ZONE_HUES = [4, 208, 48, 285, 140, 24, 182, 330, 96, 250];   // 서로 멀리 떨어진 색상(°)
+const zoneView = { group: null, labels: [], on: false };
+function buildZoneOverlay() {
+  if (zoneView.group || !seatData) return;
+  const blocks = Object.keys(seatData.blocks).sort(natural);
+  const info = blocks.map((b) => {
+    const rows = Object.keys(seatData.blocks[b]).sort(natural)
+      .map((r) => seatData.blocks[b][r].map((s) => ({ p: fromUE(s[1], s[2], s[3]), yaw: s[4] * DEG })));
+    const all = rows.flat();
+    const box = new THREE.Box3();
+    all.forEach((q) => box.expandByPoint(q.p));
+    const step = Math.max(1, Math.floor(all.length / 40));
+    return { b, rows, all, box, sample: all.filter((_, i) => i % step === 0) };
+  });
+  // 맞닿은 블록 (가장 가까운 의자 사이 2.6 m 안)
+  const near = info.map(() => []);
+  for (let i = 0; i < info.length; i++) {
+    for (let j = i + 1; j < info.length; j++) {
+      const A = info[i], B = info[j];
+      if (A.box.clone().expandByScalar(3).intersectsBox(B.box) === false) continue;
+      let hit = false;
+      for (const a of A.sample) {
+        for (const c of B.all) if (Math.hypot(a.p.x - c.p.x, a.p.z - c.p.z) < 2.6 && Math.abs(a.p.y - c.p.y) < 3) { hit = true; break; }
+        if (hit) break;
+      }
+      if (!hit) for (const a of B.sample) {
+        for (const c of A.all) if (Math.hypot(a.p.x - c.p.x, a.p.z - c.p.z) < 2.6 && Math.abs(a.p.y - c.p.y) < 3) { hit = true; break; }
+        if (hit) break;
+      }
+      if (hit) { near[i].push(j); near[j].push(i); }
+    }
+  }
+  const hue = new Array(info.length).fill(-1);
+  info.forEach((_, i) => {
+    const used = new Set(near[i].map((j) => hue[j]).filter((h) => h >= 0));
+    let k = i % ZONE_HUES.length;
+    for (let t = 0; t < ZONE_HUES.length && used.has(k); t++) k = (k + 1) % ZONE_HUES.length;
+    hue[i] = k;
+  });
+  const pos = [], col = [];
+  const g = new THREE.Group();
+  g.name = 'ZoneOverlay';
+  info.forEach((B, bi) => {
+    const c = new THREE.Color().setHSL(ZONE_HUES[hue[bi]] / 360, 0.85, 0.52);
+    let sx = 0, sz = 0, top = -1e9;
+    B.rows.forEach((row, ri) => {
+      // 줄 간격·단 높이: 앞(보는 쪽) 이웃 줄까지 수평 거리·높이 차의 가운데값 (맨 앞 줄은 뒤 줄 값을 씀, 테이블석은 넓게)
+      //   판은 수평이 아니라 관중석 경사를 따라 기울여, 앞 줄 판과 끊김 없이 한 면이 된다 (그라운드에서 봐도 옆으로 누워 얇게 보이지 않음)
+      const steps = [B.rows[ri - 1], B.rows[ri + 1]].filter((o) => o && o.length).map((o) => zoneRowStep(row, o));
+      const front = steps.find((t) => t.d > 0.25), back = steps.find((t) => t.d < -0.25);
+      let pitch = 0.8, rise = 0, last = false;
+      if (front) { pitch = front.d; rise = -front.dy; }
+      else if (back) { pitch = -back.d; rise = back.dy; last = true; }
+      pitch = Math.min(1.9, Math.max(0.6, pitch));
+      rise = Math.min(1.5, Math.max(-0.3, rise));
+      for (const s of row) {
+        let w = 1e9;
+        for (const o of row) if (o !== s) w = Math.min(w, Math.hypot(o.p.x - s.p.x, o.p.z - s.p.z));
+        w = Math.min(0.7, Math.max(0.42, w > 1e8 ? 0.5 : w)) + 0.02;
+        const fx = Math.cos(s.yaw), fz = Math.sin(s.yaw);       // 앉은 사람이 보는 쪽
+        const ax = -fz, az = fx;                                // 줄 방향
+        const b0 = -0.12, b1 = (last ? Math.min(pitch, 0.75) : pitch) - 0.12;
+        const q = (u, v) => [s.p.x + fx * u + ax * v, s.p.y + 0.22 - (rise * u) / pitch, s.p.z + fz * u + az * v];
+        const p00 = q(b0, -w / 2), p01 = q(b0, w / 2), p10 = q(b1, -w / 2), p11 = q(b1, w / 2);
+        pos.push(...p00, ...p10, ...p11, ...p00, ...p11, ...p01);
+        for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
+        sx += s.p.x + fx * 0.3; sz += s.p.z + fz * 0.3; top = Math.max(top, s.p.y);
+      }
+    });
+    const n = B.all.length;
+    const lab = makeZoneLabel(B.b, c);
+    lab.position.set(sx / n, top + 1.3, sz / n);
+    g.add(lab);
+    zoneView.labels.push(lab);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  }));
+  mesh.name = 'ZoneShade';
+  mesh.renderOrder = 5;
+  g.add(mesh);
+  g.visible = false;
+  scene.add(g);
+  zoneView.group = g;
+}
+// 줄 row → 이웃 줄 other: 보는 쪽(+)으로 잰 수평 거리 d·높이 차 dy (의자 9개쯤 골라 가장 가까운 의자까지, 가운데값)
+function zoneRowStep(row, other) {
+  const ds = [], dys = [];
+  const st = Math.max(1, Math.floor(row.length / 9));
+  for (let k = 0; k < row.length; k += st) {
+    const s = row[k];
+    let best = other[0], m = 1e9;
+    for (const o of other) { const d = Math.hypot(o.p.x - s.p.x, o.p.z - s.p.z); if (d < m) { m = d; best = o; } }
+    ds.push((best.p.x - s.p.x) * Math.cos(s.yaw) + (best.p.z - s.p.z) * Math.sin(s.yaw));
+    dys.push(best.p.y - s.p.y);
+  }
+  const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  return { d: med(ds), dy: med(dys) };
+}
+function makeZoneLabel(text, color) {
+  const cv = document.createElement('canvas');
+  const ctx = cv.getContext('2d');
+  const font = '700 64px "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+  ctx.font = font;
+  const tw = Math.ceil(ctx.measureText(text).width);
+  cv.width = tw + 44; cv.height = 92;
+  ctx.font = font;
+  const r = 22, W = cv.width, H = cv.height;
+  ctx.fillStyle = `rgba(${Math.round(color.r * 150)}, ${Math.round(color.g * 150)}, ${Math.round(color.b * 150)}, 0.92)`;
+  ctx.beginPath();
+  ctx.moveTo(r, 2); ctx.arcTo(W - 2, 2, W - 2, H - 2, r); ctx.arcTo(W - 2, H - 2, 2, H - 2, r); ctx.arcTo(2, H - 2, 2, 2, r); ctx.arcTo(2, 2, W - 2, 2, r);
+  ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, W / 2, H / 2 + 3);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: true, depthWrite: false, toneMapped: false, transparent: true }));
+  sp.renderOrder = 20;
+  sp.userData.aspect = W / H;
+  sp.name = `ZoneLabel_${text}`;
+  return sp;
+}
+const _zl = new THREE.Vector3();
+function updateZoneLabels() {
+  // 거리마다 글자 높이를 바꿔 멀리서도 읽히게 (화면에서 대략 일정한 크기, 0.9~7 m)
+  for (const lab of zoneView.labels) {
+    const d = _zl.copy(lab.position).distanceTo(camera.position);
+    const h = Math.min(7, Math.max(0.9, d * 0.032));
+    lab.scale.set(h * lab.userData.aspect, h, 1);
+  }
+}
+function setZoneView(on) {
+  if (on) buildZoneOverlay();
+  zoneView.on = on && !!zoneView.group;
+  if (zoneView.group) zoneView.group.visible = zoneView.on;
+  const cb = $('zoneShade');
+  if (cb) cb.checked = zoneView.on;
+  if (on && !zoneView.group) toast('좌석 표를 불러오지 못해 구역을 그릴 수 없습니다');
+  markDirty();
+}
+function buildZoneUI() {
+  const cb = $('zoneShade');
+  if (!cb) return;
+  cb.addEventListener('change', (e) => setZoneView(e.target.checked));
+}
+
 // ---------- 전경 6구역 바로가기 · 탑뷰 복귀 버튼 · 부드러운 카메라 비행 ----------
 const overviewPins = { el: $('overviewPins'), buttons: [], visible: false };
 const topViewBtn = { el: $('topViewBtn'), visible: false };
@@ -1092,6 +1248,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyG') setMode(state.mode === 'walk' ? 'fly' : 'walk');
   else if (e.code === 'KeyH') $('help').classList.toggle('hidden');
   else if (e.code === 'KeyM') $('panel').classList.toggle('hidden');
+  else if (e.code === 'KeyB') setZoneView(!zoneView.on);
   else if (/^Digit[1-9]$/.test(e.code)) goPreset(+e.code.slice(5) - 1);
   else if (e.code === 'Space' && state.mode === 'walk' && state.grounded) { state.vy = JUMP; state.grounded = false; }
 });
@@ -1314,6 +1471,7 @@ function frame(now) {
     applyCamera();
     if (overviewPins.visible) updateOverviewPins();
     if (gameLights.level > 0.01) updateGlows();
+    if (zoneView.on) updateZoneLabels();
     renderer.render(scene, camera);
     dirty = false;
     frames++;
@@ -1387,6 +1545,7 @@ fitView();
     buildPresetUI();
     buildOverviewPins();
     buildSeatUI();
+    buildZoneUI();
     setQuality($('quality').value);
     updateSun();
     if (!readHash()) goPreset(0, true);
