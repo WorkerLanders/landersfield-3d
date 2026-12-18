@@ -1,7 +1,7 @@
 {
- "version": "v151",
- "blend": "landers_v151_canopy_field_seats.blend",
- "generated": "2026-12-18 21:56",
+ "version": "v153",
+ "blend": "landers_v153_aisles_rf.blend",
+ "generated": "2026-12-18 22:48",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,8 +14,8 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 2867164,
-   "tris": 3598,
+   "bytes": 2867192,
+   "tris": 3600,
    "objects": 81
   },
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1655520,
-   "tris": 214954,
+   "bytes": 1644492,
+   "tris": 213880,
    "objects": 48
   },
   {
@@ -42,21 +42,21 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7402180,
-   "tris": 23331770,
-   "objects": 65
+   "bytes": 7570936,
+   "tris": 23352668,
+   "objects": 69
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 982676,
-   "tris": 60285,
+   "bytes": 978376,
+   "tris": 59793,
    "objects": 31
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3366872,
+   "bytes": 3366552,
    "tris": 421604,
    "objects": 48
   }
