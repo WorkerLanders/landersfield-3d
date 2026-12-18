@@ -1,7 +1,7 @@
 {
- "version": "v148",
- "blend": "landers_v148_canopy_sat47.blend",
- "generated": "2026-12-18 08:35",
+ "version": "v150",
+ "blend": "landers_v150_foul_wall_1b.blend",
+ "generated": "2026-12-18 21:32",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -21,15 +21,15 @@
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 697312,
-   "tris": 53827,
+   "bytes": 700332,
+   "tris": 54023,
    "objects": 17
   },
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1648548,
-   "tris": 215466,
+   "bytes": 1659356,
+   "tris": 215568,
    "objects": 48
   },
   {
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 7405304,
-   "tris": 23331790,
+   "bytes": 7402648,
+   "tris": 23331750,
    "objects": 65
   },
   {
