@@ -501,8 +501,9 @@ function setQuality(q) {
 function fixMaterial(mesh) {
   const m = mesh.material;
   const n = m.name || '';
-  // Preserve grain and lettering at shallow angles along the BBQ terraces.
-  if (/^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  // Preserve grain and lettering at shallow angles along the right-field line.
+  const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
+  if (bullpen || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }

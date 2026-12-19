@@ -1,7 +1,7 @@
 {
- "version": "v171",
- "blend": "landers_v171_bbq.blend",
- "generated": "2026-12-19 22:48",
+ "version": "v172",
+ "blend": "landers_v172_home_bullpen.blend",
+ "generated": "2026-12-19 23:01",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,7 +14,7 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4171324,
+   "bytes": 4507972,
    "tris": 5508,
    "objects": 80
   },
