@@ -1,7 +1,7 @@
 {
- "version": "v154",
- "blend": "landers_v154_home_aisles.blend",
- "generated": "2026-12-18 23:14",
+ "version": "v155",
+ "blend": "landers_v155_live_chairs.blend",
+ "generated": "2026-12-18 23:46",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1630712,
-   "tris": 212592,
+   "bytes": 1630768,
+   "tris": 212588,
    "objects": 48
   },
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 8469996,
-   "tris": 23461304,
-   "objects": 71
+   "bytes": 8254908,
+   "tris": 25697008,
+   "objects": 70
   },
   {
    "name": "Exterior",
@@ -56,8 +56,8 @@
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3365632,
-   "tris": 421396,
+   "bytes": 3365652,
+   "tris": 421384,
    "objects": 48
   }
  ],
@@ -203,6 +203,17 @@
     "variants": 4,
     "bytes": 274542
    }
+  },
+  {
+   "name": "SeatLive",
+   "layer": "Details",
+   "file": "SeatLive.glb",
+   "matrices": "SeatLive.bin",
+   "sky": "SeatLive_sky.bin",
+   "count": 289,
+   "tris": 7824,
+   "bytes": 267817,
+   "source": "SM_LiveChair_V1_A_01"
   }
  ],
  "lamps": {
