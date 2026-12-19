@@ -1,7 +1,7 @@
 {
- "version": "v158",
- "blend": "landers_v158_v1_rail.blend",
- "generated": "2026-12-19 10:19",
+ "version": "v159",
+ "blend": "landers_v159_dugout_seats.blend",
+ "generated": "2026-12-19 10:46",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,22 +28,22 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1644712,
+   "bytes": 1644332,
    "tris": 214496,
    "objects": 48
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 2025260,
-   "tris": 123976,
+   "bytes": 1460536,
+   "tris": 125564,
    "objects": 16
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 6800716,
-   "tris": 33219810,
+   "bytes": 6709220,
+   "tris": 39196244,
    "objects": 67
   },
   {
@@ -203,6 +203,28 @@
     "variants": 4,
     "bytes": 274542
    }
+  },
+  {
+   "name": "DugArm",
+   "layer": "Details",
+   "file": "DugArm.glb",
+   "matrices": "DugArm.bin",
+   "sky": "DugArm_sky.bin",
+   "count": 1104,
+   "tris": 2028,
+   "bytes": 84888,
+   "source": "SM_DugArm_23B_A_089_0"
+  },
+  {
+   "name": "DugChair",
+   "layer": "Details",
+   "file": "DugChair.glb",
+   "matrices": "DugChair.bin",
+   "sky": "DugChair_sky.bin",
+   "count": 988,
+   "tris": 3792,
+   "bytes": 106412,
+   "source": "SM_DugChair_23B_A_089_0"
   },
   {
    "name": "SeatLive",
