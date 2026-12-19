@@ -1,7 +1,7 @@
 {
- "version": "v156",
- "blend": "landers_v156_home_tables.blend",
- "generated": "2026-12-19 09:20",
+ "version": "v158",
+ "blend": "landers_v158_v1_rail.blend",
+ "generated": "2026-12-19 10:19",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -35,16 +35,16 @@
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 1165180,
-   "tris": 122004,
+   "bytes": 2025260,
+   "tris": 123976,
    "objects": 16
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 6744888,
-   "tris": 33250520,
-   "objects": 66
+   "bytes": 6800716,
+   "tris": 33219810,
+   "objects": 67
   },
   {
    "name": "Exterior",
@@ -222,8 +222,8 @@
    "matrices": "NoBrand2.bin",
    "sky": "NoBrand2_sky.bin",
    "count": 177,
-   "tris": 12977,
-   "bytes": 140249,
+   "tris": 12883,
+   "bytes": 140141,
    "source": "SM_NoBrand2_12B_A"
   },
   {
@@ -233,8 +233,8 @@
    "matrices": "NoBrand3.bin",
    "sky": "NoBrand3_sky.bin",
    "count": 73,
-   "tris": 16889,
-   "bytes": 159425,
+   "tris": 16795,
+   "bytes": 159173,
    "source": "SM_NoBrand3_12B_A"
   },
   {
@@ -244,8 +244,8 @@
    "matrices": "NoBrand4.bin",
    "sky": "NoBrand4_sky.bin",
    "count": 22,
-   "tris": 20801,
-   "bytes": 177374,
+   "tris": 20707,
+   "bytes": 177138,
    "source": "SM_NoBrand4_12B_H"
   },
   {
@@ -255,8 +255,8 @@
    "matrices": "Peacock2Front.bin",
    "sky": "Peacock2Front_sky.bin",
    "count": 22,
-   "tris": 13362,
-   "bytes": 129754,
+   "tris": 13299,
+   "bytes": 129454,
    "source": "SM_Peacock2Front_11B_A"
   },
   {
@@ -266,8 +266,8 @@
    "matrices": "Peacock2.bin",
    "sky": "Peacock2_sky.bin",
    "count": 148,
-   "tris": 13362,
-   "bytes": 135884,
+   "tris": 13299,
+   "bytes": 135580,
    "source": "SM_Peacock2_11B_B"
   },
   {
@@ -277,8 +277,8 @@
    "matrices": "Peacock3.bin",
    "sky": "Peacock3_sky.bin",
    "count": 84,
-   "tris": 17458,
-   "bytes": 156876,
+   "tris": 17395,
+   "bytes": 156620,
    "source": "SM_Peacock3_11B_B"
   }
  ],
