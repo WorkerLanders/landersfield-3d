@@ -1,7 +1,7 @@
 {
- "version": "v159",
- "blend": "landers_v159_dugout_seats.blend",
- "generated": "2026-12-19 10:46",
+ "version": "v160",
+ "blend": "landers_v160_dugout_interiors.blend",
+ "generated": "2026-12-19 13:16",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -35,9 +35,9 @@
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 1460536,
-   "tris": 125564,
-   "objects": 16
+   "bytes": 3421356,
+   "tris": 257468,
+   "objects": 20
   },
   {
    "name": "Details",
