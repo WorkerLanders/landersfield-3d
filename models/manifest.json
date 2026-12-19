@@ -1,7 +1,7 @@
 {
- "version": "v167",
- "blend": "landers_v167_bbq_rf.blend",
- "generated": "2026-12-19 20:17",
+ "version": "v168",
+ "blend": "landers_v168_rf_link.blend",
+ "generated": "2026-12-19 20:58",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,7 +14,7 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4055876,
+   "bytes": 4055896,
    "tris": 5508,
    "objects": 80
   },
@@ -28,7 +28,7 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5110324,
+   "bytes": 5110676,
    "tris": 666510,
    "objects": 49
   },
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 14112304,
-   "tris": 41176236,
-   "objects": 94
+   "bytes": 14216824,
+   "tris": 41185876,
+   "objects": 95
   },
   {
    "name": "Exterior",
