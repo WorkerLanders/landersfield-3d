@@ -1,7 +1,7 @@
 {
- "version": "v160",
- "blend": "landers_v160_dugout_interiors.blend",
- "generated": "2026-12-19 13:16",
+ "version": "v161",
+ "blend": "landers_v161_family_1b.blend",
+ "generated": "2026-12-19 13:49",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1644332,
-   "tris": 214496,
+   "bytes": 1644816,
+   "tris": 214514,
    "objects": 48
   },
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 6709220,
-   "tris": 39196244,
-   "objects": 67
+   "bytes": 9481284,
+   "tris": 39440728,
+   "objects": 77
   },
   {
    "name": "Exterior",
