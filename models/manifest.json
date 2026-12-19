@@ -1,7 +1,7 @@
 {
- "version": "v164",
- "blend": "landers_v164_friendly_sky.blend",
- "generated": "2026-12-19 15:35",
+ "version": "v165",
+ "blend": "landers_v165_fluted_fascia.blend",
+ "generated": "2026-12-19 16:23",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 4105028,
-   "tris": 565244,
+   "bytes": 5108312,
+   "tris": 666446,
    "objects": 49
   },
   {
