@@ -1,7 +1,7 @@
 {
- "version": "v170",
- "blend": "LandersField_v170_RF_BBQ_Bullpen.blend",
- "generated": "2026-12-19 22:33",
+ "version": "v171",
+ "blend": "landers_v171_bbq.blend",
+ "generated": "2026-12-19 22:48",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,7 +14,7 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4123240,
+   "bytes": 4171324,
    "tris": 5508,
    "objects": 80
   },
@@ -42,7 +42,7 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 15997904,
+   "bytes": 17327772,
    "tris": 41335556,
    "objects": 97
   },
