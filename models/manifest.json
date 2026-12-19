@@ -1,7 +1,7 @@
 {
- "version": "v155",
- "blend": "landers_v155_live_chairs.blend",
- "generated": "2026-12-18 23:46",
+ "version": "v156",
+ "blend": "landers_v156_home_tables.blend",
+ "generated": "2026-12-19 09:20",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1630768,
-   "tris": 212588,
+   "bytes": 1644712,
+   "tris": 214496,
    "objects": 48
   },
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 8254908,
-   "tris": 25697008,
-   "objects": 70
+   "bytes": 6744888,
+   "tris": 33250520,
+   "objects": 66
   },
   {
    "name": "Exterior",
@@ -56,8 +56,8 @@
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3365652,
-   "tris": 421384,
+   "bytes": 3543880,
+   "tris": 437652,
    "objects": 48
   }
  ],
@@ -214,6 +214,72 @@
    "tris": 7824,
    "bytes": 267817,
    "source": "SM_LiveChair_V1_A_01"
+  },
+  {
+   "name": "NoBrand2",
+   "layer": "Details",
+   "file": "NoBrand2.glb",
+   "matrices": "NoBrand2.bin",
+   "sky": "NoBrand2_sky.bin",
+   "count": 177,
+   "tris": 12977,
+   "bytes": 140249,
+   "source": "SM_NoBrand2_12B_A"
+  },
+  {
+   "name": "NoBrand3",
+   "layer": "Details",
+   "file": "NoBrand3.glb",
+   "matrices": "NoBrand3.bin",
+   "sky": "NoBrand3_sky.bin",
+   "count": 73,
+   "tris": 16889,
+   "bytes": 159425,
+   "source": "SM_NoBrand3_12B_A"
+  },
+  {
+   "name": "NoBrand4",
+   "layer": "Details",
+   "file": "NoBrand4.glb",
+   "matrices": "NoBrand4.bin",
+   "sky": "NoBrand4_sky.bin",
+   "count": 22,
+   "tris": 20801,
+   "bytes": 177374,
+   "source": "SM_NoBrand4_12B_H"
+  },
+  {
+   "name": "Peacock2Front",
+   "layer": "Details",
+   "file": "Peacock2Front.glb",
+   "matrices": "Peacock2Front.bin",
+   "sky": "Peacock2Front_sky.bin",
+   "count": 22,
+   "tris": 13362,
+   "bytes": 129754,
+   "source": "SM_Peacock2Front_11B_A"
+  },
+  {
+   "name": "Peacock2",
+   "layer": "Details",
+   "file": "Peacock2.glb",
+   "matrices": "Peacock2.bin",
+   "sky": "Peacock2_sky.bin",
+   "count": 148,
+   "tris": 13362,
+   "bytes": 135884,
+   "source": "SM_Peacock2_11B_B"
+  },
+  {
+   "name": "Peacock3",
+   "layer": "Details",
+   "file": "Peacock3.glb",
+   "matrices": "Peacock3.bin",
+   "sky": "Peacock3_sky.bin",
+   "count": 84,
+   "tris": 17458,
+   "bytes": 156876,
+   "source": "SM_Peacock3_11B_B"
   }
  ],
  "lamps": {
