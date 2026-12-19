@@ -1,7 +1,7 @@
 {
- "version": "v166",
- "blend": "landers_v166_field1b_rf.blend",
- "generated": "2026-12-19 18:55",
+ "version": "v167",
+ "blend": "landers_v167_bbq_rf.blend",
+ "generated": "2026-12-19 20:17",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,9 +14,9 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4036364,
-   "tris": 5200,
-   "objects": 81
+   "bytes": 4055876,
+   "tris": 5508,
+   "objects": 80
   },
   {
    "name": "Fence",
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5109532,
-   "tris": 666446,
+   "bytes": 5110324,
+   "tris": 666510,
    "objects": 49
   },
   {
@@ -42,16 +42,16 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 12835176,
-   "tris": 41002664,
-   "objects": 87
+   "bytes": 14112304,
+   "tris": 41176236,
+   "objects": 94
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1288428,
-   "tris": 95673,
-   "objects": 36
+   "bytes": 1462604,
+   "tris": 114633,
+   "objects": 38
   },
   {
    "name": "Entrances",

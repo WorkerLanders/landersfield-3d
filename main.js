@@ -687,6 +687,9 @@ async function loadAll() {
       const g = gltf.scene;
       g.name = f.name;
       g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
+      // 2026 직관 사진에는 폴 쪽 부스가 개방돼 있다. 별도 시안 링크에서만 파라솔을 표시한다.
+      const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
+      if (parasols) parasols.visible = new URLSearchParams(location.search).get('parasol') === '1';
       root.add(g);
       layers[f.name] = g;
       decoded++; show(); resolve();
