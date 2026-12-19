@@ -1,7 +1,7 @@
 {
- "version": "v165",
- "blend": "landers_v165_fluted_fascia.blend",
- "generated": "2026-12-19 16:23",
+ "version": "v166",
+ "blend": "landers_v166_field1b_rf.blend",
+ "generated": "2026-12-19 18:55",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,9 +14,9 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 3425820,
-   "tris": 5162,
-   "objects": 80
+   "bytes": 4036364,
+   "tris": 5200,
+   "objects": 81
   },
   {
    "name": "Fence",
@@ -28,7 +28,7 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5108312,
+   "bytes": 5109532,
    "tris": 666446,
    "objects": 49
   },
@@ -42,16 +42,16 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 12758700,
-   "tris": 39823628,
-   "objects": 85
+   "bytes": 12835176,
+   "tris": 41002664,
+   "objects": 87
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 977664,
-   "tris": 59717,
-   "objects": 31
+   "bytes": 1288428,
+   "tris": 95673,
+   "objects": 36
   },
   {
    "name": "Entrances",
@@ -225,6 +225,17 @@
    "tris": 3792,
    "bytes": 106412,
    "source": "SM_DugChair_23B_A_089_0"
+  },
+  {
+   "name": "SeatField1",
+   "layer": "Details",
+   "file": "SeatField1.glb",
+   "matrices": "SeatField1.bin",
+   "sky": "SeatField1_sky.bin",
+   "count": 1075,
+   "tris": 1086,
+   "bytes": 111247,
+   "source": "SM_Field1_101B_A_01"
   },
   {
    "name": "SeatLive",
