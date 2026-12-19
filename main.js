@@ -17,11 +17,6 @@ const STADIUM_LON = 126.693239;    // 홈플레이트 경도 (동경 °)
 const STADIUM_TZ = 9;              // 한국표준시 KST (UTC+9, 기준 경선 135°E)
 const FIELD_AZIMUTH = 174.1;       // 홈→중견수(+X) 진북 기준 시계방향 방위각 (거의 정남 · 3루 84.1° 동 · 1루 264.1° 서)
 
-const LAYER_NAMES = {
-  Field: '그라운드', Logos: '로고·광고', Fence: '펜스', Stands: '관중석 바닥',
-  Structures: '지붕·전광판', Details: '좌석·난간', Exterior: '외관', Entrances: '출입구·콘코스',
-};
-
 // 시점: Blender 좌표(m)·yaw(+X에서 3루 쪽으로 돈 각, 도)·pitch(위 +) 또는 좌석
 const PRESETS = [
   { name: '전경', pos: [-150, 0, 110], yaw: 0, pitch: -28 },
@@ -62,7 +57,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate = false;   // 정적인 장면: 해·보이기가 바뀔 때만 그림자를 다시 그린다
+renderer.shadowMap.autoUpdate = false;   // 정적인 장면: 조명이나 화질이 바뀔 때 그림자를 다시 그린다
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 6000);
@@ -255,10 +250,14 @@ const fmtHM = (min) => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 
+const nowKST = new Date(Date.now() + STADIUM_TZ * 3600000);
+const initialSunDate = nowKST.toISOString().slice(0, 10);
+const initialSunMinutes = nowKST.getUTCHours() * 60 + nowKST.getUTCMinutes();
+
 function parseDateParts(dateStr) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
-  if (!m) return { y: 2026, mo: 6, d: 21 };
-  return { y: +m[1], mo: +m[2], d: +m[3] };
+  const pattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+  const [, y, mo, d] = pattern.exec(dateStr) || pattern.exec(initialSunDate);
+  return { y: +y, mo: +mo, d: +d };
 }
 function dayOfYear(y, mo, d) {
   return Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
@@ -327,7 +326,7 @@ function sunEvents(dateStr) {
 }
 
 const sunState = {
-  mode: 'real', date: '2026-06-21', minutes: 990, az: 273, el: 36,
+  mode: 'real', date: initialSunDate, minutes: initialSunMinutes, az: 273, el: 36,
   playing: false, quality: 'mid', lastEnvT: 0, lastEnvAz: -999, lastEnvEl: -999,
   evDate: '', ev: null,
 };
@@ -356,7 +355,7 @@ function updateCompass() {
 function updateSun(fromAnim = false) {
   let az, el, ev = null;
   if (sunState.mode === 'real') {
-    sunState.date = $('sunDate').value || '2026-06-21';
+    sunState.date = $('sunDate').value || initialSunDate;
     if (!fromAnim) sunState.minutes = +$('sunTime').value;
     const pos = solarPosition(sunState.date, sunState.minutes);
     az = pos.az;
@@ -722,79 +721,74 @@ function addOuterGround() {
   extras.push(ring);
 }
 
-// ---------- 보이기 ----------
-function buildLayerUI() {
-  const box = $('layers');
-  for (const f of manifest.files) {
-    const id = `layer-${f.name}`;
-    const label = document.createElement('label');
-    label.innerHTML = `<input type="checkbox" id="${id}" checked> ${LAYER_NAMES[f.name] || f.name}`;
-    label.title = `${f.name}.glb · 삼각형 ${f.tris.toLocaleString()}개`;
-    box.appendChild(label);
-    label.querySelector('input').addEventListener('change', (e) => {
-      layers[f.name].visible = e.target.checked;
-      collidersDirty = true;
-      renderer.shadowMap.needsUpdate = true;
-      markDirty();
-    });
-  }
+function showModelInfo() {
   const tris = manifest.files.reduce((s, f) => s + f.tris, 0);
   $('info').textContent = `${manifest.blend} · 삼각형 ${(tris / 1e6).toFixed(2)}M · ${manifest.generated} 내보냄`;
 }
 
 // ---------- 좌석 ----------
-const ZONE_ORDER = ['랜더스 라이브존', '피코크 테이블석', '노브랜드 테이블석', '덕아웃 상단석', '1루 응원석', '3루 원정응원석',
-  '이마트 프렌들리존', '1루 내야필드석', '3루 내야필드석', '외야 우익', '외야 좌익', 'SKY탁자석', '4층 SKY뷰석 앞 띠', '4층 SKY뷰석', '기타'];
+const ZONE_ORDER = ['으쓱이존', '1루 덕아웃 상단석', '3루 덕아웃 상단석', '3루 원정응원석',
+  '랜더스 라이브존', '피코크 테이블석', '노브랜드 테이블석', '1루 내야패밀리존', '3루 내야패밀리존',
+  '이마트 프렌들리존', '1루 내야필드석 (아래 단)', '1루 내야필드석 (위 단)',
+  '3루 내야필드석 (아래 단)', '3루 내야필드석 (위 단)', '1루 외야필드석 (아래 단)',
+  '1루 외야필드석 (위 단)', '3루 외야필드석', 'SKY탁자석', '4층 SKY뷰석 (앞 띠)', '4층 SKY뷰석', '기타'];
 function zoneOf(b) {
   if (/^V\d/.test(b)) return '랜더스 라이브존';
-  if (/^N\d/.test(b)) return '1루 응원석';
+  if (/^N\d/.test(b)) return '으쓱이존';
   if (/^FR/.test(b)) return '이마트 프렌들리존';
   const n = parseInt(b, 10);
-  if (n >= 401) return '4층 SKY뷰석';
-  if (n >= 301) return '4층 SKY뷰석 앞 띠';
-  if (n >= 207) return '3루 내야필드석';
-  if (n >= 204) return '외야 우익';
-  if (n >= 201) return '1루 내야필드석';
-  if (n >= 115) return '3루 내야필드석';
-  if (n >= 107) return '외야 좌익';
-  if (n >= 104) return '외야 우익';
-  if (n >= 101) return '1루 내야필드석';
-  if (n >= 36) return 'SKY탁자석';
-  if (n >= 27) return '3루 원정응원석';
-  if ([7, 9, 23, 25].includes(n)) return '덕아웃 상단석';
+  if (n >= 401 && n <= 418) return '4층 SKY뷰석';
+  if (n >= 301 && n <= 308) return '4층 SKY뷰석 (앞 띠)';
+  if (n >= 207 && n <= 209) return '3루 내야필드석 (위 단)';
+  if (n >= 204 && n <= 206) return '1루 외야필드석 (위 단)';
+  if (n >= 201 && n <= 203) return '1루 내야필드석 (위 단)';
+  if (n >= 115 && n <= 118) return '3루 내야필드석 (아래 단)';
+  if (n >= 107 && n <= 114) return '3루 외야필드석';
+  if (n >= 104 && n <= 106) return '1루 외야필드석 (아래 단)';
+  if (n >= 101 && n <= 103) return '1루 내야필드석 (아래 단)';
+  if (n >= 36 && n <= 45) return 'SKY탁자석';
+  if (n >= 27 && n <= 32) return '3루 원정응원석';
+  if (n === 7 || n === 9) return '1루 덕아웃 상단석';
+  if (n === 23 || n === 25) return '3루 덕아웃 상단석';
+  if (n === 8 || n === 10) return '1루 내야패밀리존';
+  if (n === 24 || n === 26) return '3루 내야패밀리존';
   if (n >= 11 && n <= 22) return n % 2 ? '피코크 테이블석' : '노브랜드 테이블석';
-  if (n <= 6) return '1루 응원석';
+  if (n >= 1 && n <= 6) return '으쓱이존';
   return '기타';
 }
 const natural = (a, b) => a.localeCompare(b, 'ko', { numeric: true });
 
 function buildSeatUI() {
-  const selB = $('seatBlock'), selR = $('seatRow'), selN = $('seatNo');
-  if (!seatData) { $('seatNote').textContent = '좌석 표(data/seats.json)를 불러오지 못했습니다.'; return; }
+  const selT = $('seatType'), selB = $('seatBlock'), selR = $('seatRow'), selN = $('seatNo');
+  const go = $('seatGo');
+  if (!seatData?.blocks) { $('seatNote').textContent = '좌석 표(data/seats.json)를 불러오지 못했습니다.'; return; }
   const groups = {};
   for (const b of Object.keys(seatData.blocks).sort(natural)) (groups[zoneOf(b)] ||= []).push(b);
-  for (const z of ZONE_ORDER) {
-    if (!groups[z]) continue;
-    const og = document.createElement('optgroup');
-    og.label = z;
-    for (const b of groups[z]) og.appendChild(new Option(b, b));
-    selB.appendChild(og);
-  }
-  const fillRows = () => {
-    selR.innerHTML = '';
-    for (const r of Object.keys(seatData.blocks[selB.value]).sort(natural)) selR.appendChild(new Option(`${r}열`, r));
-    fillNos();
+  const setOptions = (select, values, suffix = '') => {
+    select.options.length = 1;
+    for (const value of values) select.add(new Option(value + suffix, value));
+    select.selectedIndex = 0;
+    select.disabled = !values.length;
   };
   const fillNos = () => {
-    selN.innerHTML = '';
-    for (const s of seatData.blocks[selB.value][selR.value]) selN.appendChild(new Option(`${s[0]}번`, s[0]));
-    selN.selectedIndex = Math.floor(selN.options.length / 2);
+    const seats = seatData.blocks[selB.value]?.[selR.value] ?? [];
+    setOptions(selN, seats.map((seat) => seat[0]), '번');
+    go.disabled = true;
   };
+  const fillRows = () => {
+    const rows = seatData.blocks[selB.value] ?? {};
+    setOptions(selR, Object.keys(rows).sort(natural), '열');
+    fillNos();
+  };
+  selT.addEventListener('change', () => {
+    setOptions(selB, groups[selT.value] ?? []);
+    fillRows();
+  });
   selB.addEventListener('change', fillRows);
   selR.addEventListener('change', fillNos);
-  selB.value = 'V3';
-  fillRows();
-  $('seatGo').addEventListener('click', () => { sitAt(selB.value, selR.value, +selN.value); closePanelIfNarrow(); });
+  selN.addEventListener('change', () => { go.disabled = !selN.value; });
+  go.addEventListener('click', () => { sitAt(selB.value, selR.value, +selN.value); closePanelIfNarrow(); });
+  setOptions(selT, ZONE_ORDER.filter((zone) => groups[zone]));
 }
 
 function seatRecord(block, row, no) {
@@ -962,15 +956,8 @@ function setZoneView(on) {
   if (on) buildZoneOverlay();
   zoneView.on = on && !!zoneView.group;
   if (zoneView.group) zoneView.group.visible = zoneView.on;
-  const cb = $('zoneShade');
-  if (cb) cb.checked = zoneView.on;
   if (on && !zoneView.group) toast('좌석 표를 불러오지 못해 구역을 그릴 수 없습니다');
   markDirty();
-}
-function buildZoneUI() {
-  const cb = $('zoneShade');
-  if (!cb) return;
-  cb.addEventListener('change', (e) => setZoneView(e.target.checked));
 }
 
 // ---------- 전경 6구역 바로가기 · 탑뷰 복귀 버튼 · 부드러운 카메라 비행 ----------
@@ -1092,17 +1079,7 @@ function updateOverviewPins() {
   }
 }
 
-// ---------- 시점 버튼 ----------
-function buildPresetUI() {
-  const box = $('presets');
-  PRESETS.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.className = 'btn';
-    b.innerHTML = `${p.name}${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}`;
-    b.addEventListener('click', () => { goPreset(i); closePanelIfNarrow(); });
-    box.appendChild(b);
-  });
-}
+// ---------- 시점 단축키 ----------
 function goPreset(i, quiet = false) {
   const p = PRESETS[i];
   if (!p) return;
@@ -1348,16 +1325,20 @@ for (const b of $('modeSeg').children) b.addEventListener('click', () => setMode
 $('sunAz').addEventListener('input', () => updateSun(false));
 $('sunEl').addEventListener('input', () => updateSun(false));
 for (const b of $('sunModeSeg').children) b.addEventListener('click', () => setSunMode(b.dataset.sunmode));
-$('sunDate').addEventListener('change', () => {
-  const md = ($('sunDate').value || '').slice(5);
+function syncSeasonChips() {
+  const md = $('sunDate').value.slice(5);
   for (const b of $('seasonChips').children) b.classList.toggle('on', b.dataset.md === md);
+}
+$('sunDate').addEventListener('change', () => {
+  $('sunDate').value ||= initialSunDate;
+  syncSeasonChips();
   updateSun(false);
 });
 for (const b of $('seasonChips').children) {
   b.addEventListener('click', () => {
-    const y = ($('sunDate').value || '2026-06-21').slice(0, 4);
+    const y = ($('sunDate').value || initialSunDate).slice(0, 4);
     $('sunDate').value = `${y}-${b.dataset.md}`;
-    for (const o of $('seasonChips').children) o.classList.toggle('on', o === b);
+    syncSeasonChips();
     updateSun(false);
   });
 }
@@ -1373,7 +1354,7 @@ for (const b of $('timeChips').children) {
     const t = b.dataset.t === 'rise' ? Math.round(ev.riseMin)
       : b.dataset.t === 'noon' ? Math.round(ev.noonMin)
       : b.dataset.t === 'set' ? Math.round(ev.setMin) : +b.dataset.t;
-    $('sunTime').value = Math.max(270, Math.min(1410, t));
+    $('sunTime').value = t;
     updateSun(false);
   });
 }
@@ -1542,13 +1523,15 @@ fitView();
   try {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2를 쓸 수 없는 브라우저입니다');
     updateSpeed();
+    $('sunDate').value = initialSunDate;
+    $('sunTime').value = initialSunMinutes;
+    $('sunTimeVal').textContent = fmtHM(initialSunMinutes);
+    syncSeasonChips();
     await loadAll();
     setupGameLights(manifest.lamps && manifest.lamps.groups);   // v106
-    buildLayerUI();
-    buildPresetUI();
+    showModelInfo();
     buildOverviewPins();
     buildSeatUI();
-    buildZoneUI();
     setQuality($('quality').value);
     updateSun();
     if (!readHash()) goPreset(0, true);

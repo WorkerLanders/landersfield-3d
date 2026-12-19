@@ -51,12 +51,10 @@
   #panel section { padding-top: 12px; }
   #panel section + section { border-top: 1px solid var(--line); margin-top: 12px; }
   #panel h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.2px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .btn { border: 1px solid var(--line); background: rgba(255,255,255,0.04); border-radius: 8px; padding: 7px 8px; text-align: left; line-height: 1.25; }
   .btn:hover { background: rgba(255,255,255,0.09); }
-  .btn kbd { float: right; color: var(--muted); font: 11px var(--font); }
   .btn.primary { background: var(--accent); border-color: var(--accent); text-align: center; font-weight: 600; }
-  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.1); }
   .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg button { border: 0; background: transparent; padding: 7px; }
   .seg button.on { background: var(--accent); font-weight: 600; }
@@ -65,14 +63,10 @@
   .row input[type=range] { flex: 1; accent-color: var(--accent); }
   .row .val { min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
   select { width: 100%; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
-  .seat { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; }
+  .seat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #seatType { grid-column: 1 / -1; }
+  .seat select:disabled, #seatGo:disabled { opacity: 0.5; cursor: default; }
   .seat + .btn { margin-top: 8px; width: 100%; }
-  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
-  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; padding: 2px 0; }
-  .checks input { accent-color: var(--accent); }
-  .zone-toggle { display: flex; gap: 6px; align-items: center; cursor: pointer; margin-top: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
-  .zone-toggle input { accent-color: var(--accent); }
-  .zone-toggle kbd { margin-left: auto; }
   .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
   .wide { width: 100%; margin-top: 8px; }
   .hidden { display: none !important; }
@@ -185,7 +179,7 @@
 
   @media (pointer: coarse) {
     .touch-only { display: revert; }
-    .mouse-only, .btn kbd { display: none; }
+    .mouse-only { display: none; }
     /* ▲▼ 단추는 나침반 위로 (겹치지 않게) */
     #touchUD { bottom: 166px; }
   }
@@ -241,17 +235,14 @@
 
 <aside id="panel">
   <section>
-    <h3>시점</h3>
-    <div class="grid" id="presets"></div>
-  </section>
-  <section>
-    <h3>내 자리에서 보기</h3>
+    <h3>좌석 앉아보기</h3>
     <div class="seat">
-      <select id="seatBlock" aria-label="블록"></select>
-      <select id="seatRow" aria-label="열"></select>
-      <select id="seatNo" aria-label="번호"></select>
+      <select id="seatType" aria-label="좌석 유형" disabled><option value="">좌석 유형 선택</option></select>
+      <select id="seatBlock" aria-label="블록" disabled><option value="">블록</option></select>
+      <select id="seatRow" aria-label="열" disabled><option value="">열</option></select>
+      <select id="seatNo" aria-label="번호" disabled><option value="">번호</option></select>
     </div>
-    <button class="btn primary" id="seatGo">이 자리에 앉기</button>
+    <button class="btn primary" id="seatGo" disabled>이 자리에 앉기</button>
     <p class="note" id="seatNote">좌석 번호 표(등판 뒤 번호) 기준, 앉은 눈높이로 옮깁니다.</p>
   </section>
   <section>
@@ -261,24 +252,18 @@
     <p class="note" id="walkNote">걷기: 중력·충돌이 켜지고 계단을 오를 수 있습니다.</p>
   </section>
   <section>
-    <h3>보이기</h3>
-    <div class="checks" id="layers"></div>
-    <label class="zone-toggle"><input type="checkbox" id="zoneShade"> <b>구역 번호 보기</b> <kbd class="k">B</kbd></label>
-    <p class="note">좌석 구역(블록)마다 색 음영과 번호를 띄웁니다. 맞닿은 구역은 다른 색입니다. 위에서 4층까지 보려면 '지붕·전광판'을 끄세요.</p>
-  </section>
-  <section>
     <h3>해 · 빛 (인천 실제 방위)</h3>
     <div class="seg" id="sunModeSeg"><button data-sunmode="real" class="on">실제 해</button><button data-sunmode="manual">직접 조절</button></div>
     <div id="sunRealBox">
-      <div class="row"><label for="sunDate">날짜</label><input type="date" id="sunDate" value="2026-06-21"></div>
+      <div class="row"><label for="sunDate">날짜</label><input type="date" id="sunDate"></div>
       <div class="chips" id="seasonChips">
         <button type="button" data-md="04-01">4월</button>
-        <button type="button" data-md="06-21" class="on">6월</button>
+        <button type="button" data-md="06-21">6월</button>
         <button type="button" data-md="08-15">8월</button>
         <button type="button" data-md="10-01">10월</button>
         <button type="button" data-md="12-21">12월</button>
       </div>
-      <div class="row"><label for="sunTime">시각</label><input type="range" id="sunTime" min="270" max="1410" step="1" value="990"><span class="val" id="sunTimeVal">16:30</span></div>
+      <div class="row"><label for="sunTime">시각 (KST)</label><input type="range" id="sunTime" min="0" max="1439" step="1"><span class="val" id="sunTimeVal"></span></div>
       <div class="chips" id="timeChips">
         <button type="button" data-t="rise">일출</button>
         <button type="button" data-t="noon">남중</button>
@@ -359,6 +344,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js?v=v167"></script>
+<script type="module" src="main.js?v=seat-selection-kst"></script>
 </body>
 </html>
