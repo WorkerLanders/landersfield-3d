@@ -1,7 +1,7 @@
 {
- "version": "v161",
- "blend": "landers_v161_family_1b.blend",
- "generated": "2026-12-19 13:49",
+ "version": "v162",
+ "blend": "landers_v162_cheer_concourse.blend",
+ "generated": "2026-12-19 14:46",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,8 +28,8 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 1644816,
-   "tris": 214514,
+   "bytes": 1634516,
+   "tris": 210492,
    "objects": 48
   },
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 9481284,
-   "tris": 39440728,
-   "objects": 77
+   "bytes": 9888656,
+   "tris": 39474272,
+   "objects": 82
   },
   {
    "name": "Exterior",
@@ -56,8 +56,8 @@
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3543880,
-   "tris": 437652,
+   "bytes": 3541592,
+   "tris": 437288,
    "objects": 48
   }
  ],
