@@ -1,7 +1,7 @@
 {
- "version": "v188",
- "blend": "landers_v188_infield.blend",
- "generated": "2026-12-20 18:50",
+ "version": "v189",
+ "blend": "landers_v189_visitor.blend",
+ "generated": "2026-12-20 20:40",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -21,16 +21,16 @@
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 1777524,
-   "tris": 91534,
+   "bytes": 1775388,
+   "tris": 91390,
    "objects": 24
   },
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5645996,
-   "tris": 721645,
-   "objects": 50
+   "bytes": 5648656,
+   "tris": 719432,
+   "objects": 51
   },
   {
    "name": "Structures",
@@ -42,23 +42,23 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 21335800,
-   "tris": 47362762,
-   "objects": 117
+   "bytes": 21408260,
+   "tris": 54376490,
+   "objects": 118
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1503804,
-   "tris": 117633,
+   "bytes": 1503740,
+   "tris": 117671,
    "objects": 39
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3565368,
-   "tris": 436296,
-   "objects": 50
+   "bytes": 3603984,
+   "tris": 440062,
+   "objects": 51
   }
  ],
  "instances": [
@@ -244,8 +244,8 @@
    "matrices": "SeatField3.bin",
    "sky": "SeatField3_sky.bin",
    "count": 1739,
-   "tris": 1086,
-   "bytes": 143783,
+   "tris": 1338,
+   "bytes": 145099,
    "source": "SM_Field3_115B_A_01"
   },
   {
@@ -372,6 +372,44 @@
     "material": "M_RF178_Polymer",
     "variants": 4,
     "bytes": 253234
+   }
+  },
+  {
+   "name": "SeatAwayEnd",
+   "layer": "Details",
+   "file": "SeatAwayEnd.glb",
+   "matrices": "SeatAwayEnd.bin",
+   "sky": "SeatAwayEnd_sky.bin",
+   "count": 84,
+   "tris": 6214,
+   "bytes": 220160,
+   "source": "SM_Visitor_27B_A_01",
+   "tex": {
+    "albedo": "textures/seatc_albedo.webp",
+    "normal": "textures/seatc_normal.webp",
+    "rough": "textures/seatc_rough.webp",
+    "material": "M_Seat_Cheer_Green",
+    "variants": 4,
+    "bytes": 274542
+   }
+  },
+  {
+   "name": "SeatAway",
+   "layer": "Details",
+   "file": "SeatAway.glb",
+   "matrices": "SeatAway.bin",
+   "sky": "SeatAway_sky.bin",
+   "count": 1510,
+   "tris": 4002,
+   "bytes": 281198,
+   "source": "SM_Visitor_27B_A_02",
+   "tex": {
+    "albedo": "textures/seatc_albedo.webp",
+    "normal": "textures/seatc_normal.webp",
+    "rough": "textures/seatc_rough.webp",
+    "material": "M_Seat_Cheer_Green",
+    "variants": 4,
+    "bytes": 274542
    }
   }
  ],
