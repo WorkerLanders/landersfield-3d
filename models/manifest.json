@@ -1,7 +1,7 @@
 {
- "version": "v187",
- "blend": "landers_v187_away.blend",
- "generated": "2026-12-20 18:22",
+ "version": "v188",
+ "blend": "landers_v188_infield.blend",
+ "generated": "2026-12-20 18:50",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,23 +14,23 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4984848,
+   "bytes": 4984852,
    "tris": 5522,
    "objects": 82
   },
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 1759364,
-   "tris": 90082,
-   "objects": 23
+   "bytes": 1777524,
+   "tris": 91534,
+   "objects": 24
   },
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5348120,
-   "tris": 691920,
-   "objects": 52
+   "bytes": 5645996,
+   "tris": 721645,
+   "objects": 50
   },
   {
    "name": "Structures",
@@ -42,23 +42,23 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 20930868,
-   "tris": 45402758,
-   "objects": 113
+   "bytes": 21335800,
+   "tris": 47362762,
+   "objects": 117
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1462604,
-   "tris": 114633,
-   "objects": 38
+   "bytes": 1503804,
+   "tris": 117633,
+   "objects": 39
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3530764,
-   "tris": 435792,
-   "objects": 48
+   "bytes": 3565368,
+   "tris": 436296,
+   "objects": 50
   }
  ],
  "instances": [
@@ -236,6 +236,17 @@
    "tris": 1086,
    "bytes": 111247,
    "source": "SM_Field1_101B_A_01"
+  },
+  {
+   "name": "SeatField3",
+   "layer": "Details",
+   "file": "SeatField3.glb",
+   "matrices": "SeatField3.bin",
+   "sky": "SeatField3_sky.bin",
+   "count": 1739,
+   "tris": 1086,
+   "bytes": 143783,
+   "source": "SM_Field3_115B_A_01"
   },
   {
    "name": "SeatLF",
