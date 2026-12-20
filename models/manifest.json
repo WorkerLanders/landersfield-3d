@@ -1,7 +1,7 @@
 {
- "version": "v190",
- "blend": "landers_v190_green.blend",
- "generated": "2026-12-20 21:24",
+ "version": "v191",
+ "blend": "landers_v191_stair.blend",
+ "generated": "2026-12-20 21:35",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 23564804,
-   "tris": 54718824,
+   "bytes": 23557320,
+   "tris": 54718032,
    "objects": 121
   },
   {
