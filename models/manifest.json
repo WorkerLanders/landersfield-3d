@@ -1,7 +1,7 @@
 {
- "version": "v180",
- "blend": "landers_v180_bbq_walk.blend",
- "generated": "2026-12-20 14:50",
+ "version": "v181",
+ "blend": "landers_v181_upper_walk.blend",
+ "generated": "2026-12-20 15:14",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,7 +14,7 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4568856,
+   "bytes": 4568536,
    "tris": 5510,
    "objects": 81
   },
@@ -28,35 +28,35 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5328992,
-   "tris": 689832,
+   "bytes": 5327400,
+   "tris": 689914,
    "objects": 50
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 3419840,
+   "bytes": 3419820,
    "tris": 257210,
    "objects": 20
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 17946612,
-   "tris": 43030098,
-   "objects": 102
+   "bytes": 17957772,
+   "tris": 43032666,
+   "objects": 103
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1475560,
-   "tris": 114633,
-   "objects": 38
+   "bytes": 1476896,
+   "tris": 115461,
+   "objects": 39
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3532048,
+   "bytes": 3531892,
    "tris": 435792,
    "objects": 48
   }
