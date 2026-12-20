@@ -525,7 +525,7 @@ function fixMaterial(mesh) {
     // Diffuse ceiling light in the covered arcade and backlit lettering.
     m.emissive.copy(m.color);
     m.emissiveMap = m.map;
-    m.emissiveIntensity = /_Print$/.test(n) ? 0.69 : /Terrazzo|Enamel|Vinyl|Plaster/.test(n) ? 0.38 : 0.32;
+    m.emissiveIntensity = /_(Print|Directions)$/.test(n) ? 0.69 : /Terrazzo|Enamel|Vinyl|Plaster/.test(n) ? 0.49 : 0.34;
   } else if (n === 'M_Backstop_Net') {
     m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; m.opacity = 0.25;
     mesh.castShadow = false;
