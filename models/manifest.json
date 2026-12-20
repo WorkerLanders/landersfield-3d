@@ -1,7 +1,7 @@
 {
- "version": "v177",
- "blend": "landers_v177_field_pitch.blend",
- "generated": "2026-12-20 11:00",
+ "version": "v178",
+ "blend": "landers_v178_rf_field.blend",
+ "generated": "2026-12-20 11:40",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,7 +28,7 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5320040,
+   "bytes": 5320144,
    "tris": 689404,
    "objects": 49
   },
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 17883260,
-   "tris": 41425480,
-   "objects": 98
+   "bytes": 17936100,
+   "tris": 43030854,
+   "objects": 102
   },
   {
    "name": "Exterior",
@@ -313,6 +313,25 @@
    "tris": 17395,
    "bytes": 156620,
    "source": "SM_Peacock3_11B_B"
+  },
+  {
+   "name": "SeatRF",
+   "layer": "Details",
+   "file": "SeatRF.glb",
+   "matrices": "SeatRF.bin",
+   "sky": "SeatRF_sky.bin",
+   "count": 1004,
+   "tris": 1544,
+   "bytes": 64884,
+   "source": "SM_RF178_104B_A_01",
+   "tex": {
+    "albedo": "textures/seatrf_albedo.webp",
+    "normal": "textures/seatrf_normal.webp",
+    "rough": "textures/seatrf_rough.webp",
+    "material": "M_RF178_Polymer",
+    "variants": 4,
+    "bytes": 253234
+   }
   }
  ],
  "lamps": {
