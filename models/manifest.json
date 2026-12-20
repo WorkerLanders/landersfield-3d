@@ -1,7 +1,7 @@
 {
- "version": "v178",
- "blend": "landers_v178_rf_field.blend",
- "generated": "2026-12-20 11:40",
+ "version": "v179",
+ "blend": "landers_v179_rf_ring.blend",
+ "generated": "2026-12-20 14:30",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,7 +14,7 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 4565956,
+   "bytes": 4568544,
    "tris": 5510,
    "objects": 81
   },
@@ -28,35 +28,35 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5320144,
-   "tris": 689404,
+   "bytes": 5325556,
+   "tris": 689482,
    "objects": 49
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 3419776,
+   "bytes": 3419840,
    "tris": 257210,
    "objects": 20
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 17936100,
-   "tris": 43030854,
+   "bytes": 17928888,
+   "tris": 43029846,
    "objects": 102
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1462604,
+   "bytes": 1469352,
    "tris": 114633,
    "objects": 38
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3530764,
+   "bytes": 3532048,
    "tris": 435792,
    "objects": 48
   }
