@@ -1,7 +1,7 @@
 {
- "version": "v191",
- "blend": "landers_v191_stair.blend",
- "generated": "2026-12-20 21:35",
+ "version": "v192",
+ "blend": "landers_v192_upper.blend",
+ "generated": "2026-12-20 21:47",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,7 +28,7 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 6841852,
+   "bytes": 6842204,
    "tris": 719568,
    "objects": 52
   },
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 23557320,
-   "tris": 54718032,
+   "bytes": 23577928,
+   "tris": 54721476,
    "objects": 121
   },
   {
@@ -56,8 +56,8 @@
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 3755924,
-   "tris": 453114,
+   "bytes": 3755456,
+   "tris": 453078,
    "objects": 53
   }
  ],
