@@ -513,9 +513,14 @@ function fixMaterial(mesh) {
   mesh.receiveShadow = true;
   if (/Glass/.test(n)) {
     m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
-    m.opacity = /Railing/.test(n) ? 0.22 : 0.5;
+    m.opacity = n === 'M_Mini194_Glass' ? 0.135 : /Railing/.test(n) ? 0.22 : 0.5;
     m.roughness = 0.05; m.metalness = 0.0;
     mesh.castShadow = false;
+  } else if (n.startsWith('M_Mini194_') && n !== 'M_Mini194_Downlight') {
+    // Soft fill from the recessed lights without adding stadium-wide point lights.
+    m.emissive.copy(m.color);
+    m.emissiveMap = m.map;
+    m.emissiveIntensity = /Panel|Walkway/.test(n) ? 0.095 : 0.34;
   } else if (n === 'M_Backstop_Net') {
     m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; m.opacity = 0.25;
     mesh.castShadow = false;
@@ -550,6 +555,53 @@ function fixMaterial(mesh) {
     if (!crownNeonMats.some((c) => c.mat === m)) crownNeonMats.push({ mat: m, day: 0.0, night: 0.55 });
   }
 }
+
+// 3루 30B. Keep door transforms below the centimetre-scale root so walking
+// uses the very same moving leaves as the visible geometry.
+const suiteDoors = [];
+function bindSuiteDoors(entrances) {
+  const point = (x, y) => fromBlender(929.2267 + .834705*x - .550697*y,
+                                      3065.9268 + .550697*x + .834705*y, 0);
+  for (const [id, x, y, swing] of [
+    ['Entry',930,2806,true], ['L1',1006,2729,false], ['L2',1277,2729,false],
+    ['L3',1545,2729,false], ['L4',1731,2806,true],
+  ]) {
+    const leaf = entrances.getObjectByName('SM_Mini194_Door'+id);
+    if (!leaf) continue;
+    const pivot = new THREE.Group();
+    const origin = point(x, swing ? 2852 : y);
+    pivot.position.copy(origin);
+    entrances.add(pivot);
+    const keypad = id === 'Entry' && entrances.getObjectByName('SM_Mini194_Keypad');
+    for (const node of [leaf, keypad]) {
+      if (!node) continue;
+      pivot.add(node);
+      node.position.sub(origin);
+      node.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    }
+    suiteDoors.push({pivot, origin, center: point(x,y).multiplyScalar(.01), swing, amount:0});
+  }
+}
+function updateSuiteDoors(p, dt) {
+  let changed = false;
+  for (const door of suiteDoors) {
+    const dx = p.x - door.center.x, dy = door.center.z - p.z;
+    const u = Math.abs(.834705*dx + .550697*dy);
+    const v = Math.abs(.834705*dy - .550697*dx);
+    const near = p.y > 13.15 && p.y < 15.5 &&
+      (door.swing ? u < 1.32 && v < .66 : u < .66 && v < 1.18);
+    const value = Math.max(0, Math.min(1, door.amount + (near ? 1 : -1)*dt*3.6));
+    if (value === door.amount) continue;
+    door.amount = value;
+    const t = value*value*(3 - 2*value);
+    if (door.swing) door.pivot.rotation.y = t*Math.PI/2;
+    else door.pivot.position.copy(door.origin).addScaledVector(suiteSlideAxis, 86*t);
+    door.pivot.updateMatrixWorld(true);
+    changed = true;
+  }
+  return changed;
+}
+const suiteSlideAxis = fromBlender(.834705,.550697,0);
 
 // ---------- 불러오기 ----------
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
@@ -694,6 +746,7 @@ async function loadAll() {
       const g = gltf.scene;
       g.name = f.name;
       g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
+      if (f.name === 'Entrances') bindSuiteDoors(g);
       // 2026 직관 사진에는 폴 쪽 부스가 개방돼 있다. 별도 시안 링크에서만 파라솔을 표시한다.
       const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
       if (parasols) parasols.visible = new URLSearchParams(location.search).get('parasol') === '1';
@@ -1458,8 +1511,9 @@ function frame(now) {
   }
   const flying = updateFly(dt);
   const moved = update(dt);
+  const doorMoved = updateSuiteDoors(state.pos, dt);
   if (moved) onManualNavigate();
-  if (flying || moved || dirty) {
+  if (flying || moved || dirty || doorMoved) {
     applyCamera();
     if (overviewPins.visible) updateOverviewPins();
     if (gameLights.level > 0.01) updateGlows();
