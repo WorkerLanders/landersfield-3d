@@ -1,7 +1,7 @@
 {
- "version": "v185",
- "blend": "landers_v185_ends.blend",
- "generated": "2026-12-20 17:45",
+ "version": "v186",
+ "blend": "landers_v186_left.blend",
+ "generated": "2026-12-20 18:00",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,9 +28,9 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5341796,
-   "tris": 691542,
-   "objects": 51
+   "bytes": 5348288,
+   "tris": 691974,
+   "objects": 52
   },
   {
    "name": "Structures",
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 20755524,
-   "tris": 43402224,
-   "objects": 112
+   "bytes": 20934116,
+   "tris": 45403138,
+   "objects": 114
   },
   {
    "name": "Exterior",
@@ -236,6 +236,36 @@
    "tris": 1086,
    "bytes": 111247,
    "source": "SM_Field1_101B_A_01"
+  },
+  {
+   "name": "SeatLF",
+   "layer": "Details",
+   "file": "SeatLF.glb",
+   "matrices": "SeatLF.bin",
+   "sky": "SeatLF_sky.bin",
+   "count": 1228,
+   "tris": 1544,
+   "bytes": 76044,
+   "source": "SM_LF186_107B_A_01",
+   "tex": {
+    "albedo": "textures/seatrf_albedo.webp",
+    "normal": "textures/seatrf_normal.webp",
+    "rough": "textures/seatrf_rough.webp",
+    "material": "M_RF178_Polymer",
+    "variants": 4,
+    "bytes": 253234
+   }
+  },
+  {
+   "name": "SeatLF500",
+   "layer": "Details",
+   "file": "SeatLF500.glb",
+   "matrices": "SeatLF500.bin",
+   "sky": "SeatLF500_sky.bin",
+   "count": 30,
+   "tris": 1544,
+   "bytes": 17462,
+   "source": "SM_LF186_112B_A_01"
   },
   {
    "name": "SeatLive",
