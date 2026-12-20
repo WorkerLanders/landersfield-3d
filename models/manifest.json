@@ -1,7 +1,7 @@
 {
- "version": "v183",
- "blend": "landers_v183_rf_section.blend",
- "generated": "2026-12-20 16:30",
+ "version": "v184",
+ "blend": "landers_v184_couple.blend",
+ "generated": "2026-12-20 17:01",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,7 +28,7 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 5341236,
+   "bytes": 5341496,
    "tris": 691550,
    "objects": 51
   },
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 17977704,
-   "tris": 43040682,
-   "objects": 102
+   "bytes": 20594120,
+   "tris": 43387702,
+   "objects": 107
   },
   {
    "name": "Exterior",
