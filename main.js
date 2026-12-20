@@ -503,7 +503,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_Hall19[57]_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_Hall19[578]_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
     m.emissive.copy(m.color);
     m.emissiveMap = m.map;
     m.emissiveIntensity = /Panel|Walkway/.test(n) ? 0.095 : 0.34;
-  } else if (/^M_Hall19[57]_/.test(n) && !/_(Light|Warm)$/.test(n)) {
+  } else if (/^M_Hall19[578]_/.test(n) && !/_(Light|Warm)$/.test(n)) {
     // Diffuse ceiling light in the covered arcade and backlit lettering.
     m.emissive.copy(m.color);
     m.emissiveMap = m.map;

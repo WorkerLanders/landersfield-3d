@@ -1,7 +1,7 @@
 {
- "version": "v197",
- "blend": "landers_v197_center.blend",
- "generated": "2026-12-20 23:53",
+ "version": "v198",
+ "blend": "landers_v198_third.blend",
+ "generated": "2026-12-21 00:14",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -49,16 +49,16 @@
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1559052,
-   "tris": 123230,
+   "bytes": 1559040,
+   "tris": 123276,
    "objects": 40
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 12271384,
-   "tris": 1432122,
-   "objects": 104
+   "bytes": 18268012,
+   "tris": 2264212,
+   "objects": 123
   }
  ],
  "instances": [
