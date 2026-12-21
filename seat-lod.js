@@ -77,23 +77,35 @@ export function makeSeats(scene, parent, name, buf, skyBuf, prepare) {
     mesh.computeBoundingBox();
   }
   const sphere = new THREE.Sphere();
-  return (cameraPos, frustum, distance) => {
+  const outside = new Int32Array(n);
+  function append(i, d2, cutoff) {
+    const group = d2 < cutoff ? near : d2 < 16 * cutoff ? mid : far;
+    const k = group.count++;
+    if (group.ids[k] === i) return;
+    group.changed = true;
+    group.ids[k] = i;
+    for (let t = 0; t < 16; t++) group.matrix.array[k * 16 + t] = matrices[i * 16 + t];
+    group.shade.setXY(k, (sky?.[i] ?? 255) / 255, i);
+  }
+  return (cameraPos, frustum, distance, shadow) => {
     for (const group of groups) {
       group.count = 0;
       group.changed = false;
     }
+    const cutoff = distance * distance;
+    let extra = 0;
+    sphere.radius = radius * .01;
     for (let i = 0, j = 0; i < n; i++, j += 16) {
       sphere.center.fromArray(matrices, j + 12).multiplyScalar(.01);
-      sphere.radius = radius * .01;
-      if (frustum && !frustum.intersectsSphere(sphere)) continue;
-      const d2 = sphere.center.distanceToSquared(cameraPos);
-      const group = d2 < distance * distance ? near : d2 < 16 * distance * distance ? mid : far;
-      const k = group.count++;
-      if (group.ids[k] === i) continue;
-      group.changed = true;
-      group.ids[k] = i;
-      for (let t = 0; t < 16; t++) group.matrix.array[k * 16 + t] = matrices[j + t];
-      group.shade.setXY(k, (sky?.[i] ?? 255) / 255, i);
+      if (frustum.intersectsSphere(sphere)) append(i, sphere.center.distanceToSquared(cameraPos), cutoff);
+      else if (shadow) outside[extra++] = i;
+    }
+    // 화면 밖에서 그림자만 드리우는 좌석은 뒤에 붙인다. 다음 프레임에
+    // 인스턴스 수만 줄어도 현재 시야의 좌석 행렬과 색상은 그대로 유지된다.
+    for (let k = 0; k < extra; k++) {
+      const i = outside[k];
+      sphere.center.fromArray(matrices, i * 16 + 12).multiplyScalar(.01);
+      append(i, sphere.center.distanceToSquared(cameraPos), cutoff);
     }
     for (const group of groups) {
       for (const mesh of group.meshes) {

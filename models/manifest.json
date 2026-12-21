@@ -1,7 +1,7 @@
 {
- "version": "v199",
- "blend": "landers_v199_level2.blend",
- "generated": "2026-12-21 10:56",
+ "version": "v201",
+ "blend": "landers_v201_dodram.blend",
+ "generated": "2026-12-21 13:56",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,8 +14,8 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 5496112,
-   "tris": 73585,
+   "bytes": 5495988,
+   "tris": 73575,
    "objects": 80
   },
   {
@@ -42,23 +42,23 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 26777444,
-   "tris": 55005382,
-   "objects": 136
+   "bytes": 26763788,
+   "tris": 55002848,
+   "objects": 137
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1568956,
-   "tris": 124939,
+   "bytes": 1943864,
+   "tris": 124675,
    "objects": 40
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 19367144,
-   "tris": 2414568,
-   "objects": 153
+   "bytes": 20673836,
+   "tris": 2468178,
+   "objects": 166
   }
  ],
  "instances": [
@@ -4840,14 +4840,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "c50bfcca6195128a",
+   "tag": "e4e759f8b25342c1",
    "bytes": 494574,
-   "gzip": 154993
+   "gzip": 154992
   },
   "models/Details.glb": {
-   "tag": "157d214b5e3fbd2e",
-   "bytes": 26777444,
-   "gzip": 21490871
+   "tag": "5b57c9879e108249",
+   "bytes": 26763788,
+   "gzip": 21483731
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -4877,14 +4877,14 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "dc033fe3fac9c567",
-   "bytes": 19367144,
-   "gzip": 14581815
+   "tag": "828ff12c92489ef7",
+   "bytes": 20673836,
+   "gzip": 15708872
   },
   "models/Exterior.glb": {
-   "tag": "4a42a38fa8bdafdc",
-   "bytes": 1568956,
-   "gzip": 1306939
+   "tag": "6b946e3e7369c315",
+   "bytes": 1943864,
+   "gzip": 1679214
   },
   "models/Fence.glb": {
    "tag": "7ff0e8e05525ee7c",
@@ -4897,9 +4897,9 @@
    "gzip": 67502
   },
   "models/Logos.glb": {
-   "tag": "f2e7fce98f7698e2",
-   "bytes": 5496112,
-   "gzip": 5113766
+   "tag": "e7f225f22e44b057",
+   "bytes": 5495988,
+   "gzip": 5113725
   },
   "models/NoBrand2.bin": {
    "tag": "6dcbca79b4f09b7b",
@@ -5077,7 +5077,7 @@
    "bytes": 84
   },
   "models/SeatAway_sky.bin": {
-   "tag": "a751fb22f7d9a816",
+   "tag": "826687f63b670d60",
    "bytes": 1510
   },
   "models/SeatC.bin": {
@@ -5099,11 +5099,11 @@
    "gzip": 31062
   },
   "models/SeatCE_sky.bin": {
-   "tag": "14008baba09bce96",
+   "tag": "6d612ce18c970395",
    "bytes": 237
   },
   "models/SeatC_sky.bin": {
-   "tag": "cd15012e64477667",
+   "tag": "c7d09d1b88882b0f",
    "bytes": 2058
   },
   "models/SeatField1.bin": {
@@ -5131,7 +5131,7 @@
    "gzip": 56418
   },
   "models/SeatField3_sky.bin": {
-   "tag": "f3acab0bc1c33cbe",
+   "tag": "315649a3910de514",
    "bytes": 1739
   },
   "models/SeatLF.bin": {

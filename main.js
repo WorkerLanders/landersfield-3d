@@ -1,7 +1,7 @@
 // 랜더스필드 3D 둘러보기 — Blender 실측 모델(glb) + 자유 카메라(비행·걷기) + 좌석 시점
 // 좌표: Blender(m) (x, y, z) = (중견수 쪽, 3루 쪽, 위)  →  three (x, z, −y).  glb는 cm라 root를 0.01배.
 import * as THREE from 'three';
-import { makeSeats } from './seat-lod.js?v=1';
+import { makeSeats } from './seat-lod.js?v=2';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { computeBoundsTree } from 'three-mesh-bvh';
@@ -512,7 +512,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_Hall19[5789]_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Hall19[5789]|Gate201)_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -530,7 +530,7 @@ function fixMaterial(mesh) {
     m.emissive.copy(m.color);
     m.emissiveMap = m.map;
     m.emissiveIntensity = /Panel|Walkway/.test(n) ? 0.095 : 0.34;
-  } else if (/^M_Hall19[5789]_/.test(n) && !/_(Light|Warm)$/.test(n)) {
+  } else if (/^M_(Hall19[5789]|Gate201)_/.test(n) && !/_(Light|Warm)$/.test(n)) {
     // Diffuse ceiling light in the covered arcade and backlit lettering.
     m.emissive.copy(m.color);
     m.emissiveMap = m.map;
@@ -749,7 +749,7 @@ function updateDetail() {
   // 그림자를 갱신할 때만 화면 밖에서 그늘을 드리우는 좌석까지 그린다.
   const shadow = sun.castShadow && renderer.shadowMap.needsUpdate;
   const range = sunState.quality === 'high' ? 30 : sunState.quality === 'mid' ? (preview ? 7 : 15) : (preview ? 5 : 9);
-  for (const update of seatBatches) update(camera.position, shadow ? null : viewFrustum, range);
+  for (const update of seatBatches) update(camera.position, viewFrustum, range, shadow);
   for (const { mesh, box, range, hall } of motionDetails) {
     const show = !preview || shadow || (
       (!hall || camera.position.y < box.max.y + 10) &&
