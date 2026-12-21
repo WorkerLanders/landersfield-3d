@@ -1,7 +1,7 @@
 {
- "version": "v202",
- "blend": "landers_v202_gate.blend",
- "generated": "2026-12-21 14:33",
+ "version": "v204",
+ "blend": "landers_v204_underpass.blend",
+ "generated": "2026-12-21 16:34",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -49,16 +49,16 @@
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 2202504,
-   "tris": 123379,
+   "bytes": 2449704,
+   "tris": 121103,
    "objects": 40
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 22220496,
-   "tris": 2478352,
-   "objects": 168
+   "bytes": 24632936,
+   "tris": 2564854,
+   "objects": 181
   }
  ],
  "instances": [
@@ -4840,7 +4840,7 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "ce4eddcf0ea094cc",
+   "tag": "9de138164fb9955d",
    "bytes": 494574,
    "gzip": 154993
   },
@@ -4877,14 +4877,14 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "2db053f8e35b8a36",
-   "bytes": 22220496,
-   "gzip": 17219385
+   "tag": "6652c44593e85f7d",
+   "bytes": 24632936,
+   "gzip": 19389036
   },
   "models/Exterior.glb": {
-   "tag": "36af69732e2c7a80",
-   "bytes": 2202504,
-   "gzip": 1939948
+   "tag": "2b9d7bd09cef108d",
+   "bytes": 2449704,
+   "gzip": 2187150
   },
   "models/Fence.glb": {
    "tag": "7ff0e8e05525ee7c",
@@ -5027,7 +5027,7 @@
    "bytes": 33
   },
   "models/Seat3_sky.bin": {
-   "tag": "9213d8eb7a0f0634",
+   "tag": "2e7ce06b4bf21594",
    "bytes": 694
   },
   "models/Seat4.bin": {
@@ -5103,7 +5103,7 @@
    "bytes": 237
   },
   "models/SeatC_sky.bin": {
-   "tag": "d4b5c03d4163794f",
+   "tag": "e3dd449ecc4c341f",
    "bytes": 2058
   },
   "models/SeatField1.bin": {
@@ -5202,11 +5202,11 @@
    "gzip": 36593
   },
   "models/SeatTE_sky.bin": {
-   "tag": "73bf7f1172f6dc7a",
+   "tag": "11e20b9b1738b674",
    "bytes": 94
   },
   "models/SeatT_sky.bin": {
-   "tag": "ac19b26c81722a36",
+   "tag": "746ee75d66014997",
    "bytes": 228
   },
   "models/Stands.glb": {
