@@ -4837,5 +4837,423 @@
     }
    }
   ]
+ },
+ "assets": {
+  "data/seats.json": {
+   "tag": "c50bfcca6195128a",
+   "bytes": 494574,
+   "gzip": 154993
+  },
+  "models/Details.glb": {
+   "tag": "157d214b5e3fbd2e",
+   "bytes": 26777444,
+   "gzip": 21490871
+  },
+  "models/DugArm.bin": {
+   "tag": "ff6898a2efcb9595",
+   "bytes": 52992,
+   "gzip": 14618
+  },
+  "models/DugArm.glb": {
+   "tag": "fa796925ab280400",
+   "bytes": 30792
+  },
+  "models/DugArm_sky.bin": {
+   "tag": "8f5b37c7ef6092c5",
+   "bytes": 1104
+  },
+  "models/DugChair.bin": {
+   "tag": "f35fdadd1e242a3c",
+   "bytes": 47424,
+   "gzip": 16022
+  },
+  "models/DugChair.glb": {
+   "tag": "3a09bb3921262f22",
+   "bytes": 58000,
+   "gzip": 49865
+  },
+  "models/DugChair_sky.bin": {
+   "tag": "61bd9491e7144d31",
+   "bytes": 988
+  },
+  "models/Entrances.glb": {
+   "tag": "dc033fe3fac9c567",
+   "bytes": 19367144,
+   "gzip": 14581815
+  },
+  "models/Exterior.glb": {
+   "tag": "4a42a38fa8bdafdc",
+   "bytes": 1568956,
+   "gzip": 1306939
+  },
+  "models/Fence.glb": {
+   "tag": "7ff0e8e05525ee7c",
+   "bytes": 1775388,
+   "gzip": 1565457
+  },
+  "models/Field.glb": {
+   "tag": "6ee4d67e5431205f",
+   "bytes": 79436,
+   "gzip": 67502
+  },
+  "models/Logos.glb": {
+   "tag": "f2e7fce98f7698e2",
+   "bytes": 5496112,
+   "gzip": 5113766
+  },
+  "models/NoBrand2.bin": {
+   "tag": "6dcbca79b4f09b7b",
+   "bytes": 8496
+  },
+  "models/NoBrand2.glb": {
+   "tag": "f80244db01885108",
+   "bytes": 131468,
+   "gzip": 115507
+  },
+  "models/NoBrand2_sky.bin": {
+   "tag": "77ed70b401cdc755",
+   "bytes": 177
+  },
+  "models/NoBrand3.bin": {
+   "tag": "7195d21e1363bd0b",
+   "bytes": 3504
+  },
+  "models/NoBrand3.glb": {
+   "tag": "52db501d9c1d4f7c",
+   "bytes": 155596,
+   "gzip": 130345
+  },
+  "models/NoBrand3_sky.bin": {
+   "tag": "ff32dc2dc9892698",
+   "bytes": 73
+  },
+  "models/NoBrand4.bin": {
+   "tag": "adf2656aa03f920c",
+   "bytes": 1056
+  },
+  "models/NoBrand4.glb": {
+   "tag": "8bbca7e18e9d22e7",
+   "bytes": 176060,
+   "gzip": 142491
+  },
+  "models/NoBrand4_sky.bin": {
+   "tag": "d712aa03b73c5795",
+   "bytes": 22
+  },
+  "models/Peacock2.bin": {
+   "tag": "5f722c237b0bd368",
+   "bytes": 7104
+  },
+  "models/Peacock2.glb": {
+   "tag": "efe27f692afd3c2c",
+   "bytes": 128328,
+   "gzip": 112251
+  },
+  "models/Peacock2Front.bin": {
+   "tag": "6d849fc69296897e",
+   "bytes": 1056
+  },
+  "models/Peacock2Front.glb": {
+   "tag": "5967f4c52428b42d",
+   "bytes": 128376,
+   "gzip": 111959
+  },
+  "models/Peacock2Front_sky.bin": {
+   "tag": "dfd52bc86f719eab",
+   "bytes": 22
+  },
+  "models/Peacock2_sky.bin": {
+   "tag": "366fe0e8c3c0afbb",
+   "bytes": 148
+  },
+  "models/Peacock3.bin": {
+   "tag": "794347d8b3ac5e7e",
+   "bytes": 4032
+  },
+  "models/Peacock3.glb": {
+   "tag": "b5152a8f299253b8",
+   "bytes": 152504,
+   "gzip": 131714
+  },
+  "models/Peacock3_sky.bin": {
+   "tag": "fb729dae28c7c7b2",
+   "bytes": 84
+  },
+  "models/Seat3.bin": {
+   "tag": "b7a5f3da1c46eff2",
+   "bytes": 33312,
+   "gzip": 9372
+  },
+  "models/Seat3.glb": {
+   "tag": "51c0b41c81433f9f",
+   "bytes": 28852
+  },
+  "models/Seat3E.bin": {
+   "tag": "a24c50e98effc548",
+   "bytes": 1680
+  },
+  "models/Seat3E.glb": {
+   "tag": "c568611b6ae5c1db",
+   "bytes": 41936,
+   "gzip": 34434
+  },
+  "models/Seat3E_sky.bin": {
+   "tag": "3807aab002afeb73",
+   "bytes": 35
+  },
+  "models/Seat3N.bin": {
+   "tag": "892de3ffdc6bf8a5",
+   "bytes": 1584
+  },
+  "models/Seat3N.glb": {
+   "tag": "9883499840d56f71",
+   "bytes": 29316
+  },
+  "models/Seat3NE.bin": {
+   "tag": "467a936e686e8e68",
+   "bytes": 240
+  },
+  "models/Seat3NE.glb": {
+   "tag": "55f1d4b61a23da59",
+   "bytes": 42676,
+   "gzip": 35674
+  },
+  "models/Seat3NE_sky.bin": {
+   "tag": "3c77f378e16d06ec",
+   "bytes": 5
+  },
+  "models/Seat3N_sky.bin": {
+   "tag": "fa4d0eec98dee15a",
+   "bytes": 33
+  },
+  "models/Seat3_sky.bin": {
+   "tag": "9213d8eb7a0f0634",
+   "bytes": 694
+  },
+  "models/Seat4.bin": {
+   "tag": "1dc1792b1f7d4e6e",
+   "bytes": 361056,
+   "gzip": 90531
+  },
+  "models/Seat4.glb": {
+   "tag": "2ad16ddbfb3eeed7",
+   "bytes": 9372
+  },
+  "models/Seat4E.bin": {
+   "tag": "1ea99d5475cd1bfd",
+   "bytes": 22368
+  },
+  "models/Seat4E.glb": {
+   "tag": "d8ee810399e1f607",
+   "bytes": 9252
+  },
+  "models/Seat4E_sky.bin": {
+   "tag": "a5b1d0204224d08f",
+   "bytes": 466
+  },
+  "models/Seat4_sky.bin": {
+   "tag": "a07dbfa4a01f108f",
+   "bytes": 7522
+  },
+  "models/SeatAway.bin": {
+   "tag": "ed97f6522c7a0cbe",
+   "bytes": 72480,
+   "gzip": 13850
+  },
+  "models/SeatAway.glb": {
+   "tag": "391d5f39f4fab0cf",
+   "bytes": 207208
+  },
+  "models/SeatAwayEnd.bin": {
+   "tag": "e016c51bc21353f5",
+   "bytes": 4032
+  },
+  "models/SeatAwayEnd.glb": {
+   "tag": "f5635c4832d30f39",
+   "bytes": 216044
+  },
+  "models/SeatAwayEnd_sky.bin": {
+   "tag": "e95bd6f5894656a8",
+   "bytes": 84
+  },
+  "models/SeatAway_sky.bin": {
+   "tag": "a751fb22f7d9a816",
+   "bytes": 1510
+  },
+  "models/SeatC.bin": {
+   "tag": "fd8ba27dbd69c452",
+   "bytes": 98784,
+   "gzip": 45448
+  },
+  "models/SeatC.glb": {
+   "tag": "ad77b30ac4a1d873",
+   "bytes": 28136
+  },
+  "models/SeatCE.bin": {
+   "tag": "ca3bff6f272effd7",
+   "bytes": 11376
+  },
+  "models/SeatCE.glb": {
+   "tag": "5b2c0f5c6ebac0ac",
+   "bytes": 39960,
+   "gzip": 31062
+  },
+  "models/SeatCE_sky.bin": {
+   "tag": "14008baba09bce96",
+   "bytes": 237
+  },
+  "models/SeatC_sky.bin": {
+   "tag": "cd15012e64477667",
+   "bytes": 2058
+  },
+  "models/SeatField1.bin": {
+   "tag": "340323f0c84bfacb",
+   "bytes": 51600,
+   "gzip": 22353
+  },
+  "models/SeatField1.glb": {
+   "tag": "724bd71d87fb2429",
+   "bytes": 58572,
+   "gzip": 55253
+  },
+  "models/SeatField1_sky.bin": {
+   "tag": "2bf69d0817fb47c3",
+   "bytes": 1075
+  },
+  "models/SeatField3.bin": {
+   "tag": "a476b125d83ec90c",
+   "bytes": 83472,
+   "gzip": 28210
+  },
+  "models/SeatField3.glb": {
+   "tag": "aa73821e9cd47daa",
+   "bytes": 59888,
+   "gzip": 56418
+  },
+  "models/SeatField3_sky.bin": {
+   "tag": "f3acab0bc1c33cbe",
+   "bytes": 1739
+  },
+  "models/SeatLF.bin": {
+   "tag": "9650542faaebefa1",
+   "bytes": 58944,
+   "gzip": 22991
+  },
+  "models/SeatLF.glb": {
+   "tag": "04fa214bc176f781",
+   "bytes": 15872
+  },
+  "models/SeatLF500.bin": {
+   "tag": "f9c74eb133d881be",
+   "bytes": 1440
+  },
+  "models/SeatLF500.glb": {
+   "tag": "78406c4089c15d29",
+   "bytes": 15992
+  },
+  "models/SeatLF500_sky.bin": {
+   "tag": "461a6c929be39b2b",
+   "bytes": 30
+  },
+  "models/SeatLF_sky.bin": {
+   "tag": "d6130e84bdb2d80b",
+   "bytes": 1228
+  },
+  "models/SeatLive.bin": {
+   "tag": "09aab95f634617f2",
+   "bytes": 13872
+  },
+  "models/SeatLive.glb": {
+   "tag": "66de04b717d8a8cd",
+   "bytes": 253656
+  },
+  "models/SeatLive_sky.bin": {
+   "tag": "e9ef490d6a8dc39e",
+   "bytes": 289
+  },
+  "models/SeatRF.bin": {
+   "tag": "fe1c3319b52cd7b2",
+   "bytes": 48192,
+   "gzip": 20100
+  },
+  "models/SeatRF.glb": {
+   "tag": "d3adeaf5b40514dc",
+   "bytes": 15688
+  },
+  "models/SeatRF_sky.bin": {
+   "tag": "b30f84eac1e50380",
+   "bytes": 1004
+  },
+  "models/SeatT.bin": {
+   "tag": "798405013b78181b",
+   "bytes": 10944
+  },
+  "models/SeatT.glb": {
+   "tag": "13cbebda10d2cb71",
+   "bytes": 31256
+  },
+  "models/SeatTE.bin": {
+   "tag": "b8c1eed0aeb76a73",
+   "bytes": 4512
+  },
+  "models/SeatTE.glb": {
+   "tag": "cc8591d4f6a13ba2",
+   "bytes": 44344,
+   "gzip": 36593
+  },
+  "models/SeatTE_sky.bin": {
+   "tag": "73bf7f1172f6dc7a",
+   "bytes": 94
+  },
+  "models/SeatT_sky.bin": {
+   "tag": "ac19b26c81722a36",
+   "bytes": 228
+  },
+  "models/Stands.glb": {
+   "tag": "29735967284a4e98",
+   "bytes": 7058748,
+   "gzip": 5863648
+  },
+  "models/Structures.glb": {
+   "tag": "f9c05c0d90f73986",
+   "bytes": 3531836,
+   "gzip": 3077227
+  },
+  "textures/seat4_albedo.webp": {
+   "tag": "89341bbb96a5e0ac",
+   "bytes": 34972
+  },
+  "textures/seat4_normal.webp": {
+   "tag": "72377d8dda5dfb29",
+   "bytes": 71824
+  },
+  "textures/seat4_rough.webp": {
+   "tag": "938eb8f7a7d70d4b",
+   "bytes": 145516
+  },
+  "textures/seatc_albedo.webp": {
+   "tag": "654f213359e12f22",
+   "bytes": 25582
+  },
+  "textures/seatc_normal.webp": {
+   "tag": "44e6078c3cc0f924",
+   "bytes": 105394
+  },
+  "textures/seatc_rough.webp": {
+   "tag": "5ae9a8ea5c72389f",
+   "bytes": 143566
+  },
+  "textures/seatrf_albedo.webp": {
+   "tag": "f2510f3dc1bdbe73",
+   "bytes": 33814
+  },
+  "textures/seatrf_normal.webp": {
+   "tag": "28ba8880489765f6",
+   "bytes": 72204
+  },
+  "textures/seatrf_rough.webp": {
+   "tag": "f0aeba2c86078504",
+   "bytes": 147216
+  }
  }
 }

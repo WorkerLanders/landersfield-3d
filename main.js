@@ -1,6 +1,7 @@
 // 랜더스필드 3D 둘러보기 — Blender 실측 모델(glb) + 자유 카메라(비행·걷기) + 좌석 시점
 // 좌표: Blender(m) (x, y, z) = (중견수 쪽, 3루 쪽, 위)  →  three (x, z, −y).  glb는 cm라 root를 0.01배.
 import * as THREE from 'three';
+import { makeSeats } from './seat-lod.js?v=1';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { computeBoundsTree } from 'three-mesh-bvh';
@@ -400,7 +401,10 @@ function updateSun(fromAnim = false) {
   const lv = gameLights.mode === 'on' ? 1 : gameLights.mode === 'off' ? 0 : auto;
   gameLights.level = lv;
   const dark = clamp01((8 - el) / 14);   // 하늘이 어두울수록 조명이 두드러짐 (낮에 켜도 해보다 약함)
-  for (const s of gameLights.spots) s.light.intensity = s.maxI * lv * (0.55 + 0.45 * dark);
+  for (const s of gameLights.spots) {
+    s.light.visible = lv > 0;
+    s.light.intensity = s.maxI * lv * (0.55 + 0.45 * dark);
+  }
   for (const m of gameLights.mats) m.emissiveIntensity = lv * (2.5 + 5.5 * dark);
   for (const m of gameLights.warmMats) m.emissiveIntensity = lv * (1.5 + 3.5 * dark);
   for (const pm of gameLights.patches) { pm.material.opacity = lv * (0.25 + 0.75 * dark) * PATCH_K; pm.visible = lv > 0.01; }
@@ -429,10 +433,10 @@ function updateSun(fromAnim = false) {
   u.sunColor.value.copy(sun.color);
   scene.fog.color.copy(u.horizon.value);
 
-  // 타임랩스 재생 중에는 PMREM 환경맵 갱신을 쓰로틀링해 부드러운 프레임 유지
+  // 타임랩스 중에는 환경맵과 그림자를 일정 간격으로만 다시 굽는다.
   const now = performance.now();
   const movedDeg = Math.hypot(az - sunState.lastEnvAz, el - sunState.lastEnvEl);
-  if (!fromAnim || (now - sunState.lastEnvT > 110 && movedDeg > 1.2)) {
+  if (!fromAnim || (now - sunState.lastEnvT > 180 && movedDeg > 1.2)) {
     if (envRT) envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0, 0.1, 100);
     scene.environment = envRT.texture;
@@ -452,9 +456,13 @@ function updateSun(fromAnim = false) {
       + `구장 실제 방위: 홈(북) → 외야(남 ${FIELD_AZIMUTH}°) · 3루 동 · 1루 서`;
   }
   updateCompass();
-  renderer.shadowMap.needsUpdate = true;
+  if (!fromAnim || now - lastShadowTime > 130) {
+    renderer.shadowMap.needsUpdate = true;
+    lastShadowTime = now;
+  }
   markDirty();
 }
+let lastShadowTime = -Infinity;
 
 function setSunMode(mode) {
   sunState.mode = mode;
@@ -482,18 +490,19 @@ function fitShadow() {
   sc.updateProjectionMatrix();
 }
 
+let stillRatio = 1;
 function setQuality(q) {
   sunState.quality = q;
   const dpr = devicePixelRatio || 1;
   const coarse = matchMedia('(pointer: coarse)').matches;
-  renderer.setPixelRatio(q === 'high' ? Math.min(dpr, 2) : q === 'mid' ? Math.min(dpr, coarse ? 1.25 : 1.5) : Math.min(dpr, 1) * 0.85);
+  stillRatio = q === 'high' ? Math.min(dpr, 2) : q === 'mid' ? Math.min(dpr, coarse ? 1.25 : 1.5) : Math.min(dpr, 1) * 0.85;
+  renderer.setPixelRatio(stillRatio);
   const shadows = q !== 'low';
-  const map = q === 'high' ? 8192 : coarse ? 2048 : 4096;
+  const map = Math.min(renderer.capabilities.maxTextureSize, q === 'high' ? 8192 : coarse ? 2048 : 4096);
   sun.castShadow = shadows && sunState.el > -1;
   if (sun.shadow.map && sun.shadow.mapSize.x !== map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   sun.shadow.mapSize.set(map, map);
   renderer.shadowMap.needsUpdate = true;
-  scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   markDirty();
 }
 
@@ -618,12 +627,12 @@ let seatData = null;
 // 그 의자의 간접광(환경광·반구광)을 줄이고 가려진 만큼 색을 무채색 쪽으로 돌린다(그늘 속은 파란 하늘빛보다 주변 반사광).
 // 해 직사광과 그림자는 그대로다. SKY_FLOOR = 완전히 가려져도 남는 반사광.
 const SKY_FLOOR = 0.45;   // 410B Q06 13시 그늘 의자 면 sRGB (102,108,117) — 드론 98초 (99,101,110)·사진 410B (115,121,128) 사이
-// v104e: variants > 1이면 질감 텍스처 아틀라스(변형을 가로로 붙임)에서 의자마다 하나를 고른다 (gl_InstanceID 황금비 해시).
+// 원래 좌석 번호로 질감을 골라 시야에 따라 인스턴스 순서가 달라져도 같은 질감을 유지한다.
 function addSkyShade(mat, variants = 1) {
   const nv = variants.toFixed(1);
   const pick = variants > 1 ? `
 #ifdef USE_INSTANCING
-  float seatVar = floor(fract(float(gl_InstanceID) * 0.6180339887) * ${nv});
+  float seatVar = floor(fract(seatShade.y * 0.6180339887) * ${nv});
   #ifdef USE_MAP
     vMapUv.x = (seatVar + clamp(vMapUv.x, 0.004, 0.996)) / ${nv};
   #endif
@@ -637,11 +646,11 @@ function addSkyShade(mat, variants = 1) {
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-attribute float skyVis;
+attribute vec2 seatShade;
 varying float vSkyVis;`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>${pick}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-vSkyVis = skyVis;`);
+vSkyVis = seatShade.x;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 varying float vSkyVis;`)
@@ -659,10 +668,13 @@ varying float vSkyVis;`)
 
 // v104e: 셸 질감 (make_seat_tex.py) — 반사율(색 포함, sRGB)·거칠기(G)·법선. UV는 glTF 그대로라 flipY 없음.
 const SEAT_NORMAL_SCALE = 1.0;
+const seatTextures = new Map();
 function applySeatTextures(mat, tex) {
   const tl = new THREE.TextureLoader();
   const load = (url, srgb) => {
-    const t = tl.load(`${url}?v=${manifest.version}-${tex.bytes || 0}`);   // 텍스처만 다시 만들어도 캐시가 바뀌게
+    if (seatTextures.has(url)) return seatTextures.get(url);
+    const t = tl.load(assetURL(url), markDirty);
+    seatTextures.set(url, t);
     t.flipY = false;
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
@@ -678,38 +690,73 @@ function applySeatTextures(mat, tex) {
   mat.needsUpdate = true;
 }
 
-// 의자 하나(gltf) × 자리별 행렬(float32 12개, 행 우선 3×4, glTF cm 좌표) → 재질마다 InstancedMesh 하나, 보이기 묶음에 붙임
-// skyBuf(있으면): 자리별 하늘 보임 uint8 0~255 → 간접광 줄이기
+const seatBatches = [];
+const viewFrustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
 function placeInstances(s, gltf, buf, skyBuf) {
-  const a = new Float32Array(buf);
-  const n = Math.floor(a.length / 12);
-  const parent = layers[s.layer] || root;
-  const m4 = new THREE.Matrix4();
-  let skyAttr = null;
-  if (skyBuf && skyBuf.byteLength >= n) {
-    const u8 = new Uint8Array(skyBuf);
-    const f = new Float32Array(n);
-    for (let k = 0; k < n; k++) f[k] = u8[k] / 255;
-    skyAttr = new THREE.InstancedBufferAttribute(f, 1);
-  }
-  gltf.scene.updateMatrixWorld(true);
-  gltf.scene.traverse((o) => {
-    if (!o.isMesh) return;
-    const texd = s.tex && o.material.name === s.tex.material ? s.tex : null;
-    if (texd) applySeatTextures(o.material, texd);
-    if (skyAttr) { o.geometry.setAttribute('skyVis', skyAttr); addSkyShade(o.material, texd ? texd.variants : 1); }
-    const im = new THREE.InstancedMesh(o.geometry, o.material, n);
-    im.name = `${s.name}_${o.material.name || o.name}`;
-    for (let k = 0, j = 0; k < n; k++, j += 12) {
-      m4.set(a[j], a[j + 1], a[j + 2], a[j + 3], a[j + 4], a[j + 5], a[j + 6], a[j + 7], a[j + 8], a[j + 9], a[j + 10], a[j + 11], 0, 0, 0, 1);
-      im.setMatrixAt(k, m4.multiply(o.matrixWorld));
+  seatBatches.push(makeSeats(gltf.scene, layers[s.layer] || root, s.name, buf, skyBuf, (mesh, full) => {
+    if (full) {
+      const tex = s.tex && mesh.material.name === s.tex.material ? s.tex : null;
+      if (tex) applySeatTextures(mesh.material, tex);
+      addSkyShade(mesh.material, tex ? tex.variants : 1);
     }
-    im.instanceMatrix.needsUpdate = true;
-    im.computeBoundingBox();
-    im.computeBoundingSphere();
-    fixMaterial(im);
-    parent.add(im);
+    fixMaterial(mesh);
+  }));
+}
+
+// 이동 중에만 생략할 작은 부품과 내부 집기. 카메라 레이어로 거르므로
+// 걷기 충돌과 문 애니메이션이 참조하는 visible 값은 바뀌지 않는다.
+const motionDetails = [];
+function indexMotionDetails() {
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh) return;
+    const name = o.parent.name + ' ' + o.name;
+    let range;
+    const hall = /SM_Hall\d+_/.test(name);
+    if (/Seat_Number/.test(o.material.name)) range = 0;
+    else if (hall) range = 42;
+    else if (/Fastener|_Joint$|_ShellEdge$|_Lip$|_Bolt|^M_FR[13]_(Trim|Cast|Steel)$/.test(o.material.name)) range = 18;
+    else if (/SM_Int_\w+Text|SM_Sky_\w*(Text|Labels)|Numbers/.test(name)) range = 35;
+    else return;
+    motionDetails.push({ mesh: o, box: new THREE.Box3().setFromObject(o), range, hall });
   });
+}
+
+let lastMotion = -Infinity, preview = false, slowFrames = 0;
+function updatePreview(now) {
+  const moving = !camera.position.equals(state.pos) || camera.rotation.y !== state.yaw - Math.PI / 2
+    || camera.rotation.x !== state.pitch || sunState.playing;
+  const elapsed = now - lastMotion;
+  if (moving) lastMotion = now;
+  const active = sunState.quality !== 'high' && (moving ? elapsed < 350 || preview : preview && elapsed < 180);
+  if (active !== preview) {
+    preview = active;
+    slowFrames = 0;
+    document.body.classList.toggle('moving', preview);
+    markDirty(); // 멈췄을 때 한 번 더 그려 원래 해상도와 세부를 복구한다.
+  }
+  // 느린 프레임이 이어질 때만 한 단계 더 내린다. 같은 이동 중에는 해상도가 오르내리지 않게 한다.
+  if (preview && moving && slowFrames < 4) {
+    slowFrames = elapsed > 35 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+  }
+}
+
+function updateDetail() {
+  const scale = slowFrames >= 4 ? .65 : .8;
+  const ratio = preview ? Math.min(stillRatio, 1.25) * scale : stillRatio;
+  if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+  camera.updateMatrixWorld();
+  viewFrustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  // 그림자를 갱신할 때만 화면 밖에서 그늘을 드리우는 좌석까지 그린다.
+  const shadow = sun.castShadow && renderer.shadowMap.needsUpdate;
+  const range = sunState.quality === 'high' ? 30 : sunState.quality === 'mid' ? (preview ? 7 : 15) : (preview ? 5 : 9);
+  for (const update of seatBatches) update(camera.position, shadow ? null : viewFrustum, range);
+  for (const { mesh, box, range, hall } of motionDetails) {
+    const show = !preview || shadow || (
+      (!hall || camera.position.y < box.max.y + 10) &&
+      box.distanceToPoint(camera.position) < range && viewFrustum.intersectsBox(box)
+    );
+    mesh.layers.set(show ? 0 : 1);
+  }
 }
 
 // v112: 여러 glb에 같은 이름·같은 텍스처로 들어간 재질(관중석 콘크리트 등)은 처음 것 하나만 쓴다 — 텍스처를 GPU에 한 번만 올린다.
@@ -726,43 +773,93 @@ function shareMaterial(o) {
   m.dispose();
 }
 
+function assetURL(path, packed = false) {
+  const tag = manifest.assets?.[path]?.tag || manifest.version;
+  return path + (packed ? '.gz' : '') + '?v=' + tag;
+}
+
 async function loadAll() {
-  manifest = await (await fetch(`models/manifest.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+  manifest = await (await fetch('models/manifest.json', { cache: 'no-cache' })).json();
   $('ver').textContent = manifest.version;
-  const inst = manifest.instances || [];   // v104c: 같은 의자를 자리마다 놓는 묶음 (의자 하나 glb + 3×4 행렬 bin)
-  const total = manifest.files.reduce((s, f) => s + f.bytes, 0) + inst.reduce((s, f) => s + f.bytes, 0);
-  const got = {};
-  let decoded = 0;
-  const show = () => {
-    const sum = Object.values(got).reduce((s, v) => s + v, 0);
-    $('loadBar').style.width = `${Math.min(100, (sum / total) * 95 + (decoded / manifest.files.length) * 5).toFixed(1)}%`;
-    $('loadText').textContent = sum < total
-      ? `내려받는 중 ${(sum / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
-      : `압축 푸는 중 ${decoded} / ${manifest.files.length}`;
-  };
-  const seatsP = fetch(`data/seats.json?v=${manifest.version}`).then((r) => r.json()).catch(() => null);
-  const instP = Promise.all(inst.map((s) => Promise.all([
-    loader.loadAsync(`models/${s.file}?v=${manifest.version}`, (e) => { got[`${s.name}.glb`] = e.loaded; show(); }),
-    fetch(`models/${s.matrices}?v=${manifest.version}`).then((r) => r.arrayBuffer()).then((b) => { got[`${s.name}.bin`] = b.byteLength; show(); return b; }),
-    s.sky ? fetch(`models/${s.sky}?v=${manifest.version}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { if (b) { got[`${s.name}_sky`] = b.byteLength; show(); } return b; }).catch(() => null) : null,
+  const inst = manifest.instances || [];
+  const assets = manifest.assets;
+  const canUnzip = typeof DecompressionStream !== 'undefined' && typeof TransformStream !== 'undefined';
+  const total = assets
+    ? Object.entries(assets).reduce((s, [url, a]) => s + (url.startsWith('textures/') ? 0 : (canUnzip && a.gzip) || a.bytes), 0)
+    : [...manifest.files, ...inst].reduce((s, f) => s + f.bytes, 0);
+  let received = 0, decoded = 0, pending = false;
+  const models = manifest.files.length + inst.length;
+  function progress() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      if (!$('loading') || $('loading').classList.contains('error')) return;
+      $('loadBar').style.width = (Math.min(1, received / total) * 90 + decoded / models * 10) + '%';
+      $('loadText').textContent = received < total
+        ? `내려받는 중 ${(received / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
+        : `모델 준비 중 ${decoded} / ${models}`;
+    });
+  }
+
+  async function read(path, packed = canUnzip && !!assets?.[path]?.gzip) {
+    const asset = assets?.[path];
+    let counted = 0;
+    try {
+      const response = await fetch(assetURL(path, packed));
+      if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
+      let body = response.body;
+      if (body && typeof TransformStream !== 'undefined') {
+        body = body.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            received += chunk.length; counted += chunk.length;
+            progress();
+            controller.enqueue(chunk);
+          },
+        }));
+        // Content-Encoding이 gzip이면 브라우저가 이미 압축을 풀었다.
+        if (packed && !response.headers.get('Content-Encoding')?.includes('gzip')) {
+          body = body.pipeThrough(new DecompressionStream('gzip'));
+        }
+      }
+      const data = await (body ? new Response(body) : response).arrayBuffer();
+      if (asset && data.byteLength !== asset.bytes) throw new Error(path + ' 크기 불일치');
+      received += ((canUnzip && asset?.gzip) || data.byteLength) - counted;
+      progress();
+      return data;
+    } catch (error) {
+      if (!packed) throw error;
+      received -= counted;
+      console.warn('압축본 대신 원본 사용', path, error);
+      return read(path, false);
+    }
+  }
+  async function model(file) {
+    const gltf = await loader.parseAsync(await read('models/' + file), 'models/');
+    decoded++; progress();
+    return gltf;
+  }
+  const seatsP = read('data/seats.json').then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => null);
+  const instP = Promise.all(inst.map(s => Promise.all([
+    model(s.file), read('models/' + s.matrices),
+    s.sky ? read('models/' + s.sky).catch(() => null) : null,
   ])));
-  await Promise.all(manifest.files.map((f) => new Promise((resolve, reject) => {
-    loader.load(`models/${f.file}?v=${manifest.version}`, (gltf) => {
-      const g = gltf.scene;
-      g.name = f.name;
-      g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
-      if (f.name === 'Entrances') bindSuiteDoors(g);
-      // 2026 직관 사진에는 폴 쪽 부스가 개방돼 있다. 별도 시안 링크에서만 파라솔을 표시한다.
-      const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
-      if (parasols) parasols.visible = new URLSearchParams(location.search).get('parasol') === '1';
-      root.add(g);
-      layers[f.name] = g;
-      decoded++; show(); resolve();
-    }, (e) => { got[f.name] = e.loaded; show(); }, reject);
-  })));
-  (await instP).forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky));
-  seatData = await seatsP;
+  const layersP = Promise.all(manifest.files.map(async f => {
+    const g = (await model(f.file)).scene;
+    g.name = f.name;
+    g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
+    if (f.name === 'Entrances') bindSuiteDoors(g);
+    const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
+    if (parasols) parasols.visible = new URLSearchParams(location.search).get('parasol') === '1';
+    root.add(g);
+    layers[f.name] = g;
+  }));
+  const [instances, seats] = await Promise.all([instP, seatsP, layersP]);
+  draco.dispose();
+  instances.forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky));
+  seatData = seats;
   root.updateMatrixWorld(true);
+  indexMotionDetails();
   bounds = new THREE.Box3().setFromObject(root);
   fitShadow();
   addOuterGround();
@@ -1169,12 +1266,15 @@ async function buildBVH() {
   root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !/Seat_Number/.test(o.material.name)) meshes.push(o); });   // 반복 의자(InstancedMesh)는 충돌 없음
   meshes.push(...extras);
   const total = meshes.reduce((s, m) => s + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0);
-  let done = 0;
+  let done = 0, slice = performance.now();
   for (const m of meshes) {
     if (!m.geometry.boundsTree) m.geometry.computeBoundsTree();
     done += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
-    $('walkNote').textContent = `충돌 준비 중… ${Math.round((done / total) * 100)}%`;
-    await new Promise((r) => setTimeout(r, 0));
+    if (performance.now() - slice > 8) {
+      $('walkNote').textContent = `충돌 준비 중… ${Math.round((done / total) * 100)}%`;
+      await new Promise(requestAnimationFrame);
+      slice = performance.now();
+    }
   }
   bvhReady = true;
   $('walkNote').textContent = '걷기: 중력·충돌이 켜지고 계단을 오를 수 있습니다.';
@@ -1518,8 +1618,10 @@ function frame(now) {
   const moved = update(dt);
   const doorMoved = updateSuiteDoors(state.pos, dt);
   if (moved) onManualNavigate();
+  updatePreview(now);
   if (flying || moved || dirty || doorMoved) {
     applyCamera();
+    updateDetail();
     if (overviewPins.visible) updateOverviewPins();
     if (gameLights.level > 0.01) updateGlows();
     if (zoneView.on) updateZoneLabels();
@@ -1605,8 +1707,6 @@ fitView();
     else showTopViewBtn();
     $('loading').remove();
     requestAnimationFrame(frame);
-    // 데스크톱은 걷기용 충돌 구조를 미리 만들어 둔다 (휴대폰은 메모리 때문에 걷기를 켤 때)
-    if (!matchMedia('(pointer: coarse)').matches) setTimeout(ensureBVH, 1500);
   } catch (err) {
     console.error(err);
     $('loading').classList.add('error');
