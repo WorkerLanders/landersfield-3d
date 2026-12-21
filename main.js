@@ -49,10 +49,12 @@ const OVERVIEW_ZONES = [
 ];
 
 const OVERVIEW_GATES = [
-  { name: '도드람 게이트', pos: [-32.342, -84.086, 13.1], yaw: 60.119, pitch: 9.591 },
-  // 현재 모델에는 GATE 4 간판이 없어 안내도의 3루 측 진입 위치를 비춘다.
-  { name: 'GATE 4', pos: [-75, 43.4, 10.5], yaw: -33, pitch: 5 },
-  { name: '스카이박스 게이트', pos: [-75.19, 0, 9.565], yaw: 0, pitch: -0.209 },
+  { name: '도드람 게이트', anchor: [-24.8, -71.4, 17], ox: 0, oy: 20,
+    pos: [-32.342, -84.086, 13.1], yaw: 60.119, pitch: 9.591 },
+  { name: 'GATE 5', anchor: [-21.3, 65.8, 16.9], ox: 0, oy: 20,
+    pos: [-33.799, 88.884, 13.12], yaw: -61.5, pitch: 8.3 },
+  { name: '스카이박스 게이트', anchor: [-69, 0, 11], ox: 0, oy: 0,
+    pos: [-75.19, 0, 9.565], yaw: 0, pitch: -0.209 },
 ];
 
 // ---------- 렌더러·장면 ----------
@@ -1130,6 +1132,7 @@ function setZoneView(on) {
 
 // ---------- 전경 구역·게이트 바로가기 · 탑뷰 복귀 버튼 · 부드러운 카메라 비행 ----------
 const overviewPins = { el: $('overviewPins'), buttons: [], visible: false };
+const overviewObstacles = ['panel', 'help', 'topbar', 'touchUD', 'compass', 'hud'].map($);
 const topViewBtn = { el: $('topViewBtn'), visible: false };
 const overviewPreset = PRESETS[0];
 const overviewPosition = fromBlender(...overviewPreset.pos);
@@ -1203,17 +1206,16 @@ function buildOverviewPins() {
   const box = overviewPins.el;
   if (box) {
     box.innerHTML = '';
-    overviewPins.buttons = OVERVIEW_ZONES.map((z) => {
+    const addPin = (z, gate = false) => {
       const b = makeOverviewButton(z);
+      b.classList.toggle('gate-pin', gate);
       box.appendChild(b);
-      return { z, b, anchor: fromBlender(...z.anchor) };
-    });
-    const gates = document.createElement('div');
-    gates.className = 'gate-shortcuts';
-    gates.setAttribute('role', 'group');
-    gates.setAttribute('aria-label', '게이트 바로가기');
-    gates.append(...OVERVIEW_GATES.map(makeOverviewButton));
-    box.appendChild(gates);
+      return { z, b, anchor: fromBlender(...z.anchor), gate };
+    };
+    overviewPins.buttons = [
+      ...OVERVIEW_ZONES.map((z) => addPin(z)),
+      ...OVERVIEW_GATES.map((z) => addPin(z, true)),
+    ];
   }
   if (topViewBtn.el) {
     topViewBtn.el.addEventListener('click', (e) => {
@@ -1235,6 +1237,36 @@ function hideOverviewPins() {
   overviewPins.el.classList.remove('show');
   overviewPins.el.classList.add('hidden');
 }
+function placeGatePin(x, y, halfW, halfH, w, h, obstacles) {
+  // 메뉴나 다른 버튼에 가리면 앵커와 가장 가까운 빈 위치로 옮긴다.
+  const gap = 6;
+  const minX = halfW + gap, maxX = w - minX;
+  const minY = halfH + gap, maxY = h - minY;
+  const preferredX = THREE.MathUtils.clamp(x, minX, maxX);
+  const preferredY = THREE.MathUtils.clamp(y, minY, maxY);
+  const xs = [preferredX], ys = [preferredY];
+  const blocked = obstacles.map(({ left, right, top, bottom }) => ({
+    left: left - halfW - gap, right: right + halfW + gap,
+    top: top - halfH - gap, bottom: bottom + halfH + gap,
+  }));
+  const overlaps = (px, py) => blocked.some((r) => px > r.left && px < r.right && py > r.top && py < r.bottom);
+  if (!overlaps(preferredX, preferredY)) return [preferredX, preferredY];
+  for (const r of blocked) {
+    xs.push(r.left, r.right);
+    ys.push(r.top, r.bottom);
+  }
+  let result = [preferredX, preferredY], distance = Infinity;
+  for (const px of xs) {
+    if (px < minX || px > maxX) continue;
+    for (const py of ys) {
+      const d = (px - preferredX) ** 2 + (py - preferredY) ** 2;
+      if (py < minY || py > maxY || d >= distance || overlaps(px, py)) continue;
+      result = [px, py];
+      distance = d;
+    }
+  }
+  return result;
+}
 function updateOverviewPins() {
   if (!overviewPins.visible) return;
   const w = viewW || canvas.clientWidth || innerWidth;
@@ -1242,16 +1274,27 @@ function updateOverviewPins() {
   if (!w || !h) return;
   applyCamera();
   camera.updateMatrixWorld();
-  const padX = 56, padY = 26;
-  for (const item of overviewPins.buttons) {
-    _proj.copy(item.anchor).project(camera);
-    if (_proj.z > 1) { item.b.style.display = 'none'; continue; }
-    item.b.style.display = '';
-    const sx = Math.max(padX, Math.min(w - padX, (_proj.x * 0.5 + 0.5) * w + item.z.ox));
-    const sy = Math.max(padY, Math.min(h - padY, (-_proj.y * 0.5 + 0.5) * h + item.z.oy));
-    item.b.style.left = `${sx.toFixed(1)}px`;
-    item.b.style.top = `${sy.toFixed(1)}px`;
-  }
+  const obstacles = overviewObstacles.map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+  const pins = overviewPins.buttons;
+  const sizes = pins.map(({ b }) => [b.offsetWidth / 2, b.offsetHeight / 2]);
+  pins.forEach(({ z, b, anchor, gate }, i) => {
+    _proj.copy(anchor).project(camera);
+    b.style.display = _proj.z > 1 ? 'none' : '';
+    if (_proj.z > 1) return;
+    const x = (_proj.x * 0.5 + 0.5) * w + z.ox;
+    const y = (-_proj.y * 0.5 + 0.5) * h + z.oy;
+    const [halfW, halfH] = sizes[i];
+    const [sx, sy] = gate ? placeGatePin(x, y, halfW, halfH, w, h, obstacles)
+      : [THREE.MathUtils.clamp(x, 56, w - 56), THREE.MathUtils.clamp(y, 26, h - 26)];
+    b.style.left = `${sx.toFixed(1)}px`;
+    b.style.top = `${sy.toFixed(1)}px`;
+    obstacles.push({ left: sx - halfW, right: sx + halfW, top: sy - halfH, bottom: sy + halfH });
+  });
+}
+
+function toggleOverlay(id) {
+  $(id).classList.toggle('hidden');
+  if (overviewPins.visible) markDirty();
 }
 
 function updateOverviewControls() {
@@ -1417,8 +1460,8 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyG') setMode(state.mode === 'walk' ? 'fly' : 'walk');
-  else if (e.code === 'KeyH') $('help').classList.toggle('hidden');
-  else if (e.code === 'KeyM') $('panel').classList.toggle('hidden');
+  else if (e.code === 'KeyH') toggleOverlay('help');
+  else if (e.code === 'KeyM') toggleOverlay('panel');
   else if (e.code === 'KeyB') setZoneView(!zoneView.on);
   else if (/^Digit[1-9]$/.test(e.code)) goPreset(+e.code.slice(5) - 1);
   else if (e.code === 'Space' && state.mode === 'walk' && state.grounded) { state.vy = JUMP; state.grounded = false; }
@@ -1511,7 +1554,7 @@ function updateSpeed() {
   $('speedVal').textContent = `${state.speed < 10 ? state.speed.toFixed(1) : Math.round(state.speed)} m/s`;
 }
 $('speed').addEventListener('input', updateSpeed);
-$('menuBtn').addEventListener('click', () => $('panel').classList.toggle('hidden'));
+$('menuBtn').addEventListener('click', () => toggleOverlay('panel'));
 for (const b of $('modeSeg').children) b.addEventListener('click', () => setMode(b.dataset.mode));
 $('sunAz').addEventListener('input', () => updateSun(false));
 $('sunEl').addEventListener('input', () => updateSun(false));

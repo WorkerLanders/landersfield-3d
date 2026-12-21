@@ -133,23 +133,9 @@
     box-shadow: 0 8px 24px rgba(224, 38, 60, 0.38); outline: none;
   }
   .zone-pin:hover::before, .zone-pin:focus-visible::before { background: #fff; box-shadow: none; }
-  .gate-shortcuts {
-    position: absolute; left: max(12px, var(--sl)); right: max(98px, var(--sr));
-    bottom: calc(max(12px, var(--sb)) + 44px);
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-  }
-  .gate-shortcuts .zone-pin { position: static; transform: none; }
-  .gate-shortcuts .zone-pin:hover, .gate-shortcuts .zone-pin:focus-visible { transform: scale(1.06); }
-  @media (min-width: 641px) {
-    #panel:not(.hidden) ~ #overviewPins .gate-shortcuts { left: max(316px, var(--sl)); }
-  }
   @media (max-width: 640px) {
     .zone-pin { padding: 6px 10px; font-size: 12px; gap: 5px; }
     .zone-pin::before { width: 6px; height: 6px; }
-    .gate-shortcuts {
-      top: calc(max(8px, var(--st)) + 44px); bottom: auto;
-      left: max(8px, var(--sl)); right: max(8px, var(--sr)); gap: 6px;
-    }
   }
 
   /* 뷰 구석 '탑뷰로 보기' 버튼 */
@@ -201,10 +187,6 @@
   /* 휴대폰 세로 */
   @media (max-width: 640px) {
     #panel { left: max(8px, var(--sl)); right: max(8px, var(--sr)); width: auto; top: calc(max(8px, var(--st)) + 46px); max-height: 60%; }
-    body:has(#overviewPins:not(.hidden)) #panel {
-      top: calc(max(8px, var(--st)) + 108px);
-      max-height: min(60%, calc(100% - max(8px, var(--st)) - 108px - max(8px, var(--sb))));
-    }
     #topbar { left: max(8px, var(--sl)); top: max(8px, var(--st)); }
     #help { left: 8px; right: 8px; top: auto; bottom: 54px; max-width: none; }
     #hud { right: max(8px, var(--sr)); bottom: max(8px, var(--sb)); font-size: 11px; }
@@ -363,6 +345,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js?v=v202-overview-visibility"></script>
+<script type="module" src="main.js?v=v202-gate-pins"></script>
 </body>
 </html>
