@@ -49,8 +49,8 @@ const OVERVIEW_ZONES = [
 ];
 
 const OVERVIEW_GATES = [
-  { name: '도드람 게이트', anchor: [-24.8, -71.4, 17], ox: 0, oy: 20,
-    pos: [-32.342, -84.086, 13.1], yaw: 60.119, pitch: 9.591 },
+  { name: 'GATE 1 (도드람)', anchor: [-24.8, -71.4, 17], ox: 0, oy: 20,
+    pos: [-7.87, -106.417, 9.34], yaw: 146.3, pitch: 14.27 },
   { name: 'GATE 5', anchor: [-21.3, 65.8, 16.9], ox: 0, oy: 20,
     pos: [-33.799, 88.884, 13.12], yaw: -61.5, pitch: 8.3 },
   { name: '스카이박스 게이트', anchor: [-69, 0, 11], ox: 0, oy: 0,
