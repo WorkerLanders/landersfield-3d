@@ -1,7 +1,7 @@
 {
- "version": "v201",
- "blend": "landers_v201_dodram.blend",
- "generated": "2026-12-21 13:56",
+ "version": "v202",
+ "blend": "landers_v202_gate.blend",
+ "generated": "2026-12-21 14:33",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,9 +14,9 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 5495988,
-   "tris": 73575,
-   "objects": 80
+   "bytes": 5479348,
+   "tris": 73571,
+   "objects": 79
   },
   {
    "name": "Fence",
@@ -49,16 +49,16 @@
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 1943864,
-   "tris": 124675,
+   "bytes": 2202504,
+   "tris": 123379,
    "objects": 40
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 20673836,
-   "tris": 2468178,
-   "objects": 166
+   "bytes": 22220496,
+   "tris": 2478352,
+   "objects": 168
   }
  ],
  "instances": [
@@ -4840,9 +4840,9 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "e4e759f8b25342c1",
+   "tag": "ce4eddcf0ea094cc",
    "bytes": 494574,
-   "gzip": 154992
+   "gzip": 154993
   },
   "models/Details.glb": {
    "tag": "5b57c9879e108249",
@@ -4877,14 +4877,14 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "828ff12c92489ef7",
-   "bytes": 20673836,
-   "gzip": 15708872
+   "tag": "2db053f8e35b8a36",
+   "bytes": 22220496,
+   "gzip": 17219385
   },
   "models/Exterior.glb": {
-   "tag": "6b946e3e7369c315",
-   "bytes": 1943864,
-   "gzip": 1679214
+   "tag": "36af69732e2c7a80",
+   "bytes": 2202504,
+   "gzip": 1939948
   },
   "models/Fence.glb": {
    "tag": "7ff0e8e05525ee7c",
@@ -4897,9 +4897,9 @@
    "gzip": 67502
   },
   "models/Logos.glb": {
-   "tag": "e7f225f22e44b057",
-   "bytes": 5495988,
-   "gzip": 5113725
+   "tag": "6d3dd81e2383ccbc",
+   "bytes": 5479348,
+   "gzip": 5098357
   },
   "models/NoBrand2.bin": {
    "tag": "6dcbca79b4f09b7b",
@@ -5077,7 +5077,7 @@
    "bytes": 84
   },
   "models/SeatAway_sky.bin": {
-   "tag": "826687f63b670d60",
+   "tag": "0fd196b7b8c0acf9",
    "bytes": 1510
   },
   "models/SeatC.bin": {
@@ -5103,7 +5103,7 @@
    "bytes": 237
   },
   "models/SeatC_sky.bin": {
-   "tag": "c7d09d1b88882b0f",
+   "tag": "d4b5c03d4163794f",
    "bytes": 2058
   },
   "models/SeatField1.bin": {
@@ -5131,7 +5131,7 @@
    "gzip": 56418
   },
   "models/SeatField3_sky.bin": {
-   "tag": "315649a3910de514",
+   "tag": "1113984c7c7d60c2",
    "bytes": 1739
   },
   "models/SeatLF.bin": {
