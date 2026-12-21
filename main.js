@@ -544,6 +544,10 @@ function fixMaterial(mesh) {
     m.emissive.copy(m.color);
     m.emissiveMap = m.map;
     m.emissiveIntensity = /_(Print|Directions)$/.test(n) ? 0.69 : /Terrazzo|Enamel|Vinyl|Plaster/.test(n) ? 0.49 : 0.34;
+  } else if (n === 'M_Logo_1B2F_SecSigns' && m.map) {
+    m.emissive.copy(m.color);
+    m.emissiveMap = m.map;
+    m.emissiveIntensity = 0.52;
   } else if (n === 'M_Backstop_Net') {
     m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; m.opacity = 0.25;
     mesh.castShadow = false;
