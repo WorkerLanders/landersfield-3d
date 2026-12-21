@@ -48,6 +48,13 @@ const OVERVIEW_ZONES = [
   { name: '중앙 하단', anchor: [-12, 0, 8], ox: 0, oy: 20, pos: [28, 0, 14], yaw: 180, pitch: -8 },
 ];
 
+const OVERVIEW_GATES = [
+  { name: '도드람 게이트', pos: [-32.342, -84.086, 13.1], yaw: 60.119, pitch: 9.591 },
+  // 현재 모델에는 GATE 4 간판이 없어 안내도의 3루 측 진입 위치를 비춘다.
+  { name: 'GATE 4', pos: [-75, 43.4, 10.5], yaw: -33, pitch: 5 },
+  { name: '스카이박스 게이트', pos: [-75.19, 0, 9.565], yaw: 0, pitch: -0.209 },
+];
+
 // ---------- 렌더러·장면 ----------
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
@@ -1123,7 +1130,7 @@ function setZoneView(on) {
   markDirty();
 }
 
-// ---------- 전경 6구역 바로가기 · 탑뷰 복귀 버튼 · 부드러운 카메라 비행 ----------
+// ---------- 전경 구역·게이트 바로가기 · 탑뷰 복귀 버튼 · 부드러운 카메라 비행 ----------
 const overviewPins = { el: $('overviewPins'), buttons: [], visible: false };
 const topViewBtn = { el: $('topViewBtn'), visible: false };
 const _proj = new THREE.Vector3();
@@ -1179,26 +1186,37 @@ function onManualNavigate() {
   showTopViewBtn();
 }
 
+function makeOverviewButton(view) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'zone-pin';
+  button.textContent = view.name;
+  button.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideOverviewPins();
+    showTopViewBtn();
+    flyTo(fromBlender(...view.pos), view.yaw, view.pitch);
+    toast(view.name);
+    closePanelIfNarrow();
+  });
+  return button;
+}
+
 function buildOverviewPins() {
   const box = overviewPins.el;
   if (box) {
     box.innerHTML = '';
     overviewPins.buttons = OVERVIEW_ZONES.map((z) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'zone-pin';
-      b.textContent = z.name;
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        hideOverviewPins();
-        showTopViewBtn();
-        flyTo(fromBlender(...z.pos), z.yaw, z.pitch);
-        toast(z.name);
-        closePanelIfNarrow();
-      });
+      const b = makeOverviewButton(z);
       box.appendChild(b);
       return { z, b, anchor: fromBlender(...z.anchor) };
     });
+    const gates = document.createElement('div');
+    gates.className = 'gate-shortcuts';
+    gates.setAttribute('role', 'group');
+    gates.setAttribute('aria-label', '게이트 바로가기');
+    gates.append(...OVERVIEW_GATES.map(makeOverviewButton));
+    box.appendChild(gates);
   }
   if (topViewBtn.el) {
     topViewBtn.el.addEventListener('click', (e) => {
