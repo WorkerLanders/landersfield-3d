@@ -201,6 +201,10 @@
   /* 휴대폰 세로 */
   @media (max-width: 640px) {
     #panel { left: max(8px, var(--sl)); right: max(8px, var(--sr)); width: auto; top: calc(max(8px, var(--st)) + 46px); max-height: 60%; }
+    body:has(#overviewPins:not(.hidden)) #panel {
+      top: calc(max(8px, var(--st)) + 108px);
+      max-height: min(60%, calc(100% - max(8px, var(--st)) - 108px - max(8px, var(--sb))));
+    }
     #topbar { left: max(8px, var(--sl)); top: max(8px, var(--st)); }
     #help { left: 8px; right: 8px; top: auto; bottom: 54px; max-width: none; }
     #hud { right: max(8px, var(--sr)); bottom: max(8px, var(--sb)); font-size: 11px; }
@@ -359,6 +363,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js?v=v202-overview-gates"></script>
+<script type="module" src="main.js?v=v202-overview-visibility"></script>
 </body>
 </html>

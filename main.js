@@ -970,8 +970,6 @@ function sitAt(block, row, no) {
   const s = seatRecord(block, row, no);
   if (!s) return toast('그 좌석을 찾지 못했습니다');
   cancelFly();
-  hideOverviewPins();
-  showTopViewBtn();
   const [num, x, y, z, yawUE] = s;
   const dir = new THREE.Vector3(Math.cos(yawUE * DEG), 0, Math.sin(yawUE * DEG));
   const eye = fromUE(x, y, z).addScaledVector(dir, 0.25);
@@ -1133,6 +1131,9 @@ function setZoneView(on) {
 // ---------- 전경 구역·게이트 바로가기 · 탑뷰 복귀 버튼 · 부드러운 카메라 비행 ----------
 const overviewPins = { el: $('overviewPins'), buttons: [], visible: false };
 const topViewBtn = { el: $('topViewBtn'), visible: false };
+const overviewPreset = PRESETS[0];
+const overviewPosition = fromBlender(...overviewPreset.pos);
+const overviewAngleTolerance = 2 * DEG;
 const _proj = new THREE.Vector3();
 let flyAnim = null;
 
@@ -1149,7 +1150,11 @@ function hideTopViewBtn() {
   topViewBtn.el.classList.add('hidden');
 }
 
-function cancelFly() { flyAnim = null; }
+function cancelFly() {
+  if (!flyAnim) return;
+  flyAnim = null;
+  markDirty();
+}
 function flyTo(pos, yawDeg, pitchDeg, duration = 0.85, onDone = null) {
   setMode('fly', true);
   const startYaw = state.yaw;
@@ -1180,12 +1185,6 @@ function updateFly(dt) {
   return true;
 }
 
-function onManualNavigate() {
-  cancelFly();
-  hideOverviewPins();
-  showTopViewBtn();
-}
-
 function makeOverviewButton(view) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -1193,8 +1192,6 @@ function makeOverviewButton(view) {
   button.textContent = view.name;
   button.addEventListener('click', (e) => {
     e.stopPropagation();
-    hideOverviewPins();
-    showTopViewBtn();
     flyTo(fromBlender(...view.pos), view.yaw, view.pitch);
     toast(view.name);
     closePanelIfNarrow();
@@ -1221,18 +1218,15 @@ function buildOverviewPins() {
   if (topViewBtn.el) {
     topViewBtn.el.addEventListener('click', (e) => {
       e.stopPropagation();
-      const p = PRESETS[0];
-      hideTopViewBtn();
-      flyTo(fromBlender(...p.pos), p.yaw, p.pitch, 0.85, () => showOverviewPins());
+      flyTo(overviewPosition, overviewPreset.yaw, overviewPreset.pitch);
       toast('탑뷰 (전경)');
     });
   }
 }
 function showOverviewPins() {
-  if (!overviewPins.el || !overviewPins.buttons.length) return;
+  if (!overviewPins.el || !overviewPins.buttons.length || overviewPins.visible) return;
   overviewPins.visible = true;
   overviewPins.el.classList.remove('hidden');
-  updateOverviewPins();
   requestAnimationFrame(() => { if (overviewPins.visible) overviewPins.el.classList.add('show'); });
 }
 function hideOverviewPins() {
@@ -1260,6 +1254,21 @@ function updateOverviewPins() {
   }
 }
 
+function updateOverviewControls() {
+  // 시점 링크의 반올림과 탑뷰에서의 작은 시점 조정을 허용한다.
+  const atOverview = !flyAnim && state.pos.distanceToSquared(overviewPosition) <= 4
+    && Math.cos(state.yaw - overviewPreset.yaw * DEG) >= Math.cos(overviewAngleTolerance)
+    && Math.abs(state.pitch - overviewPreset.pitch * DEG) <= overviewAngleTolerance;
+  if (atOverview) {
+    showOverviewPins();
+    updateOverviewPins();
+  } else {
+    hideOverviewPins();
+  }
+  if (atOverview || flyAnim?.p1.equals(overviewPosition)) hideTopViewBtn();
+  else showTopViewBtn();
+}
+
 // ---------- 시점 단축키 ----------
 function goPreset(i, quiet = false) {
   const p = PRESETS[i];
@@ -1268,8 +1277,6 @@ function goPreset(i, quiet = false) {
   if (p.seat) return sitAt(p.seat[0], p.seat[1], null);
   setMode('fly', true);
   setView(fromBlender(...p.pos), p.yaw, p.pitch);
-  if (i === 0) { showOverviewPins(); hideTopViewBtn(); }
-  else { hideOverviewPins(); showTopViewBtn(); }
   if (!quiet) toast(p.name);
 }
 
@@ -1398,7 +1405,7 @@ const keys = new Set();
 const touch = { joyId: null, jcx: 0, jcy: 0, jx: 0, jy: 0, lookId: null, lx: 0, ly: 0, up: false, down: false };
 const SENS = 0.0022;
 function look(dx, dy, k = 1) {
-  if (dx || dy) onManualNavigate();
+  if (dx || dy) cancelFly();
   state.yaw -= dx * SENS * k;
   state.pitch = Math.max(-89 * DEG, Math.min(89 * DEG, state.pitch - dy * SENS * k));
   markDirty();
@@ -1437,17 +1444,17 @@ addEventListener('mouseup', () => {
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
   canvas.classList.toggle('locked', locked);
-  if (locked) onManualNavigate();
+  if (locked) cancelFly();
 });
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  onManualNavigate();
+  cancelFly();
   const s = $('speed');
   s.value = Math.max(0, Math.min(100, +s.value + (e.deltaY < 0 ? 4 : -4)));
   updateSpeed();
 }, { passive: false });
 addEventListener('wheel', (e) => {
-  if (!(e.target instanceof HTMLElement && e.target.closest('#panel, #help'))) onManualNavigate();
+  if (!(e.target instanceof HTMLElement && e.target.closest('#panel, #help'))) cancelFly();
 }, { passive: true });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -1635,12 +1642,12 @@ function frame(now) {
   const flying = updateFly(dt);
   const moved = update(dt);
   const doorMoved = updateSuiteDoors(state.pos, dt);
-  if (moved) onManualNavigate();
+  if (moved) cancelFly();
   updatePreview(now);
   if (flying || moved || dirty || doorMoved) {
     applyCamera();
     updateDetail();
-    if (overviewPins.visible) updateOverviewPins();
+    updateOverviewControls();
     if (gameLights.level > 0.01) updateGlows();
     if (zoneView.on) updateZoneLabels();
     renderer.render(scene, camera);
@@ -1722,7 +1729,6 @@ fitView();
     setQuality($('quality').value);
     updateSun();
     if (!readHash()) goPreset(0, true);
-    else showTopViewBtn();
     $('loading').remove();
     requestAnimationFrame(frame);
   } catch (err) {
