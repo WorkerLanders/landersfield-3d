@@ -107,6 +107,12 @@
   #view.locked ~ #cross { display: block; }
   #toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 6; background: var(--panel-solid); border: 1px solid var(--line);
            border-radius: 99px; padding: 7px 16px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  #skyLinks { margin-top: 10px; }
+  #skyLinks button + button { border-left: 1px solid var(--line); }
+  #skyLift { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(16%, 106px);
+    border-radius: 24px; background: var(--accent); color: #fff; font-weight: 600; padding: 12px 18px;
+    white-space: nowrap; box-shadow: 0 4px 18px #0005; }
+  #skyLift[hidden] { display: none; }
   #toast.show { opacity: 1; }
 
   /* 전경 구역·게이트 바로가기 버튼 */
@@ -250,6 +256,10 @@
     <div class="seg" id="modeSeg"><button data-mode="fly" class="on">비행</button><button data-mode="walk">걷기</button></div>
     <div class="row"><label for="speed">속도</label><input type="range" id="speed" min="0" max="100" value="45"><span class="val" id="speedVal"></span></div>
     <p class="note" id="walkNote">걷기: 중력·충돌이 켜지고 계단을 오를 수 있습니다.</p>
+    <div class="seg" id="skyLinks">
+      <button type="button" id="sky1">1층 승강기</button>
+      <button type="button" id="sky3">3층 스카이박스</button>
+    </div>
   </section>
   <section>
     <h3>해 · 빛 (인천 실제 방위)</h3>
@@ -295,6 +305,7 @@
     <tr><td><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd></td><td>앞·왼쪽·뒤·오른쪽</td></tr>
     <tr><td><kbd class="k">E</kbd> <kbd class="k">Q</kbd></td><td>위 · 아래 (걷기: <kbd class="k">Space</kbd> 점프)</td></tr>
     <tr><td><kbd class="k">Shift</kbd> <kbd class="k">Ctrl</kbd></td><td>빠르게 · 천천히, 휠: 기본 속도</td></tr>
+    <tr><td><kbd class="k">F</kbd></td><td>스카이박스 승강기 앞에서 1층 ↔ 3층 이동</td></tr>
     <tr><td><kbd class="k">G</kbd></td><td>비행 ↔ 걷기</td></tr>
     <tr><td><kbd class="k">1</kbd>~<kbd class="k">9</kbd></td><td>시점 바로가기</td></tr>
     <tr><td><kbd class="k">B</kbd></td><td>구역 번호 보기 (색 음영)</td></tr>
@@ -334,6 +345,7 @@
 </button>
 <div id="joy"><i></i></div>
 <div id="touchUD"><button id="upBtn" aria-label="위로">▲</button><button id="downBtn" aria-label="아래로">▼</button></div>
+<button type="button" id="skyLift" hidden></button>
 <div id="toast"></div>
 
 <div id="loading">
@@ -345,6 +357,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js?v=v208-concourse"></script>
+<script type="module" src="main.js?v=v209-sky"></script>
 </body>
 </html>

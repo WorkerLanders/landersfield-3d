@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -529,7 +529,19 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  if (n === 'M_Concourse208_Print') {
+  if (n === 'M_Sky209_WhiteLED') {
+    m.emissive.setHex(0xfff5e7); m.emissiveIntensity = 2.2;
+    mesh.castShadow = false;
+  } else if (n.startsWith('M_Sky209_')) {
+    m.emissive.copy(m.color); m.emissiveMap = m.map;
+    m.emissiveIntensity = /SkyPrint/.test(n) ? .61 : /Chrome|Gilt/.test(n) ? .22 : .40;
+  } else if (/^SM_Skybox_(Rooms|Furniture)$/.test(mesh.parent?.name) && n !== 'M_FR1_Tile') {
+    // Local indirect light behind the new openings. Other stands share the original materials.
+    const room = mesh.material = m.clone();
+    room.emissive.copy(room.color).multiply(new THREE.Color(1, .93, .83));
+    room.emissiveMap = room.map;
+    room.emissiveIntensity = /Concrete/.test(n) ? .17 : /Wall/.test(n) ? .32 : .24;
+  } else if (n === 'M_Concourse208_Print') {
     m.emissive.copy(m.color); m.emissiveMap = m.map; m.emissiveIntensity = 0.24;
   } else if (n === 'M_Concourse208_Light208') {
     m.emissive.setHex(0xffeed7); m.emissiveIntensity = 2;
@@ -593,6 +605,117 @@ function fixMaterial(mesh) {
     if (!crownNeonMats.some((c) => c.mat === m)) crownNeonMats.push({ mat: m, day: 0.0, night: 0.55 });
   }
 }
+
+const SKY_DOOR_DATA = [
+  ["R18",25.732758,-85.342941,-0.550695,-0.834707,25.333664,-85.058075],
+  ["R17",21.480503,-82.537514,-0.550699,-0.834704,21.081411,-82.252647],
+  ["R16",17.228243,-79.732086,-0.550699,-0.834704,16.829151,-79.44722],
+  ["R15",12.975988,-76.926651,-0.550693,-0.834708,12.576894,-76.641792],
+  ["R14",8.723742,-74.121223,-0.550694,-0.834707,8.324648,-73.836365],
+  ["R13",4.471478,-71.315788,-0.550695,-0.834707,4.072384,-71.030922],
+  ["R12",0.219232,-68.510368,-0.550693,-0.834708,-0.179862,-68.22551],
+  ["R11",-4.033035,-65.704926,-0.550694,-0.834707,-4.432129,-65.420067],
+  ["R10",-8.285291,-62.899502,-0.5507,-0.834703,-8.684383,-62.614632],
+  ["R9",-12.537546,-60.094078,-0.550693,-0.834708,-12.936641,-59.809212],
+  ["R8",-16.791077,-57.2878,-0.550694,-0.834707,-17.19017,-57.002934],
+  ["R7",-21.259075,-54.82835,-0.397473,-0.917614,-21.701551,-54.617069],
+  ["R6",-26.028648,-52.86021,-0.405466,-0.91411,-26.469265,-52.645081],
+  ["R5",-30.955099,-49.971367,-0.556504,-0.830845,-31.352196,-49.683727],
+  ["R4",-36.051384,-45.37355,-0.797371,-0.60349,-36.332745,-44.971973],
+  ["R3",-39.972706,-39.78656,-0.839347,-0.543596,-40.223957,-39.365494],
+  ["R2",-43.340538,-34.019432,-0.885898,-0.463881,-43.551895,-33.576992],
+  ["R1",-46.116566,-28.082363,-0.924038,-0.382301,-46.287262,-27.622704],
+  ["C1",-49.117237,-19.285156,-0.965174,-0.261608,-49.228054,-18.807512],
+  ["C2",-51.653637,2.238502,-0.999531,0.030619,-51.620644,2.727721],
+  ["L1",-46.044308,28.256273,-0.923045,0.384691,-45.839195,28.701641],
+  ["L2",-43.254757,34.182644,-0.884706,0.466149,-43.010418,34.607758],
+  ["L3",-39.872253,39.941101,-0.837931,0.545776,-39.589741,40.341866],
+  ["L4",-35.934639,45.526684,-0.792691,0.609623,-35.621658,45.904129],
+  ["L5",-30.841696,50.048611,-0.556808,0.830641,-30.424658,50.306496],
+  ["L6",-25.8901,52.920662,-0.402004,0.915638,-25.434202,53.101162],
+  ["L7",-21.126003,54.886295,-0.40019,0.916432,-20.669748,55.065895],
+  ["L8",-16.667015,57.369652,-0.550694,0.834707,-16.248096,57.624466],
+  ["L9",-12.414751,60.175083,-0.550694,0.834707,-11.995832,60.429897],
+  ["L10",-8.162486,62.980522,-0.550699,0.834704,-7.743568,63.23534],
+  ["L11",-3.910243,65.785942,-0.550693,0.834708,-3.491324,66.040756],
+  ["L12",0.342012,68.59137,-0.5507,0.834704,0.760929,68.846191],
+  ["L13",4.594275,71.396812,-0.550694,0.834707,5.013194,71.651627],
+  ["L14",8.846536,74.202232,-0.550692,0.834708,9.265455,74.457047],
+  ["L15",13.098789,77.007668,-0.550694,0.834707,13.517708,77.262482],
+  ["L16",17.351042,79.813103,-0.550699,0.834704,17.769958,80.067924],
+  ["L17",21.603298,82.61853,-0.550694,0.834707,22.022217,82.873344],
+  ["L18",25.855587,85.423981,-0.550694,0.834707,26.274506,85.678795],
+];
+// 3F suite entries use the same hinge coordinates (in metres) as the Blender model.
+const galleryDoors = [];
+function bindGalleryDoors(group) {
+  for (const [key, x, y, nx, ny, hx, hy] of SKY_DOOR_DATA) {
+    const leaf = group.getObjectByName('SM_Sky209_Leaf_' + key);
+    if (!leaf) continue;
+    const pivot = new THREE.Group();
+    pivot.position.copy(fromBlender(hx * 100, hy * 100, 0));
+    group.add(pivot);
+    pivot.add(leaf);
+    leaf.position.sub(pivot.position);
+    leaf.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    galleryDoors.push({ pivot, x, y, nx, ny, amount: 0 });
+  }
+}
+function updateGalleryDoors(p, dt) {
+  let changed = false;
+  for (const d of galleryDoors) {
+    if (!d.amount && (p.y < 16.72 || p.y > 18.90)) continue;
+    const x = p.x - d.x, y = -p.z - d.y;
+    const depth = x * d.nx + y * d.ny;
+    const lateral = y * d.nx - x * d.ny;
+    const nearDoor = p.y > 16.72 && p.y < 18.90 && Math.abs(lateral) < (d.amount ? .85 : .66)
+      && depth < (d.amount ? 1.25 : 1.05) && depth > -1.74;
+    const a = Math.max(0, Math.min(1, d.amount + (nearDoor ? 1 : -1) * dt * 4.1));
+    if (d.amount === a) continue;
+    d.amount = a;
+    d.pivot.rotation.y = a*a*(3-2*a)*Math.PI/2;
+    d.pivot.updateMatrixWorld(true);
+    changed = true;
+  }
+  return changed;
+}
+// Only the two surveyed lobbies are destinations. No unverified intermediate stop.
+const liftAction = $('skyLift');
+function skyLobby(p, yaw) {
+  const x = p.x, y = -p.z;
+  if (p.y > 8.15 && p.y < 10.1 && Math.abs(x + 52.51) < 1.17 &&
+      y > -.1 && y < 2.76 && Math.sin(yaw) > .26) return 1;
+  if (p.y > 17.15 && p.y < 19.1 && x < -51.71 && x > -53.86 &&
+      Math.abs(y) < 2.60 && Math.cos(yaw) < -.26) return 3;
+  return 0;
+}
+function offerLift() {
+  const floor = skyLobby(state.pos, state.yaw);
+  if (liftAction.dataset.floor === String(floor)) return;
+  liftAction.dataset.floor = String(floor);
+  liftAction.hidden = !floor;
+  if (floor) liftAction.textContent = '승강기 · ' + (floor === 1 ? '3층 스카이박스로' : '1층 로비로') + (matchMedia('(pointer: coarse)').matches ? '' : ' (F)');
+}
+function goSky(x, y, h, yaw, label) {
+  cancelFly();
+  closePanelIfNarrow();
+  setView(fromBlender(x,y,h),yaw,-3);
+  state.grounded = false;
+  state.lastSafe.copy(state.pos);
+  state.lastSafe.y -= EYE;
+  writeHash(true);
+  offerLift();
+  toast(label);
+}
+function rideLift() {
+  const floor = skyLobby(state.pos, state.yaw);
+  if (floor === 1) goSky(-52.75, -1.40, 18.312, 72, '3층 · 스카이박스');
+  if (floor === 3) goSky(-52.51, 1.42, 9.36, -92, '1층 · 스카이박스 게이트');
+}
+liftAction.addEventListener('click', rideLift);
+$('sky1').addEventListener('click', () => goSky(-52.44, .30, 9.36, 92, '스카이박스 게이트 · 1층'));
+$('sky3').addEventListener('click', () => goSky(-52.14, -1.42, 18.312, 180, '스카이박스 · 3층'));
+
 
 // 3루 30B. Keep door transforms below the centimetre-scale root so walking
 // uses the very same moving leaves as the visible geometry.
@@ -872,7 +995,7 @@ async function loadAll() {
     const g = (await model(f.file)).scene;
     g.name = f.name;
     g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
-    if (f.name === 'Entrances') bindSuiteDoors(g);
+    if (f.name === 'Entrances') { bindSuiteDoors(g); bindGalleryDoors(g); }
     const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
     if (parasols) parasols.visible = new URLSearchParams(location.search).get('parasol') === '1';
     root.add(g);
@@ -1475,6 +1598,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'KeyG') setMode(state.mode === 'walk' ? 'fly' : 'walk');
+  else if (e.code === 'KeyF') rideLift();
   else if (e.code === 'KeyH') toggleOverlay('help');
   else if (e.code === 'KeyM') toggleOverlay('panel');
   else if (e.code === 'KeyB') setZoneView(!zoneView.on);
@@ -1700,9 +1824,11 @@ function frame(now) {
   const flying = updateFly(dt);
   const moved = update(dt);
   const doorMoved = updateSuiteDoors(state.pos, dt);
+  const galleryMoved = updateGalleryDoors(state.pos, dt);
+  offerLift();
   if (moved) cancelFly();
   updatePreview(now);
-  if (flying || moved || dirty || doorMoved) {
+  if (flying || moved || dirty || doorMoved || galleryMoved) {
     applyCamera();
     updateDetail();
     updateOverviewControls();
