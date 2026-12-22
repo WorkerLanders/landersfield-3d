@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -529,7 +529,18 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  if (/Glass/.test(n)) {
+  if (n === 'M_Concourse208_Print') {
+    m.emissive.copy(m.color); m.emissiveMap = m.map; m.emissiveIntensity = 0.24;
+  } else if (n === 'M_Concourse208_Light208') {
+    m.emissive.setHex(0xffeed7); m.emissiveIntensity = 2;
+    mesh.castShadow = false;
+  } else if (n === 'M_Square207_Spray') {
+    m.transparent = false; m.alphaTest = 0.45; m.side = THREE.DoubleSide;
+  } else if (n === 'M_Square207_Frost') {
+    m.emissive.setHex(WARM_COL); m.emissiveIntensity = gameLights.level * 4;
+    mesh.castShadow = false;
+    if (!gameLights.warmMats.includes(m)) gameLights.warmMats.push(m);
+  } else if (/Glass/.test(n)) {
     m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
     m.opacity = n === 'M_Hall195_Glass' ? 0.14 : n === 'M_Mini194_Glass' ? 0.135 : /Railing/.test(n) ? 0.22 : 0.5;
     m.roughness = 0.05; m.metalness = 0.0;

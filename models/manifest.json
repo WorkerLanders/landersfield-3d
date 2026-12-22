@@ -1,7 +1,7 @@
 {
- "version": "v206",
- "blend": "landers_v206_sections.blend",
- "generated": "2026-12-22 17:29",
+ "version": "v208",
+ "blend": "landers_v208_concourse.blend",
+ "generated": "2026-12-22 19:56",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -49,16 +49,16 @@
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 2450696,
-   "tris": 121166,
-   "objects": 40
+   "bytes": 7645348,
+   "tris": 331280,
+   "objects": 48
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 24775320,
-   "tris": 2578192,
-   "objects": 187
+   "bytes": 24418636,
+   "tris": 2622052,
+   "objects": 199
   }
  ],
  "instances": [
@@ -4877,14 +4877,14 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "067383286468a4ce",
-   "bytes": 24775320,
-   "gzip": 19497902
+   "tag": "1c31e5ac65a39370",
+   "bytes": 24418636,
+   "gzip": 18756093
   },
   "models/Exterior.glb": {
-   "tag": "03d0f057c5276631",
-   "bytes": 2450696,
-   "gzip": 2188011
+   "tag": "70c394ec6e99f19b",
+   "bytes": 7645348,
+   "gzip": 7161237
   },
   "models/Fence.glb": {
    "tag": "7ff0e8e05525ee7c",
