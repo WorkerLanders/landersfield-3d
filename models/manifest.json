@@ -1,7 +1,7 @@
 {
- "version": "v216",
- "blend": "landers_v216_facade.blend",
- "generated": "2026-12-23 12:18",
+ "version": "v218",
+ "blend": "landers_v218_board.blend",
+ "generated": "2026-12-23 13:56",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,9 +14,9 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 6404752,
-   "tris": 83971,
-   "objects": 79
+   "bytes": 7333844,
+   "tris": 97575,
+   "objects": 80
   },
   {
    "name": "Fence",
@@ -35,9 +35,9 @@
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 8276724,
-   "tris": 665042,
-   "objects": 28
+   "bytes": 12589332,
+   "tris": 837314,
+   "objects": 50
   },
   {
    "name": "Details",
@@ -4848,7 +4848,7 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "6065f7b4aa5f3100",
+   "tag": "395379eb6173ece9",
    "bytes": 494630,
    "gzip": 155087
   },
@@ -4905,9 +4905,9 @@
    "gzip": 9451865
   },
   "models/Logos.glb": {
-   "tag": "1de0ef86c0903252",
-   "bytes": 6404752,
-   "gzip": 5995284
+   "tag": "21c73692f20e7dc9",
+   "bytes": 7333844,
+   "gzip": 6876963
   },
   "models/NoBrand2.bin": {
    "tag": "6dcbca79b4f09b7b",
@@ -5223,9 +5223,9 @@
    "gzip": 5486485
   },
   "models/Structures.glb": {
-   "tag": "1f823fee0f8a22f1",
-   "bytes": 8276724,
-   "gzip": 7269704
+   "tag": "d2661b134a929933",
+   "bytes": 12589332,
+   "gzip": 11155690
   },
   "textures/choi210_albedo.webp": {
    "tag": "700bcf7383e39b50",

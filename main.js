@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Board218|Square217|Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -529,7 +529,106 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-if (n.startsWith('M_Wing216_')) {
+if (n.startsWith('M_Board218_')) {
+    if (n.endsWith('_Glass')) {
+      m.transparent = true; m.depthWrite = false; m.opacity = .17;
+      mesh.castShadow = false; m.side = THREE.DoubleSide;
+    } else if (/_(Light|Lit)$/.test(n)) {
+      mesh.castShadow = false; m.emissive.copy(m.color); m.emissiveIntensity = 1.5;
+    } else {
+      // Covered passage, local metres. Retain daylight toward the two open ends.
+      const brushed = /_(Inox|Steel|Metal)$/.test(n);
+      if (brushed) m.defines = { ...m.defines, LF218_METAL: 1 };
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 wp218 = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 xy218 = vec2(wp218.x,-wp218.z)-vec2(157.055127,-25.867844);
+          vec2 hall = vec2(dot(xy218,vec2(-.033994,.999422)),dot(xy218,vec2(-.999422,-.033994)));
+          float height218 = wp218.y - 13.18;
+          float facing218 = (normal * mat3(viewMatrix)).y;
+          float floor218 = 1. - smoothstep(.017,.17,height218);
+          float lid218 = smoothstep(2.26,2.36,height218);
+          float shade = .58 + .27*smoothstep(6.6,10.5,hall.y);
+          shade += .18*(1.-smoothstep(0.,5.,hall.x));
+          shade *= 1.-.4*smoothstep(8.66,9.36,hall.y)*smoothstep(18.6,20.1,hall.x)*(1.-smoothstep(42.5,44.,hall.x));
+          shade *= mix(.71,1.,smoothstep(-1.,.1,facing218));
+          float column = length(vec2(min(min(min(abs(hall.x-8.686),abs(hall.x-17.56)),min(abs(hall.x-26.88),abs(hall.x-35.947))),
+                                  min(min(abs(hall.x-44.63),abs(hall.x-52.62)),min(abs(hall.x-62.38),abs(hall.x)))),hall.y-8.7));
+          float windowY = hall.x<14.2 ? 4.66 : hall.x<17.56 ? 3.8 : hall.x<26.88 ? 0. : hall.x<43.3 ? 5.55 : hall.x<53.06 ? 3.31 : hall.x<57.96 ? 3.57 : 2.4;
+          float contact = max(1.-smoothstep(.39,.97,column),1.-smoothstep(windowY,windowY+.76,hall.y));
+          float bay = hall.x<8.686 ? 0. : hall.x<17.56 ? 8.686 : hall.x<26.88 ? 17.56 : hall.x<35.947 ? 26.88 : hall.x<44.63 ? 35.947 : hall.x<52.62 ? 44.63 : 52.62;
+          float span = bay<1. ? 8.686 : bay<10. ? 8.875 : bay<20. ? 9.32 : bay<30. ? 9.067 : bay<40. ? 8.683 : bay<50. ? 7.99 : 9.76;
+          float dx = (fract(3.*(hall.x-bay)/span)-.5)*span/3.;
+          vec2 ly = hall.x<14.2 ? vec2(5.89,7.77) : hall.x<26.88 ? vec2(4.87,7.34) : hall.x<35.95 ? vec2(7.12) : hall.x<44.63 ? vec2(4.20,6.85) : vec2(4.60,7.25);
+          float dist = length(vec2(dx,min(abs(hall.y-ly.x),abs(hall.y-ly.y))));
+          float glow = .15*exp(-1.42*dist*dist) + lid218*.7*exp(-37.*dist*dist);
+          float shade218 = shade*(1.-.48*contact*floor218)*(1.-.13*(1.-smoothstep(.02,.18,height218)));
+          outgoingLight = outgoingLight * shade218 * vec3(1.15,1.045,.86) + diffuseColor.rgb * vec3(1.,.88,.68)*glow;
+          // Indirect light retained in the sheltered, north-facing food service windows.
+          float counter218 = (1.-smoothstep(14.2,14.5,hall.x))*(1.-smoothstep(4.48,5.0,hall.y))
+            + smoothstep(60.41,61.22,hall.x)*(1.-smoothstep(6.6,6.94,hall.y));
+          vec3 ambient218 = vec3(.25,.196,.11) * (counter218 + .72*floor218 + .31*lid218);
+          outgoingLight += diffuseColor.rgb * ambient218 * (1.-.62*contact*floor218);
+          #ifdef LF218_METAL
+            vec3 rr218 = reflect(normalize(wp218-cameraPosition),normal * mat3(viewMatrix));
+            float shine218 = .14 + .38*smoothstep(.04,.13,rr218.y) + .5*pow(abs(rr218.x),16.);
+            outgoingLight = outgoingLight*.67 + vec3(1.,.96,.83)*shine218*diffuseColor.rgb;
+          #endif
+          #include <opaque_fragment>
+        `);
+      };
+      m.customProgramCacheKey = () => brushed ? 'board218-metal' : 'board218';
+    }
+  } else if (n.startsWith('M_Square217_')) {
+    if (n.endsWith('_Smoke')) {
+      m.transparent = true; m.depthWrite = false; m.opacity = .20;
+      m.side = THREE.FrontSide;
+      mesh.castShadow = false;
+      m.color.setHex(0x384841);
+    } else if (n.endsWith('_Crest')) {
+      m.transparent = false; m.alphaTest = .50; m.side = THREE.DoubleSide;
+    } else if (/_(Cold|Amber|Warm)$/.test(n)) {
+      mesh.castShadow = false;
+      m.emissive.copy(m.color); m.emissiveIntensity = n.endsWith('_Cold') ? 1.7 : .7;
+    } else {
+      // Soft ambient occlusion below the ticket fascia and the board service deck.
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 wp217 = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 xy217 = vec2(wp217.x, -wp217.z) - vec2(157.055127,-25.867844);
+          vec2 apron = vec2(dot(xy217,vec2(-.033994,.999422)),dot(xy217,vec2(-.999422,-.033994)));
+          vec2 rel = apron - vec2(55.25,-24.20);
+          vec2 tk = vec2(dot(rel,vec2(-.20768,-.97820)),dot(rel,vec2(.97820,-.20768)));
+          float z217 = wp217.y - 13.18;
+          float interior217 = (1.-smoothstep(7.1,7.8,abs(tk.x))) * smoothstep(-2.08,.20,tk.y)
+                    * (1.-smoothstep(2.97,3.65,tk.y)) * (1.-smoothstep(3.49,3.78,z217));
+          float facing217 = (normal * mat3(viewMatrix)).y;
+          float shade217 = 1.-.43*interior217;
+          shade217 *= 1.-.44*smoothstep(.10,.91,tk.y)*interior217;
+          shade217 *= mix(.42,1.,smoothstep(-1.,0.,facing217));
+          shade217 *= 1.-.28*(1.-smoothstep(6.81,10.,z217))*smoothstep(.1,5.,apron.y);
+          float floor217 = 1.-smoothstep(.045,.14,z217);
+          float sill217 = smoothstep(-1.04,.0,tk.y)*(1.-smoothstep(6.87,7.74,abs(tk.x)))*
+                          (1.-smoothstep(3.22,3.91,tk.y));
+          shade217 *= 1.-.40*floor217*max(sill217, smoothstep(-1.0,.1,apron.y));
+          float canopy217 = (1. - smoothstep(3.25,3.58,z217)) * smoothstep(1.74,3.28,z217)
+            * (1. - smoothstep(6.85,7.66,abs(tk.x))) * smoothstep(-1.6,-.17,tk.y) * (1.-smoothstep(2.74,3.8,tk.y));
+          vec2 post = vec2(abs(tk.x)-7.64,tk.y+1.64);
+          float baseShade = max(max(1.-smoothstep(.25,.78,length(post)),1.-smoothstep(.55,1.56,length(apron-vec2(30.2,-24.75)))),
+                 (1.-smoothstep(3.3,4.,abs(tk.y-.3)))*(1.-smoothstep(7.,8.6,abs(tk.x))));
+          shade217 *= (1.-.25*canopy217)*(1.-floor217*.45*baseShade);
+          float innerWindow = smoothstep(.02,.45,tk.y) * (1. - smoothstep(2.8,3.12,tk.y)) *
+            (1. - smoothstep(6.5,6.94,abs(tk.x))) * smoothstep(.98,1.15,z217)*(1.-smoothstep(1.72,1.92,z217));
+          float sky217 = .65+.35*smoothstep(-.5,.20,facing217);
+          float blue217 = smoothstep(-.07,.09,tk.x);
+          vec3 bounce217 = mix(vec3(.36,.32,.16),vec3(.15,.14,.10),blue217)*innerWindow*sky217;
+          outgoingLight = outgoingLight*vec3(1.105,1.01,.925)*shade217 + diffuseColor.rgb*bounce217;
+          #include <opaque_fragment>
+        `);
+      };
+      m.customProgramCacheKey = () => 'square217';
+    }
+  } else if (n.startsWith('M_Wing216_')) {
     if (n.endsWith('_Light')) {
       m.emissive.copy(m.color);
       m.emissiveIntensity = 2.4;
@@ -890,6 +989,12 @@ $('lf215room').addEventListener('click', () => showPhotoStop(150.98099, 35.63203
 $('lf216one').addEventListener('click', () => showPhotoStop(-6.24776, -119.39854, 13.65, 92.27217, 13.78461, '1루 외벽'));
 $('lf216three').addEventListener('click', () => showPhotoStop(-17.034, 120.271, 13.87, -90.27341, 9.76328, '3루 외벽'));
 $('lf216steps').addEventListener('click', () => showPhotoStop(-28.29717, -95.05585, 14.33, 31.03535, 7.4214, '4층 바깥계단'));
+$('lf217ticket').addEventListener('click', () => showPhotoStop(177.35186, 17.37755, 14.83, 81.06756, 3.09348, '외야 매표소'));
+$('lf217kiosk').addEventListener('click', () => showPhotoStop(168.26407, 33.79293, 14.85, -10.35671, -5.71051, '무인발권기'));
+$('lf217rear').addEventListener('click', () => showPhotoStop(183.96847, -2.26931, 14.9, 175.4851, 16.07676, '빅보드 후면'));
+$('lf218covered').addEventListener('click', () => showPhotoStop(148.94512, -14.82715, 14.79, 92.05573, -0.2153, '빅보드 통로'));
+$('lf218cards').addEventListener('click', () => showPhotoStop(148.79229, 26.73167, 14.77, 39.06202, -2.43893, '포토카드존'));
+$('lf218food').addEventListener('click', () => showPhotoStop(148.87822, -10.50693, 14.74, -60.33043, -0.79555, '외야 매장'));
 $('locker207').addEventListener('click', () =>
   showPhotoStop(49.36, 84.95, 14.79, 104.79, -5, '207B · 라커룸 포토존과 최정존'));
 $('beyond112').addEventListener('click', () =>
