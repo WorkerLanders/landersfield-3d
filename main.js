@@ -1106,16 +1106,26 @@ varying float vSkyVis;`)
 // v104e: 셸 질감 (make_seat_tex.py) — 반사율(색 포함, sRGB)·거칠기(G)·법선. UV는 glTF 그대로라 flipY 없음.
 const SEAT_NORMAL_SCALE = 1.0;
 const seatTextures = new Map();
-function applySeatTextures(mat, tex) {
-  const tl = new THREE.TextureLoader();
+function applySeatTextures(mat, tex, read) {
+  const images = new THREE.ImageLoader();
   const load = (url, srgb) => {
     if (seatTextures.has(url)) return seatTextures.get(url);
-    const t = tl.load(assetURL(url), markDirty);
+    const t = new THREE.Texture();
     seatTextures.set(url, t);
     t.flipY = false;
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    read(url, false).then(async data => {
+      const src = URL.createObjectURL(new Blob([data], { type: 'image/webp' }));
+      try {
+        t.image = await images.loadAsync(src);
+        t.needsUpdate = true;
+        markDirty();
+      } finally {
+        URL.revokeObjectURL(src);
+      }
+    }).catch(error => console.warn('좌석 질감 불러오기 실패', url, error));
     return t;
   };
   mat.map = load(tex.albedo, true);
@@ -1129,11 +1139,11 @@ function applySeatTextures(mat, tex) {
 
 const seatBatches = [];
 const viewFrustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
-function placeInstances(s, gltf, buf, skyBuf) {
+function placeInstances(s, gltf, buf, skyBuf, read) {
   seatBatches.push(makeSeats(gltf.scene, layers[s.layer] || root, s.name, buf, skyBuf, (mesh, full) => {
     if (full) {
       const tex = s.tex && mesh.material.name === s.tex.material ? s.tex : null;
-      if (tex) applySeatTextures(mesh.material, tex);
+      if (tex) applySeatTextures(mesh.material, tex, read);
       addSkyShade(mesh.material, tex ? tex.variants : 1);
     }
     fixMaterial(mesh);
@@ -1215,16 +1225,44 @@ function assetURL(path, packed = false) {
   return path + (packed ? '.gz' : '') + '?v=' + tag;
 }
 
+async function openAssetCache(assets) {
+  if (!assets || !globalThis.crypto?.subtle) return null;
+  try {
+    const cache = await globalThis.caches?.open('landersfield-3d-assets-v1');
+    if (!cache) return null;
+    const current = new Set(Object.keys(assets).map(path => new URL(assetURL(path), document.baseURI).href));
+    const stored = await cache.keys();
+    await Promise.allSettled(stored.filter(request => !current.has(request.url)).map(request => cache.delete(request)));
+    return cache;
+  } catch {
+    return null;
+  }
+}
+
+async function saveAsset(cache, key, data, tag) {
+  try {
+    // 배포 직후 파일과 매니페스트의 반영 시점이 달라도 잘못된 내용을 저장하지 않는다.
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    const actualTag = Array.from(new Uint8Array(digest, 0, 8), b => b.toString(16).padStart(2, '0')).join('');
+    if (actualTag === tag) await cache.put(key, new Response(data));
+  } catch {
+    // 저장소가 제한되어도 읽어 온 파일은 그대로 사용한다.
+  }
+}
+
 async function loadAll() {
-  manifest = await (await fetch('models/manifest.json', { cache: 'no-cache' })).json();
+  const response = await fetch('models/manifest.json', { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`models/manifest.json HTTP ${response.status}`);
+  manifest = await response.json();
   $('ver').textContent = manifest.version;
   const inst = manifest.instances || [];
   const assets = manifest.assets;
+  const cache = await openAssetCache(assets);
   const canUnzip = typeof DecompressionStream !== 'undefined' && typeof TransformStream !== 'undefined';
   const total = assets
     ? Object.entries(assets).reduce((s, [url, a]) => s + (url.startsWith('textures/') ? 0 : (canUnzip && a.gzip) || a.bytes), 0)
     : [...manifest.files, ...inst].reduce((s, f) => s + f.bytes, 0);
-  let received = 0, decoded = 0, pending = false;
+  let loaded = 0, decoded = 0, pending = false;
   const models = manifest.files.length + inst.length;
   function progress() {
     if (pending) return;
@@ -1232,25 +1270,43 @@ async function loadAll() {
     requestAnimationFrame(() => {
       pending = false;
       if (!$('loading') || $('loading').classList.contains('error')) return;
-      $('loadBar').style.width = (Math.min(1, received / total) * 90 + decoded / models * 10) + '%';
-      $('loadText').textContent = received < total
-        ? `내려받는 중 ${(received / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
+      $('loadBar').style.width = (Math.min(1, loaded / total) * 90 + decoded / models * 10) + '%';
+      $('loadText').textContent = loaded < total
+        ? `리소스 불러오는 중 ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`
         : `모델 준비 중 ${decoded} / ${models}`;
     });
   }
 
-  async function read(path, packed = canUnzip && !!assets?.[path]?.gzip) {
+  async function read(path, trackProgress = true) {
     const asset = assets?.[path];
+    const packed = canUnzip && !!asset?.gzip;
+    const size = packed ? asset.gzip : asset?.bytes;
+    const key = cache && asset?.tag ? assetURL(path) : null;
+    const advance = bytes => {
+      if (!trackProgress) return;
+      loaded += bytes;
+      progress();
+    };
+
+    if (key) {
+      const data = await cache.match(key).then(response => response?.arrayBuffer()).catch(() => null);
+      if (data?.byteLength === asset.bytes) {
+        advance(size);
+        return data;
+      }
+    }
+
     let counted = 0;
-    try {
+    async function download(packed) {
       const response = await fetch(assetURL(path, packed));
       if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
       let body = response.body;
       if (body && typeof TransformStream !== 'undefined') {
         body = body.pipeThrough(new TransformStream({
           transform(chunk, controller) {
-            received += chunk.length; counted += chunk.length;
-            progress();
+            const delta = Math.min(chunk.length, (size ?? Infinity) - counted);
+            counted += delta;
+            advance(delta);
             controller.enqueue(chunk);
           },
         }));
@@ -1261,15 +1317,22 @@ async function loadAll() {
       }
       const data = await (body ? new Response(body) : response).arrayBuffer();
       if (asset && data.byteLength !== asset.bytes) throw new Error(path + ' 크기 불일치');
-      received += ((canUnzip && asset?.gzip) || data.byteLength) - counted;
-      progress();
       return data;
+    }
+
+    let data;
+    try {
+      data = await download(packed);
     } catch (error) {
       if (!packed) throw error;
-      received -= counted;
+      advance(-counted);
+      counted = 0;
       console.warn('압축본 대신 원본 사용', path, error);
-      return read(path, false);
+      data = await download(false);
     }
+    advance((size ?? data.byteLength) - counted);
+    if (key) await saveAsset(cache, key, data, asset.tag);
+    return data;
   }
   async function model(file) {
     const gltf = await loader.parseAsync(await read('models/' + file), 'models/');
@@ -1293,7 +1356,7 @@ async function loadAll() {
   }));
   const [instances, seats] = await Promise.all([instP, seatsP, layersP]);
   draco.dispose();
-  instances.forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky));
+  instances.forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky, read));
   seatData = seats;
   root.updateMatrixWorld(true);
   indexMotionDetails();
