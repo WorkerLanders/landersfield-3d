@@ -1106,7 +1106,7 @@ varying float vSkyVis;`)
 // v104e: 셸 질감 (make_seat_tex.py) — 반사율(색 포함, sRGB)·거칠기(G)·법선. UV는 glTF 그대로라 flipY 없음.
 const SEAT_NORMAL_SCALE = 1.0;
 const seatTextures = new Map();
-function applySeatTextures(mat, tex, read) {
+function applySeatTextures(mat, tex, readTexture) {
   const images = new THREE.ImageLoader();
   const load = (url, srgb) => {
     if (seatTextures.has(url)) return seatTextures.get(url);
@@ -1116,7 +1116,7 @@ function applySeatTextures(mat, tex, read) {
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    read(url, false).then(async data => {
+    readTexture(url).then(async data => {
       const src = URL.createObjectURL(new Blob([data], { type: 'image/webp' }));
       try {
         t.image = await images.loadAsync(src);
@@ -1139,11 +1139,11 @@ function applySeatTextures(mat, tex, read) {
 
 const seatBatches = [];
 const viewFrustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
-function placeInstances(s, gltf, buf, skyBuf, read) {
+function placeInstances(s, gltf, buf, skyBuf, readTexture) {
   seatBatches.push(makeSeats(gltf.scene, layers[s.layer] || root, s.name, buf, skyBuf, (mesh, full) => {
     if (full) {
       const tex = s.tex && mesh.material.name === s.tex.material ? s.tex : null;
-      if (tex) applySeatTextures(mesh.material, tex, read);
+      if (tex) applySeatTextures(mesh.material, tex, readTexture);
       addSkyShade(mesh.material, tex ? tex.variants : 1);
     }
     fixMaterial(mesh);
@@ -1356,13 +1356,21 @@ async function loadAll() {
   }));
   const [instances, seats] = await Promise.all([instP, seatsP, layersP]);
   draco.dispose();
-  instances.forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky, read));
+  const textureReads = [];
+  function readTexture(path) {
+    const data = read(path, false);
+    textureReads.push(data);
+    return data;
+  }
+  instances.forEach(([gltf, buf, sky], i) => placeInstances(inst[i], gltf, buf, sky, readTexture));
   seatData = seats;
   root.updateMatrixWorld(true);
   indexMotionDetails();
   bounds = new THREE.Box3().setFromObject(root);
   fitShadow();
   addOuterGround();
+  // 준비 표시가 사라진 직후 탭을 닫아도 좌석 질감의 캐시 저장이 끝나 있어야 한다.
+  await Promise.allSettled(textureReads);
 }
 
 // 광장 원판(SM_Ext_Plaza) 바깥을 잇는 큰 고리 땅 — 원판보다 5 cm 낮게, 안쪽은 원판 밑에 숨김
