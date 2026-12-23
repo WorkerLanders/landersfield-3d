@@ -107,8 +107,8 @@
   #view.locked ~ #cross { display: block; }
   #toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 6; background: var(--panel-solid); border: 1px solid var(--line);
            border-radius: 99px; padding: 7px 16px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
-  #skyLinks { margin-top: 10px; }
-  #skyLinks button + button { border-left: 1px solid var(--line); }
+  #skyLinks, #choiLinks, #alohaLinks { margin-top: 10px; }
+  #skyLinks button + button, #choiLinks button + button, #alohaLinks button + button { border-left: 1px solid var(--line); }
   #skyLift { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(16%, 106px);
     border-radius: 24px; background: var(--accent); color: #fff; font-weight: 600; padding: 12px 18px;
     white-space: nowrap; box-shadow: 0 4px 18px #0005; }
@@ -249,6 +249,7 @@
       <select id="seatNo" aria-label="번호" disabled><option value="">번호</option></select>
     </div>
     <button class="btn primary" id="seatGo" disabled>이 자리에 앉기</button>
+    <button class="btn hidden" style="margin-top:6px;width:100%" id="seatLean">탁자 쪽으로 기대어 홈 보기</button>
     <p class="note" id="seatNote">좌석 번호 표(등판 뒤 번호) 기준, 앉은 눈높이로 옮깁니다.</p>
   </section>
   <section>
@@ -259,6 +260,15 @@
     <div class="seg" id="skyLinks">
       <button type="button" id="sky1">1층 승강기</button>
       <button type="button" id="sky3">3층 스카이박스</button>
+    </div>
+    <div class="seg" id="choiLinks">
+      <button type="button" id="locker207">207B 최정존</button>
+      <button type="button" id="beyond112">112B 500홈런</button>
+    </div>
+    <div class="seg" id="alohaLinks">
+      <button type="button" id="alohaStair">입구 계단</button>
+      <button type="button" id="alohaCafe">B1 알로하</button>
+      <button type="button" id="alohaView">관람창</button>
     </div>
   </section>
   <section>
@@ -357,6 +367,6 @@
   </div>
 </div>
 
-<script type="module" src="main.js?v=v209-sky"></script>
+<script type="module" src="main.js?v=v212-facility"></script>
 </body>
 </html>

@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -529,7 +529,53 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  if (n === 'M_Sky209_WhiteLED') {
+  if (/^M_Aloha211_(Lamp|Cold)$/.test(n)) {
+    m.emissive.setHex(n.endsWith('Cold') ? 0xe8faff : 0xffebc9);
+    m.emissiveIntensity = 2.1; mesh.castShadow = false;
+  } else if (n === 'M_Aloha211_Glass') {
+    m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+    m.opacity = .075; m.roughness = .15; m.metalness = .04; mesh.castShadow = false;
+  } else if (n.startsWith('M_Aloha211_')) {
+    m.emissive.copy(m.color).multiply(new THREE.Color(1, .95, .9)); m.emissiveMap = m.map;
+    m.emissiveIntensity = n.endsWith('Signs') ? .76 : /Steel|Rope|Black/.test(n) ? .19 : .48;
+    // Use the ceiling tracks only for the B1 finishes. Project view-space
+    // fragments into the room's longitudinal and depth coordinates in metres.
+    if (!n.endsWith('Signs')) {
+      m.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 world211 = cameraPosition - (vViewPosition * mat3(viewMatrix));
+          vec2 delta211 = vec2(world211.x, -world211.z) - vec2(-12.03, 20.81);
+          float s211 = dot(delta211, vec2(-.2, -.979796));
+          float d211 = dot(delta211, vec2(-.979796, .2));
+          float z211 = world211.y + 1.14;
+          vec3 norm211 = normal * mat3(viewMatrix);
+          float track211 = 1.0 - smoothstep(.05, 1.8, min(abs(d211+.84), abs(d211-2.56)));
+          float lamp211 = .5+.5*cos((s211-3.925)*3.244);
+          float bounce211 = .49 + .25*max(0.,norm211.y) + .16*track211 + .14*lamp211*track211;
+          float edge211 = min(abs(d211-5.1),abs(s211-18.57));
+          float floor211 = 1.-smoothstep(.025,.42,z211);
+          float bar211 = max(abs(s211-6.08)-3.04,abs(d211-2.95)-.27);
+          float wall211 = min(edge211, max(0.,bar211));
+          float stools211 = 1.-smoothstep(-.91,-.28,d211);
+          float column211 = max(abs(d211-1.)-.30,
+            min(abs(s211-4.08),min(abs(s211-10.16),abs(s211-15.84)))-.30);
+          float contact211 = 1.-smoothstep(.0,.52,min(wall211,column211));
+          float ao211 = 1.-floor211*(.43*contact211+.29*stools211+.09);
+          outgoingLight *= vec3(1.065,.982,.92) * bounce211 * ao211;
+          #include <opaque_fragment>
+        `);
+      };
+      m.customProgramCacheKey = () => 'aloha211';
+    }
+  } else if (n === 'M_Choi210_Lamp') {
+    m.emissive.setHex(0xffeddc); m.emissiveIntensity = 2.1; mesh.castShadow = false;
+  } else if (n === 'M_Choi210_Glass') {
+    m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+    m.opacity = .095; m.roughness = .145; m.metalness = .12; mesh.castShadow = false;
+  } else if (n.startsWith('M_Choi210_')) {
+    m.emissive.copy(m.color); m.emissiveMap = m.map;
+    m.emissiveIntensity = /Pillar|Precast/.test(n) ? .07 : /Gold|Print/.test(n) ? .38 : .22;
+  } else if (n === 'M_Sky209_WhiteLED') {
     m.emissive.setHex(0xfff5e7); m.emissiveIntensity = 2.2;
     mesh.castShadow = false;
   } else if (n.startsWith('M_Sky209_')) {
@@ -716,6 +762,25 @@ liftAction.addEventListener('click', rideLift);
 $('sky1').addEventListener('click', () => goSky(-52.44, .30, 9.36, 92, '스카이박스 게이트 · 1층'));
 $('sky3').addEventListener('click', () => goSky(-52.14, -1.42, 18.312, 180, '스카이박스 · 3층'));
 
+
+// Left-field photo stops. The 112B view is above the bullpen.
+function showPhotoStop(x, y, z, yaw, pitch, title) {
+  cancelFly(); closePanelIfNarrow();
+  setMode('fly', true);
+  setView(fromBlender(x, y, z), yaw, pitch);
+  writeHash(true); offerLift(); toast(title);
+}
+$('locker207').addEventListener('click', () =>
+  showPhotoStop(49.36, 84.95, 14.79, 104.79, -5, '207B · 라커룸 포토존과 최정존'));
+$('beyond112').addEventListener('click', () =>
+  showPhotoStop(91.95, 60.49, 8.65, 56.55, -5.6, '112B · BEYOND 500 홈런 존'));
+
+$('alohaStair').addEventListener('click', () =>
+  showPhotoStop(-10.9889, 21.9017, 2.7700, -61.79, -35.15, '알로하 카페 · 입구 계단'));
+$('alohaCafe').addEventListener('click', () =>
+  showPhotoStop(-13.7528, 20.0799, 0.5150, -99.82, -7.31, '알로하 카페 · B1 알로하'));
+$('alohaView').addEventListener('click', () =>
+  showPhotoStop(-14.2025, 3.6574, 0.4750, -14.44, 3.83, '알로하 카페 · 관람창'));
 
 // 3루 30B. Keep door transforms below the centimetre-scale root so walking
 // uses the very same moving leaves as the visible geometry.
@@ -1080,7 +1145,11 @@ function buildSeatUI() {
     select.selectedIndex = 0;
     select.disabled = !values.length;
   };
+  const lean = $('seatLean');
+  const syncLean = () => lean.classList.toggle('hidden', !(selN.value && selR.value === 'A' && zoneOf(selB.value) === 'SKY탁자석'));
+  lean.addEventListener('click', () => { sitAt(selB.value, selR.value, +selN.value, true); closePanelIfNarrow(); });
   const fillNos = () => {
+    lean.classList.add('hidden');
     const seats = seatData.blocks[selB.value]?.[selR.value] ?? [];
     setOptions(selN, seats.map((seat) => seat[0]), '번');
     go.disabled = true;
@@ -1096,7 +1165,7 @@ function buildSeatUI() {
   });
   selB.addEventListener('change', fillRows);
   selR.addEventListener('change', fillNos);
-  selN.addEventListener('change', () => { go.disabled = !selN.value; });
+  selN.addEventListener('change', () => { go.disabled = !selN.value; syncLean(); });
   go.addEventListener('click', () => { sitAt(selB.value, selR.value, +selN.value); closePanelIfNarrow(); });
   setOptions(selT, ZONE_ORDER.filter((zone) => groups[zone]));
 }
@@ -1106,7 +1175,7 @@ function seatRecord(block, row, no) {
   if (!r) return null;
   return (no != null && r.find((s) => s[0] === no)) || r[Math.floor(r.length / 2)];
 }
-function sitAt(block, row, no) {
+function sitAt(block, row, no, lean = false) {
   const s = seatRecord(block, row, no);
   if (!s) return toast('그 좌석을 찾지 못했습니다');
   cancelFly();
@@ -1115,6 +1184,14 @@ function sitAt(block, row, no) {
   const eye = fromUE(x, y, z).addScaledVector(dir, 0.25);
   eye.y += 0.5;   // 등판 뒤 번호 가운데 → 앉은 눈높이
   setMode('fly', true);
+  if (lean && row === 'A' && zoneOf(block) === 'SKY탁자석') {
+    // A separate seated posture, relative to the seat, without removing any obstructions.
+    eye.addScaledVector(dir, 0.37);
+    eye.y += 0.07;
+    setView(eye, Math.atan2(eye.z, -eye.x) / DEG, Math.atan2(1.15 - eye.y, Math.hypot(eye.x, eye.z)) / DEG);
+    toast(`${block} ${row}열 ${num}번 · 앞으로 기대어 홈 보기`);
+    return;
+  }
   setView(eye, -yawUE, -9);
   toast(`${block} ${row}열 ${num}번에 앉았습니다`);
 }
