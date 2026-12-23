@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -529,7 +529,118 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  if (/^M_Aloha211_(Lamp|Cold)$/.test(n)) {
+if (n.startsWith('M_Wing216_')) {
+    if (n.endsWith('_Light')) {
+      m.emissive.copy(m.color);
+      m.emissiveIntensity = 2.4;
+      mesh.castShadow = false;
+    } else {
+      // Ambient light occlusion under the upper bowl, measured across each gate.
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 wing = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 fromGate = vec2(wing.x, -abs(wing.z)) - vec2(21.6703, -94.38466);
+          float along = dot(fromGate, vec2(-.832, .5548));
+          float depth = dot(fromGate, vec2(-.5548, -.832));
+          float up = (normal * mat3(viewMatrix)).y;
+          float rim = 5.0 - .0057*pow(max(along-66., 0.), 2.);
+          float covered = (1.-smoothstep(rim-6., rim+1., depth)) * (1.-smoothstep(29.6, 30.5, wing.y));
+          float shade = mix(1., .44, covered) * mix(.63, 1., smoothstep(-.94,-.1,up));
+          outgoingLight *= vec3(1.23, 1., .84) * shade;
+          #include <opaque_fragment>
+        `);
+      };
+      m.customProgramCacheKey = () => 'wing216';
+    }
+  } else if (n.startsWith('M_Deck215_')) {
+    if (/_(Light|Amber)$/.test(n)) {
+      mesh.castShadow = false;
+      m.emissive.copy(m.color);
+      m.emissiveIntensity = 2.35;
+    } else if (/_(Glass|Shade)$/.test(n)) {
+      m.transparent = true; m.depthWrite = false;
+      m.opacity = n.endsWith('_Glass') ? .078 : .45;
+      m.side = THREE.DoubleSide;
+      mesh.castShadow = false;
+    } else {
+      m.emissive.copy(m.color); m.emissiveMap = m.map;
+      m.emissiveIntensity = n.endsWith('_Screen') ? .68 : .11;
+      // The interior lies behind the glazing, with daylight at the window
+      // and warm pools of light repeated along the black ceiling beams.
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 p215 = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 rel215 = vec2(p215.x,-p215.z) - vec2(145.92242,36.68068);
+          vec2 xy215 = vec2(dot(rel215,vec2(.033994,-.999422)),dot(rel215,vec2(.999422,.033994)));
+          float z215 = p215.y - 16.;
+          if (xy215.x > .01 && xy215.x < 17.94 && xy215.y > .025 && xy215.y < 8.84 && z215 > -.03) {
+            vec3 n215 = normal * mat3(viewMatrix);
+            vec3 ln215 = vec3(dot(n215.xz,vec2(.034,.99942)),dot(n215.xz,vec2(.99942,-.034)),n215.y);
+            vec2 offset215 = vec2(mod(xy215.x-.13,2.16)-1.08,mod(xy215.y-.06,2.61)-1.305);
+            vec3 toLight215 = normalize(vec3(-offset215,3.12-z215));
+            float under215 = max(0.,dot(ln215,toLight215));
+            float edge215 = min(xy215.y,8.82-xy215.y);
+            float light215 = .64 + .61*under215 + .34*max(0.,-ln215.y) + .24*exp(-dot(offset215,offset215));
+            float floor215 = 1.-smoothstep(.015,.32,z215);
+            float chairs215 = min(abs(xy215.y-4.45),min(abs(xy215.y-2.41),abs(xy215.y-.84)));
+            float contact215 = min(min(edge215,abs(xy215.y-6.8)),min(abs(xy215.x-15.08),chairs215));
+            outgoingLight *= vec3(1.13,1.07,.97)*light215*(1.-.4*floor215*(1.-smoothstep(.02,.56,contact215)));
+            outgoingLight += diffuseColor.rgb * vec3(.18,.16,.14);
+          }
+          #include <opaque_fragment>`);
+      };
+      m.customProgramCacheKey = () => 'deck215';
+    }
+  } else if (n.startsWith('M_Shop214_')) {
+    if (/_(LED|Cold|Mint)$/.test(n)) {
+      mesh.castShadow = false;
+      m.emissive.copy(m.color);
+      m.emissiveIntensity = 2.65;
+    } else if (n.endsWith('_Film')) {
+      m.transparent = true; m.depthWrite = false; m.opacity = .076;
+      m.side = THREE.DoubleSide; mesh.castShadow = false;
+    } else {
+      m.emissive.copy(m.color); m.emissiveMap = m.map;
+      m.emissiveIntensity = n.endsWith('_Screen') ? .94 : .24;
+      // Approximate the two track rows and central LED grid in the shop's
+      // local coordinates. Restrict the extra fill to the enclosed room.
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 w214 = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 v214 = vec2(w214.x, -w214.z) - vec2(157.05513,-25.86784);
+          float x214 = dot(v214, vec2(-.033994,.999422));
+          float y214 = dot(v214, vec2(-.999422,-.033994));
+          float z214 = w214.y - 13.18;
+          if (x214 < 17.54 && y214 > .01 && z214 < 2.38) {
+            vec3 n214 = normal * mat3(viewMatrix);
+            float edge214 = min(y214,3.66-y214);
+            float beam214 = max(0., cos(x214*9.82-.2));
+            vec3 localN214 = vec3(dot(n214.xz,vec2(-.034,-.99942)),dot(n214.xz,vec2(-.99942,.034)),n214.y);
+            float grid214 = mod(x214+.29,1.28)-.64;
+            vec3 spot214 = normalize(vec3(-grid214,1.81-y214,2.52-z214));
+            vec3 fill214 = normalize(vec3(.42,-.54,.84));
+            float key214 = max(0.,dot(spot214,localN214));
+            float fillKey214 = max(0.,dot(fill214,localN214));
+            float light214 = .36 + .61*key214 + .34*fillKey214 + .15*max(0.,localN214.z);
+            float bounce214 = light214 + (.14+.47*beam214)*smoothstep(.65,1.73,z214)*(1.-smoothstep(.08,.89,edge214));
+            vec3 lightWorld214=normalize(vec3(-.034*spot214.x-.99942*spot214.y,spot214.z,-.99942*spot214.x+.034*spot214.y));
+            float sheen214=pow(max(0.,dot(n214,normalize(lightWorld214+normalize(cameraPosition-w214)))),28.);
+            float rim214=pow(1.-clamp(dot(n214,normalize(cameraPosition-w214)),0.,1.),3.);
+            float shadow214=smoothstep(.42,.67,edge214)*.23+.77;
+            float rail214=smoothstep(.06,.38,abs(z214-1.5));
+            float ao214=mix(shadow214*(.82+.18*rail214),1.,smoothstep(.03,.52,edge214));
+            float feet214 = max(abs(y214-1.89)-.325, min(min(abs(x214-2.85)-.81,abs(x214-6.12)-.73),abs(x214-9.51)-1.13));
+            float plinth214 = min(min(abs(x214-13.56)-.52,abs(x214-15.48)-.38),feet214);
+            float contact214 = 1.-smoothstep(.0,.39,min(edge214-.43,plinth214));
+            outgoingLight *= vec3(1.1,1.04,.975)*bounce214*ao214*(1.-.64*contact214*(1.-smoothstep(0.,.48,z214)));
+            outgoingLight += vec3(.93,.89,.79)*(.125*sheen214+.028*rim214)*smoothstep(.05,.58,z214);
+            if(z214<.03) outgoingLight += vec3(.04)*pow(max(0.,sin(6.51*(x214+y214*.8))),6.)*.25;
+          }
+          #include <opaque_fragment>`);
+      };
+      m.customProgramCacheKey = () => 'shop214';
+    }
+  } else if (/^M_Aloha211_(Lamp|Cold)$/.test(n)) {
     m.emissive.setHex(n.endsWith('Cold') ? 0xe8faff : 0xffebc9);
     m.emissiveIntensity = 2.1; mesh.castShadow = false;
   } else if (n === 'M_Aloha211_Glass') {
@@ -770,6 +881,15 @@ function showPhotoStop(x, y, z, yaw, pitch, title) {
   setView(fromBlender(x, y, z), yaw, pitch);
   writeHash(true); offerLift(); toast(title);
 }
+$('lf214gate').addEventListener('click', () => showPhotoStop(161.9472, -3.48861, 14.73, -178.05191, 1.45251, '7번 게이트'));
+$('lf214till').addEventListener('click', () => showPhotoStop(156.18311, -14.35083, 14.8, 133.1776, -8.73517, '랜더스샵'));
+$('lf214walk').addEventListener('click', () => showPhotoStop(155.59563, -14.14068, 14.78, -95.02171, -3.74905, '상품 통로'));
+$('lf215deck').addEventListener('click', () => showPhotoStop(139.15171, 40.25305, 14.69, -157.41846, -10.1378, '로케트 파티덱'));
+$('lf215outdoor').addEventListener('click', () => showPhotoStop(142.68918, 53.87792, 17.63, -101.09345, -5.18694, '테라스'));
+$('lf215room').addEventListener('click', () => showPhotoStop(150.98099, 35.63203, 17.64, -93.06503, -0.95953, '크리스피크림'));
+$('lf216one').addEventListener('click', () => showPhotoStop(-6.24776, -119.39854, 13.65, 92.27217, 13.78461, '1루 외벽'));
+$('lf216three').addEventListener('click', () => showPhotoStop(-17.034, 120.271, 13.87, -90.27341, 9.76328, '3루 외벽'));
+$('lf216steps').addEventListener('click', () => showPhotoStop(-28.29717, -95.05585, 14.33, 31.03535, 7.4214, '4층 바깥계단'));
 $('locker207').addEventListener('click', () =>
   showPhotoStop(49.36, 84.95, 14.79, 104.79, -5, '207B · 라커룸 포토존과 최정존'));
 $('beyond112').addEventListener('click', () =>

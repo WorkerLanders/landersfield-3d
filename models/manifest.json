@@ -1,7 +1,7 @@
 {
- "version": "v212",
- "blend": "landers_v212_facility.blend",
- "generated": "2026-12-23 09:38",
+ "version": "v216",
+ "blend": "landers_v216_facade.blend",
+ "generated": "2026-12-23 12:18",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,8 +14,8 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 5485492,
-   "tris": 73571,
+   "bytes": 6404752,
+   "tris": 83971,
    "objects": 79
   },
   {
@@ -28,37 +28,37 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 6478064,
-   "tris": 730454,
-   "objects": 54
+   "bytes": 6694676,
+   "tris": 730406,
+   "objects": 55
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 3531836,
-   "tris": 257194,
-   "objects": 20
+   "bytes": 8276724,
+   "tris": 665042,
+   "objects": 28
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 27999988,
-   "tris": 3298072,
-   "objects": 140
+   "bytes": 29261632,
+   "tris": 3370160,
+   "objects": 144
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 8598828,
-   "tris": 391325,
-   "objects": 52
+   "bytes": 10233540,
+   "tris": 483429,
+   "objects": 55
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 27838772,
-   "tris": 2785590,
-   "objects": 248
+   "bytes": 28455504,
+   "tris": 2792916,
+   "objects": 250
   }
  ],
  "instances": [
@@ -4848,14 +4848,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "82a3a9799348df67",
-   "bytes": 494574,
-   "gzip": 154999
+   "tag": "6065f7b4aa5f3100",
+   "bytes": 494630,
+   "gzip": 155087
   },
   "models/Details.glb": {
-   "tag": "7fecdfc6e4d8e463",
-   "bytes": 27999988,
-   "gzip": 22534799
+   "tag": "6709c263960d3914",
+   "bytes": 29261632,
+   "gzip": 23680556
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -4885,14 +4885,14 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "4fa22c482b165042",
-   "bytes": 27838772,
-   "gzip": 21590780
+   "tag": "591ec6981aece25a",
+   "bytes": 28455504,
+   "gzip": 22131811
   },
   "models/Exterior.glb": {
-   "tag": "e8203ada5bf00af6",
-   "bytes": 8598828,
-   "gzip": 8002160
+   "tag": "e0d3d7f04386cb44",
+   "bytes": 10233540,
+   "gzip": 9488800
   },
   "models/Fence.glb": {
    "tag": "51c881cfb8378801",
@@ -4905,9 +4905,9 @@
    "gzip": 9451865
   },
   "models/Logos.glb": {
-   "tag": "60f4150e6ff8c270",
-   "bytes": 5485492,
-   "gzip": 5094273
+   "tag": "1de0ef86c0903252",
+   "bytes": 6404752,
+   "gzip": 5995284
   },
   "models/NoBrand2.bin": {
    "tag": "6dcbca79b4f09b7b",
@@ -5064,16 +5064,16 @@
    "bytes": 7522
   },
   "models/SeatAway.bin": {
-   "tag": "ed97f6522c7a0cbe",
+   "tag": "cdef5d71c70f0dd0",
    "bytes": 72480,
-   "gzip": 13850
+   "gzip": 13878
   },
   "models/SeatAway.glb": {
    "tag": "391d5f39f4fab0cf",
    "bytes": 207208
   },
   "models/SeatAwayEnd.bin": {
-   "tag": "e016c51bc21353f5",
+   "tag": "d42e6c7d7c6e6e98",
    "bytes": 4032
   },
   "models/SeatAwayEnd.glb": {
@@ -5129,9 +5129,9 @@
    "bytes": 1075
   },
   "models/SeatField3.bin": {
-   "tag": "a476b125d83ec90c",
+   "tag": "29151fcf6f9f1370",
    "bytes": 83472,
-   "gzip": 28210
+   "gzip": 28186
   },
   "models/SeatField3.glb": {
    "tag": "aa73821e9cd47daa",
@@ -5218,14 +5218,14 @@
    "bytes": 228
   },
   "models/Stands.glb": {
-   "tag": "df6153111d5a0811",
-   "bytes": 6478064,
-   "gzip": 5283877
+   "tag": "83bf48ddf3a7bc44",
+   "bytes": 6694676,
+   "gzip": 5486485
   },
   "models/Structures.glb": {
-   "tag": "f9c05c0d90f73986",
-   "bytes": 3531836,
-   "gzip": 3077227
+   "tag": "1f823fee0f8a22f1",
+   "bytes": 8276724,
+   "gzip": 7269704
   },
   "textures/choi210_albedo.webp": {
    "tag": "700bcf7383e39b50",
