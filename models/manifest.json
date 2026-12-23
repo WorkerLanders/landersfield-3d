@@ -1,14 +1,14 @@
 {
- "version": "v219",
- "blend": "landers_v219_food.blend",
- "generated": "2026-12-23 23:13",
+ "version": "v220",
+ "blend": "landers_v220_bowl.blend",
+ "generated": "2026-12-23 23:34",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
    "name": "Field",
    "file": "Field.glb",
-   "bytes": 9472436,
-   "tris": 7764,
+   "bytes": 9482896,
+   "tris": 9366,
    "objects": 14
   },
   {
@@ -28,7 +28,7 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 6694676,
+   "bytes": 6878160,
    "tris": 730406,
    "objects": 55
   },
@@ -42,8 +42,8 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 29261632,
-   "tris": 3370160,
+   "bytes": 29255444,
+   "tris": 3368720,
    "objects": 144
   },
   {
@@ -254,9 +254,9 @@
    "file": "SeatLF.glb",
    "matrices": "SeatLF.bin",
    "sky": "SeatLF_sky.bin",
-   "count": 1216,
+   "count": 1186,
    "tris": 1544,
-   "bytes": 75456,
+   "bytes": 73986,
    "source": "SM_LF186_107B_A_01",
    "tex": {
     "albedo": "textures/seatrf_albedo.webp",
@@ -4848,14 +4848,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "89759743f261871e",
-   "bytes": 494630,
-   "gzip": 155087
+   "tag": "819c29f7a9f5753d",
+   "bytes": 493910,
+   "gzip": 154882
   },
   "models/Details.glb": {
-   "tag": "6709c263960d3914",
-   "bytes": 29261632,
-   "gzip": 23680556
+   "tag": "f97c517b791e799e",
+   "bytes": 29255444,
+   "gzip": 23674408
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -4900,9 +4900,9 @@
    "gzip": 1565213
   },
   "models/Field.glb": {
-   "tag": "50bd64bc49831ecc",
-   "bytes": 9472436,
-   "gzip": 9451865
+   "tag": "7ea369a377f02397",
+   "bytes": 9482896,
+   "gzip": 9461404
   },
   "models/Logos.glb": {
    "tag": "21c73692f20e7dc9",
@@ -5143,9 +5143,9 @@
    "bytes": 1739
   },
   "models/SeatLF.bin": {
-   "tag": "4652937dd5e339a5",
-   "bytes": 58368,
-   "gzip": 22757
+   "tag": "9fb2fdb79d2015ca",
+   "bytes": 56928,
+   "gzip": 22145
   },
   "models/SeatLF.glb": {
    "tag": "04fa214bc176f781",
@@ -5164,8 +5164,8 @@
    "bytes": 42
   },
   "models/SeatLF_sky.bin": {
-   "tag": "bc866639fe041042",
-   "bytes": 1216
+   "tag": "98207f72c437dd9c",
+   "bytes": 1186
   },
   "models/SeatLive.bin": {
    "tag": "09aab95f634617f2",
@@ -5218,9 +5218,9 @@
    "bytes": 228
   },
   "models/Stands.glb": {
-   "tag": "83bf48ddf3a7bc44",
-   "bytes": 6694676,
-   "gzip": 5486485
+   "tag": "36f3d8b5a1ed09e5",
+   "bytes": 6878160,
+   "gzip": 5669614
   },
   "models/Structures.glb": {
    "tag": "d2661b134a929933",

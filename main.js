@@ -1050,6 +1050,10 @@ $('lf217rear').addEventListener('click', () => showPhotoStop(183.96847, -2.26931
 $('lf218covered').addEventListener('click', () => showPhotoStop(148.94512, -14.82715, 14.79, 92.05573, -0.2153, '빅보드 통로'));
 $('lf218cards').addEventListener('click', () => showPhotoStop(148.79229, 26.73167, 14.77, 39.06202, -2.43893, '포토카드존'));
 $('lf218food').addEventListener('click', () => showPhotoStop(148.87822, -10.50693, 14.74, -60.33043, -0.79555, '외야 매장'));
+$('lf220wide').addEventListener('click', () => showPhotoStop(-32.4, 0.03, 31.6, -0.01989, -19.50245, '홈 뒤 전경'));
+$('lf220field').addEventListener('click', () => showPhotoStop(20.2, 0, 58, 0.0, -89.93085, '내야 위에서'));
+$('lf220first').addEventListener('click', () => showPhotoStop(18.48, -18.9, 1.53, -10.35905, -57.69151, '1루 베이스'));
+$('lf220press').addEventListener('click', () => showPhotoStop(90.24, 56.89, 6.99, 58.07598, -2.25648, '112B 정면'));
 $('lf219shops').addEventListener('click', () => showPhotoStop(-17.48168, 65.35993, 14.61, 14.79281, 1.09216, '5번 게이트 매장'));
 $('lf219mart').addEventListener('click', () => showPhotoStop(-6.53603, 72.55737, 14.6, -27.86607, 1.15135, '206번 편의점'));
 $('lf219coffee').addEventListener('click', () => showPhotoStop(-24.249, 60.76341, 14.57, -82.71059, 1.74696, '자담치킨·커피'));
@@ -1527,7 +1531,7 @@ function buildSeatUI() {
 function seatRecord(block, row, no) {
   const r = seatData?.blocks[block]?.[row];
   if (!r) return null;
-  return (no != null && r.find((s) => s[0] === no)) || r[Math.floor(r.length / 2)];
+  return no == null ? r[Math.floor(r.length / 2)] : r.find((s) => s[0] === no);
 }
 function sitAt(block, row, no, lean = false) {
   const s = seatRecord(block, row, no);
