@@ -521,7 +521,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(Board218|Square217|Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Food219|Board218|Square217|Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -529,7 +529,62 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-if (n.startsWith('M_Board218_')) {
+if (n.startsWith('M_Food219_')) {
+    if (n.endsWith('_Glass')) {
+      m.transparent = true; m.depthWrite = false; m.opacity = .16;
+      mesh.castShadow = false; m.side = THREE.DoubleSide;
+    } else if (/_(Light|Lit)$/.test(n)) {
+      mesh.castShadow = false; m.emissive.copy(m.color); m.emissiveIntensity = 1.4;
+    } else {
+      // Shading in the orthonormal 206 frame. Daylight from Gate 5 and counter task lighting.
+      const metal219 = /_(Inox|Metal|Steel)$/.test(n);
+      const art219 = n.endsWith('_Print');
+      if (metal219) m.defines = { ...m.defines, LF219_BRUSHED: 1 };
+      if (art219) m.defines = { ...m.defines, LF219_ART: 1 };
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 pos219 = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 base219 = vec2(pos219.x,-pos219.z)-vec2(-8.792406,65.3181885);
+          vec2 hall219 = vec2(dot(base219,vec2(.8347051,.5506972)),dot(base219,vec2(-.5506972,.8347051)));
+          float hx = hall219.x, hy = hall219.y, hz = pos219.y-13.;
+          float street = (1. - smoothstep(7.,13.,abs(hx+10.))) * smoothstep(1.,9.,hy);
+          float shop219 = max(max(1.-smoothstep(2.64,3.,abs(hx+17.5)),1.-smoothstep(2.6,2.96,abs(hx+3.4))),1.-smoothstep(5.28,5.65,abs(hx-9.35)));
+          float in219 = 1.-smoothstep(-1.8,.45,hy);
+          float floor219 = 1.-smoothstep(.03,.17,hz);
+          float c219 = 1.-smoothstep(.31,.98,length(vec2(min(min(abs(hx-2.28),abs(hx-8.1)),min(abs(hx-14.05),abs(hx-20.8))),hy-6.18)));
+          float touch219 = max(c219,shop219*(1.-smoothstep(.02,.85,hy)));
+          float shelf219 = min(length(vec2(max(0.,abs(hx-7.94)-1.1),hy-.55)),length(vec2(max(0.,abs(hx-4.82)-.68),hy-.48)));
+          float prop219 = min(length(vec2(hx+3.83,hy-.51)),length(vec2(hx+14.62,hy-.39)));
+          touch219=max(touch219,1.-smoothstep(.2,.65,min(prop219,shelf219)));
+          float end219=smoothstep(14.,25.69,hx);
+          float sun219 = .52 + .19*street - .23*in219 + .15*end219;
+          float under219 = 1.-smoothstep(-1.,.1,(normal * mat3(viewMatrix)).y);
+          float spot219 = length(vec2(mod(hx+1.94+2.105,4.21)-2.105,hy-3.8));
+          float lamp219 = .16*exp(-spot219*spot219*.84);
+          float bar219 = (1.-smoothstep(.2,1.28,abs(hy-.1)))*shop219*(1.-smoothstep(2.,2.4,hz));
+          vec3 fill219 = vec3(1.,.90,.71) * (.13+lamp219+bar219*.37) + vec3(.12,.14,.175)*in219;
+          vec3 light219 = outgoingLight * sun219 * vec3(1.08,.988,.86) * (1.-.36*under219)
+                     + diffuseColor.rgb * fill219;
+          light219 += floor219*diffuseColor.rgb*vec3(.12,.105,.083)*smoothstep(.1,.96,hy);
+          light219 *= 1.-.51*floor219*touch219;
+          light219 *= 1.-.21*(1.-smoothstep(.1,.69,abs(hz-3.45)))*(1.-smoothstep(0.,1.6,hy));
+          light219 *= 1.-.30*(1.-smoothstep(0.,.7,abs(hx-25.65)))*floor219;
+          light219 *= 1.-.12*(1.-smoothstep(.07,.25,hz));
+          #ifdef LF219_ART
+            light219 = light219*.65 + diffuseColor.rgb*(.34+.43*smoothstep(1.64,1.92,hz));
+          #endif
+          #ifdef LF219_BRUSHED
+            vec3 r219 = reflect(normalize(pos219-cameraPosition),normal * mat3(viewMatrix));
+            float g219 = .08 + .36*smoothstep(.01,.12,r219.y) + .38*pow(abs(r219.x),18.);
+            light219 = light219*.58 + diffuseColor.rgb*vec3(1.,.99,.93)*g219;
+          #endif
+          outgoingLight = light219;
+          #include <opaque_fragment>
+        `);
+      };
+      m.customProgramCacheKey = () => metal219 ? 'food219m' : art219 ? 'food219a' : 'food219';
+    }
+  } else if (n.startsWith('M_Board218_')) {
     if (n.endsWith('_Glass')) {
       m.transparent = true; m.depthWrite = false; m.opacity = .17;
       mesh.castShadow = false; m.side = THREE.DoubleSide;
@@ -995,6 +1050,9 @@ $('lf217rear').addEventListener('click', () => showPhotoStop(183.96847, -2.26931
 $('lf218covered').addEventListener('click', () => showPhotoStop(148.94512, -14.82715, 14.79, 92.05573, -0.2153, '빅보드 통로'));
 $('lf218cards').addEventListener('click', () => showPhotoStop(148.79229, 26.73167, 14.77, 39.06202, -2.43893, '포토카드존'));
 $('lf218food').addEventListener('click', () => showPhotoStop(148.87822, -10.50693, 14.74, -60.33043, -0.79555, '외야 매장'));
+$('lf219shops').addEventListener('click', () => showPhotoStop(-17.48168, 65.35993, 14.61, 14.79281, 1.09216, '5번 게이트 매장'));
+$('lf219mart').addEventListener('click', () => showPhotoStop(-6.53603, 72.55737, 14.6, -27.86607, 1.15135, '206번 편의점'));
+$('lf219coffee').addEventListener('click', () => showPhotoStop(-24.249, 60.76341, 14.57, -82.71059, 1.74696, '자담치킨·커피'));
 $('locker207').addEventListener('click', () =>
   showPhotoStop(49.36, 84.95, 14.79, 104.79, -5, '207B · 라커룸 포토존과 최정존'));
 $('beyond112').addEventListener('click', () =>
