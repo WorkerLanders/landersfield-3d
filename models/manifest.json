@@ -1,7 +1,7 @@
 {
- "version": "v223",
- "blend": "landers_v223_rf.blend",
- "generated": "2026-12-24 10:31",
+ "version": "v225",
+ "blend": "landers_v225_section.blend",
+ "generated": "2026-12-24 16:48",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -14,23 +14,23 @@
   {
    "name": "Logos",
    "file": "Logos.glb",
-   "bytes": 7333844,
-   "tris": 97575,
-   "objects": 80
+   "bytes": 7381124,
+   "tris": 97579,
+   "objects": 81
   },
   {
    "name": "Fence",
    "file": "Fence.glb",
-   "bytes": 1774712,
-   "tris": 91274,
+   "bytes": 1815188,
+   "tris": 93278,
    "objects": 24
   },
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 7150128,
-   "tris": 732076,
-   "objects": 55
+   "bytes": 7157736,
+   "tris": 733119,
+   "objects": 57
   },
   {
    "name": "Structures",
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 29649204,
-   "tris": 3395044,
-   "objects": 145
+   "bytes": 29729832,
+   "tris": 3403516,
+   "objects": 146
   },
   {
    "name": "Exterior",
@@ -4848,14 +4848,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "0f99aaae03c86202",
+   "tag": "81b6b98e515a0a4e",
    "bytes": 493867,
-   "gzip": 154889
+   "gzip": 154899
   },
   "models/Details.glb": {
-   "tag": "085a70c3d8b781c3",
-   "bytes": 29649204,
-   "gzip": 23960533
+   "tag": "9a2657ecbb884bcc",
+   "bytes": 29729832,
+   "gzip": 24028182
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -4895,9 +4895,9 @@
    "gzip": 9775847
   },
   "models/Fence.glb": {
-   "tag": "51c881cfb8378801",
-   "bytes": 1774712,
-   "gzip": 1565213
+   "tag": "c6540200b5abee08",
+   "bytes": 1815188,
+   "gzip": 1592369
   },
   "models/Field.glb": {
    "tag": "7ea369a377f02397",
@@ -4905,9 +4905,9 @@
    "gzip": 9461404
   },
   "models/Logos.glb": {
-   "tag": "21c73692f20e7dc9",
-   "bytes": 7333844,
-   "gzip": 6876963
+   "tag": "c194993f5e7c23f4",
+   "bytes": 7381124,
+   "gzip": 6920097
   },
   "models/NoBrand2.bin": {
    "tag": "6dcbca79b4f09b7b",
@@ -5115,9 +5115,9 @@
    "bytes": 2058
   },
   "models/SeatField1.bin": {
-   "tag": "d95a7f8e06961487",
+   "tag": "2100b1c867f50d3c",
    "bytes": 51600,
-   "gzip": 22325
+   "gzip": 22342
   },
   "models/SeatField1.glb": {
    "tag": "724bd71d87fb2429",
@@ -5125,7 +5125,7 @@
    "gzip": 55253
   },
   "models/SeatField1_sky.bin": {
-   "tag": "9aae0c111fcb7861",
+   "tag": "ca7e376805f695c7",
    "bytes": 1075
   },
   "models/SeatField3.bin": {
@@ -5218,9 +5218,9 @@
    "bytes": 228
   },
   "models/Stands.glb": {
-   "tag": "06bc852974587f32",
-   "bytes": 7150128,
-   "gzip": 5937686
+   "tag": "3807ed68b611db06",
+   "bytes": 7157736,
+   "gzip": 5940039
   },
   "models/Structures.glb": {
    "tag": "27f6f24ffcdb59f7",
@@ -5228,9 +5228,9 @@
    "gzip": 11153125
   },
   "models/mobile/Details.glb": {
-   "tag": "015f9a2163f74381",
-   "bytes": 16872304,
-   "gzip": 13441729
+   "tag": "e10b5a828b4ff226",
+   "bytes": 16898908,
+   "gzip": 13459099
   },
   "models/mobile/Entrances.glb": {
    "tag": "0d0a83e3dca31069",
@@ -5243,9 +5243,9 @@
    "gzip": 3751754
   },
   "models/mobile/Fence.glb": {
-   "tag": "192896139a375f80",
-   "bytes": 931004,
-   "gzip": 721155
+   "tag": "a83d9dc2d26817e3",
+   "bytes": 934028,
+   "gzip": 729017
   },
   "models/mobile/Field.glb": {
    "tag": "82e65b82f3b278d4",
@@ -5253,14 +5253,14 @@
    "gzip": 321176
   },
   "models/mobile/Logos.glb": {
-   "tag": "5e7e7f92213dd8aa",
-   "bytes": 1733572,
-   "gzip": 1552850
+   "tag": "8e0b5a64d44416c1",
+   "bytes": 1753852,
+   "gzip": 1571042
   },
   "models/mobile/Stands.glb": {
-   "tag": "d717d9d1b99e900f",
-   "bytes": 3799348,
-   "gzip": 3058975
+   "tag": "948be82e894ff714",
+   "bytes": 3805436,
+   "gzip": 3061255
   },
   "models/mobile/Structures.glb": {
    "tag": "f6358919fafac361",
@@ -5320,26 +5320,26 @@
   {
    "name": "Logos",
    "file": "mobile/Logos.glb",
-   "source": "21c73692f20e7dc9",
+   "source": "c194993f5e7c23f4",
    "recipe": "be36540cd9d3212e",
-   "bytes": 1733572,
-   "tris": 97575
+   "bytes": 1753852,
+   "tris": 97579
   },
   {
    "name": "Fence",
    "file": "mobile/Fence.glb",
-   "source": "51c881cfb8378801",
+   "source": "c6540200b5abee08",
    "recipe": "be36540cd9d3212e",
-   "bytes": 931004,
-   "tris": 84078
+   "bytes": 934028,
+   "tris": 86082
   },
   {
    "name": "Stands",
    "file": "mobile/Stands.glb",
-   "source": "06bc852974587f32",
+   "source": "3807ed68b611db06",
    "recipe": "be36540cd9d3212e",
-   "bytes": 3799348,
-   "tris": 466236
+   "bytes": 3805436,
+   "tris": 467171
   },
   {
    "name": "Structures",
@@ -5352,10 +5352,10 @@
   {
    "name": "Details",
    "file": "mobile/Details.glb",
-   "source": "085a70c3d8b781c3",
+   "source": "9a2657ecbb884bcc",
    "recipe": "be36540cd9d3212e",
-   "bytes": 16872304,
-   "tris": 2050260
+   "bytes": 16898908,
+   "tris": 2055460
   },
   {
    "name": "Exterior",
