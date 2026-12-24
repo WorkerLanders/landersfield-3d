@@ -10,6 +10,16 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 
 const DEG = Math.PI / 180;
 const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const detail = params.get('detail');
+const touchDevice = matchMedia('(pointer: coarse)').matches
+  || navigator.userAgentData?.mobile || /Android|iPad|iPhone|iPod/.test(navigator.userAgent);
+const lite = detail === 'lite' || (detail !== 'full' && touchDevice);
+const switchDetail = () => {
+  const url = new URL(location.href);
+  url.searchParams.set('detail', lite ? 'full' : 'lite');
+  location.assign(url);
+};
 const fromBlender = (x, y, z) => new THREE.Vector3(x, z, -y);
 const fromUE = (x, y, z) => new THREE.Vector3(x / 100, z / 100, y / 100);
 // 인천SSG랜더스필드 실제 지리 좌표 및 방위 (구글 지도 Zoom 19 위성사진 · specs.md 1장 검증)
@@ -59,7 +69,10 @@ const OVERVIEW_GATES = [
 
 // ---------- 렌더러·장면 ----------
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: !lite, logarithmicDepthBuffer: true,
+  powerPreference: lite ? 'default' : 'high-performance',
+});
 // 캔버스 크기는 CSS(화면 전체)가 정하고, 그리는 해상도만 맞춘다 — 인라인 px 크기를 박으면
 // 휴대폰을 돌릴 때 옛 크기가 남아 화면이 늘어나거나 iOS가 확대된 채로 남는다 (fitView 참고)
 renderer.setSize(innerWidth, innerHeight, false);
@@ -1118,6 +1131,7 @@ const suiteSlideAxis = fromBlender(.834705,.550697,0);
 
 // ---------- 불러오기 ----------
 const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+if (lite) draco.setWorkerLimit(1);
 const loader = new GLTFLoader().setDRACOLoader(draco);
 let manifest = null;
 let seatData = null;
@@ -1204,7 +1218,7 @@ const viewFrustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
 function placeInstances(s, gltf, buf, skyBuf, readTexture) {
   seatBatches.push(makeSeats(gltf.scene, layers[s.layer] || root, s.name, buf, skyBuf, (mesh, full) => {
     if (full) {
-      const tex = s.tex && mesh.material.name === s.tex.material ? s.tex : null;
+      const tex = !lite && s.tex && mesh.material.name === s.tex.material ? s.tex : null;
       if (tex) applySeatTextures(mesh.material, tex, readTexture);
       addSkyShade(mesh.material, tex ? tex.variants : 1);
     }
@@ -1212,7 +1226,7 @@ function placeInstances(s, gltf, buf, skyBuf, readTexture) {
   }));
 }
 
-// 이동 중에만 생략할 작은 부품과 내부 집기. 카메라 레이어로 거르므로
+// 거리에 따라 생략할 작은 부품과 내부 집기. 카메라 레이어로 거르므로
 // 걷기 충돌과 문 애니메이션이 참조하는 visible 값은 바뀌지 않는다.
 const motionDetails = [];
 function indexMotionDetails() {
@@ -1257,10 +1271,12 @@ function updateDetail() {
   viewFrustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   // 그림자를 갱신할 때만 화면 밖에서 그늘을 드리우는 좌석까지 그린다.
   const shadow = sun.castShadow && renderer.shadowMap.needsUpdate;
-  const range = sunState.quality === 'high' ? 30 : sunState.quality === 'mid' ? (preview ? 7 : 15) : (preview ? 5 : 9);
+  const range = sunState.quality === 'high' ? 30 : sunState.quality === 'mid' ? (preview ? 7 : 15)
+    : lite ? (preview ? 3 : 6) : (preview ? 5 : 9);
   for (const update of seatBatches) update(camera.position, viewFrustum, range, shadow);
   for (const { mesh, box, range, hall } of motionDetails) {
-    const show = !preview || shadow || (
+    const cull = preview || (lite && sunState.quality === 'low' && range > 0);
+    const show = !cull || shadow || (
       (!hall || camera.position.y < box.max.y + 10) &&
       box.distanceToPoint(camera.position) < range && viewFrustum.intersectsBox(box)
     );
@@ -1317,15 +1333,23 @@ async function loadAll() {
   if (!response.ok) throw new Error(`models/manifest.json HTTP ${response.status}`);
   manifest = await response.json();
   $('ver').textContent = manifest.version;
+  const files = lite ? manifest.mobile : manifest.files;
+  if (!files?.length) throw new Error('간편 모델을 사용할 수 없습니다.');
   const inst = manifest.instances || [];
   const assets = manifest.assets;
   const cache = await openAssetCache(assets);
   const canUnzip = typeof DecompressionStream !== 'undefined' && typeof TransformStream !== 'undefined';
+  const modelPaths = new Set(['data/seats.json']);
+  for (const model of [...files, ...inst]) {
+    for (const path of [model.file, model.matrices, model.sky]) {
+      if (path) modelPaths.add('models/' + path);
+    }
+  }
   const total = assets
-    ? Object.entries(assets).reduce((s, [url, a]) => s + (url.startsWith('textures/') ? 0 : (canUnzip && a.gzip) || a.bytes), 0)
-    : [...manifest.files, ...inst].reduce((s, f) => s + f.bytes, 0);
+    ? [...modelPaths].reduce((sum, path) => sum + ((canUnzip && assets[path]?.gzip) || assets[path]?.bytes || 0), 0)
+    : [...files, ...inst].reduce((s, f) => s + f.bytes, 0);
   let loaded = 0, decoded = 0, pending = false;
-  const models = manifest.files.length + inst.length;
+  const models = files.length + inst.length;
   function progress() {
     if (pending) return;
     pending = true;
@@ -1406,16 +1430,22 @@ async function loadAll() {
     model(s.file), read('models/' + s.matrices),
     s.sky ? read('models/' + s.sky).catch(() => null) : null,
   ])));
-  const layersP = Promise.all(manifest.files.map(async f => {
+  async function loadLayer(f) {
     const g = (await model(f.file)).scene;
     g.name = f.name;
     g.traverse((o) => { if (o.isMesh) { shareMaterial(o); fixMaterial(o); } });
     if (f.name === 'Entrances') { bindSuiteDoors(g); bindGalleryDoors(g); }
     const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
-    if (parasols) parasols.visible = new URLSearchParams(location.search).get('parasol') === '1';
+    if (parasols) parasols.visible = params.get('parasol') === '1';
     root.add(g);
     layers[f.name] = g;
-  }));
+  }
+  async function loadLayers() {
+    if (!lite) return Promise.all(files.map(loadLayer));
+    // Limit simultaneous GLB buffers and image decoding on mobile.
+    for (const file of files) await loadLayer(file);
+  }
+  const layersP = loadLayers();
   const [instances, seats] = await Promise.all([instP, seatsP, layersP]);
   draco.dispose();
   const textureReads = [];
@@ -1455,8 +1485,9 @@ function addOuterGround() {
 }
 
 function showModelInfo() {
-  const tris = manifest.files.reduce((s, f) => s + f.tris, 0);
-  $('info').textContent = `${manifest.blend} · 삼각형 ${(tris / 1e6).toFixed(2)}M · ${manifest.generated} 내보냄`;
+  const files = lite ? manifest.mobile : manifest.files;
+  const tris = files.reduce((s, f) => s + f.tris, 0);
+  $('info').textContent = `${manifest.blend} · ${lite ? '간편 모델' : '상세 모델'} · 삼각형 ${(tris / 1e6).toFixed(2)}M · ${manifest.generated} 내보냄`;
 }
 
 // ---------- 좌석 ----------
@@ -2333,8 +2364,16 @@ fitView();
 
 // ---------- 시작 ----------
 (async () => {
+  const otherMode = lite ? '상세 모델 열기' : '간편 모델 열기';
+  $('detailSwitch').textContent = otherMode;
+  $('detailSwitch').addEventListener('click', () => { writeHash(true); switchDetail(); });
+  $('loadDetailSwitch').textContent = otherMode;
+  $('loadDetailSwitch').hidden = false;
+  $('loadDetailSwitch').addEventListener('click', switchDetail);
   try {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2를 쓸 수 없는 브라우저입니다');
+    $('loadModel').textContent = lite ? '간편 3D 모델을 불러오는 중입니다.' : '상세 3D 모델을 불러오는 중입니다.';
+    if (lite) $('quality').value = 'low';
     updateSpeed();
     $('sunDate').value = initialSunDate;
     $('sunTime').value = initialSunMinutes;
@@ -2351,8 +2390,6 @@ fitView();
     $('loading').remove();
     requestAnimationFrame(frame);
   } catch (err) {
-    console.error(err);
-    $('loading').classList.add('error');
-    $('loadText').textContent = `불러오지 못했습니다: ${err.message || err}`;
+    window.showViewerError(err);
   }
 })();

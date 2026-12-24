@@ -5227,6 +5227,46 @@
    "bytes": 12589420,
    "gzip": 11153125
   },
+  "models/mobile/Details.glb": {
+   "tag": "c4db55aed3caa418",
+   "bytes": 16900112,
+   "gzip": 13480088
+  },
+  "models/mobile/Entrances.glb": {
+   "tag": "0d0a83e3dca31069",
+   "bytes": 16217292,
+   "gzip": 11930235
+  },
+  "models/mobile/Exterior.glb": {
+   "tag": "19604a99bd2532d0",
+   "bytes": 4342568,
+   "gzip": 3644910
+  },
+  "models/mobile/Fence.glb": {
+   "tag": "192896139a375f80",
+   "bytes": 931004,
+   "gzip": 721155
+  },
+  "models/mobile/Field.glb": {
+   "tag": "82e65b82f3b278d4",
+   "bytes": 343588,
+   "gzip": 321176
+  },
+  "models/mobile/Logos.glb": {
+   "tag": "5e7e7f92213dd8aa",
+   "bytes": 1733572,
+   "gzip": 1552850
+  },
+  "models/mobile/Stands.glb": {
+   "tag": "e45fd83dc17ee6b1",
+   "bytes": 3731268,
+   "gzip": 2993865
+  },
+  "models/mobile/Structures.glb": {
+   "tag": "f6358919fafac361",
+   "bytes": 7192080,
+   "gzip": 5834481
+  },
   "textures/choi210_albedo.webp": {
    "tag": "700bcf7383e39b50",
    "bytes": 36564
@@ -5267,5 +5307,71 @@
    "tag": "f0aeba2c86078504",
    "bytes": 147216
   }
- }
+ },
+ "mobile": [
+  {
+   "name": "Field",
+   "file": "mobile/Field.glb",
+   "source": "7ea369a377f02397",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 343588,
+   "tris": 9070
+  },
+  {
+   "name": "Logos",
+   "file": "mobile/Logos.glb",
+   "source": "21c73692f20e7dc9",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 1733572,
+   "tris": 97575
+  },
+  {
+   "name": "Fence",
+   "file": "mobile/Fence.glb",
+   "source": "51c881cfb8378801",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 931004,
+   "tris": 84078
+  },
+  {
+   "name": "Stands",
+   "file": "mobile/Stands.glb",
+   "source": "1f082a5ad89206b5",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 3731268,
+   "tris": 466668
+  },
+  {
+   "name": "Structures",
+   "file": "mobile/Structures.glb",
+   "source": "27f6f24ffcdb59f7",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 7192080,
+   "tris": 741578
+  },
+  {
+   "name": "Details",
+   "file": "mobile/Details.glb",
+   "source": "d6d77c530ef4fc59",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 16900112,
+   "tris": 2052150
+  },
+  {
+   "name": "Exterior",
+   "file": "mobile/Exterior.glb",
+   "source": "8695f4a38e8556c9",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 4342568,
+   "tris": 442832
+  },
+  {
+   "name": "Entrances",
+   "file": "mobile/Entrances.glb",
+   "source": "c7f1ef6837a88024",
+   "recipe": "be36540cd9d3212e",
+   "bytes": 16217292,
+   "tris": 1933700
+  }
+ ]
 }
