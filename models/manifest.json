@@ -1,7 +1,7 @@
 {
- "version": "v220",
- "blend": "landers_v220_bowl.blend",
- "generated": "2026-12-23 23:34",
+ "version": "v222",
+ "blend": "landers_v222_first.blend",
+ "generated": "2026-12-24 09:53",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,28 +28,28 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 6878160,
-   "tris": 730406,
+   "bytes": 6944776,
+   "tris": 732508,
    "objects": 55
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 12589332,
+   "bytes": 12589420,
    "tris": 837314,
    "objects": 50
   },
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 29255444,
-   "tris": 3368720,
-   "objects": 144
+   "bytes": 29710228,
+   "tris": 3402636,
+   "objects": 145
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 10241408,
+   "bytes": 10246432,
    "tris": 483565,
    "objects": 55
   },
@@ -4848,14 +4848,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "819c29f7a9f5753d",
-   "bytes": 493910,
-   "gzip": 154882
+   "tag": "b53bc588cd858f9e",
+   "bytes": 493737,
+   "gzip": 154894
   },
   "models/Details.glb": {
-   "tag": "f97c517b791e799e",
-   "bytes": 29255444,
-   "gzip": 23674408
+   "tag": "d6d77c530ef4fc59",
+   "bytes": 29710228,
+   "gzip": 24021503
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -4890,9 +4890,9 @@
    "gzip": 24086594
   },
   "models/Exterior.glb": {
-   "tag": "ae4fc8713cc266b7",
-   "bytes": 10241408,
-   "gzip": 9493912
+   "tag": "8695f4a38e8556c9",
+   "bytes": 10246432,
+   "gzip": 9499046
   },
   "models/Fence.glb": {
    "tag": "51c881cfb8378801",
@@ -5115,9 +5115,9 @@
    "bytes": 2058
   },
   "models/SeatField1.bin": {
-   "tag": "340323f0c84bfacb",
+   "tag": "d95a7f8e06961487",
    "bytes": 51600,
-   "gzip": 22353
+   "gzip": 22325
   },
   "models/SeatField1.glb": {
    "tag": "724bd71d87fb2429",
@@ -5125,7 +5125,7 @@
    "gzip": 55253
   },
   "models/SeatField1_sky.bin": {
-   "tag": "2bf69d0817fb47c3",
+   "tag": "9aae0c111fcb7861",
    "bytes": 1075
   },
   "models/SeatField3.bin": {
@@ -5180,16 +5180,16 @@
    "bytes": 289
   },
   "models/SeatRF.bin": {
-   "tag": "fe1c3319b52cd7b2",
+   "tag": "09c340635e31ba52",
    "bytes": 48192,
-   "gzip": 20100
+   "gzip": 20076
   },
   "models/SeatRF.glb": {
    "tag": "d3adeaf5b40514dc",
    "bytes": 15688
   },
   "models/SeatRF_sky.bin": {
-   "tag": "b30f84eac1e50380",
+   "tag": "3f158395c3bb0f5b",
    "bytes": 1004
   },
   "models/SeatT.bin": {
@@ -5218,14 +5218,14 @@
    "bytes": 228
   },
   "models/Stands.glb": {
-   "tag": "36f3d8b5a1ed09e5",
-   "bytes": 6878160,
-   "gzip": 5669614
+   "tag": "1f082a5ad89206b5",
+   "bytes": 6944776,
+   "gzip": 5734095
   },
   "models/Structures.glb": {
-   "tag": "d2661b134a929933",
-   "bytes": 12589332,
-   "gzip": 11155690
+   "tag": "27f6f24ffcdb59f7",
+   "bytes": 12589420,
+   "gzip": 11153125
   },
   "textures/choi210_albedo.webp": {
    "tag": "700bcf7383e39b50",
