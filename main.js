@@ -40,9 +40,9 @@ const PRESETS = [
   { name: '1루 응원석 3B', seat: ['3B', 'H'] },
   { name: '4층 홈 뒤 410B', seat: ['410B', 'J'] },
   { name: '외야 좌익 110B', seat: ['110B', 'E'] },
-  { name: '그린존 · 크리스피크림', pos: [132.0, 63.2, 15.0], yaw: -66, pitch: 3 },
-  { name: '빅보드 밑 · 가챠/만두', pos: [147.86, 19.2, 14.75], yaw: 58, pitch: -2 },
-  { name: '외야 7 GATE · 자담', pos: [144.76, -14.4, 14.75], yaw: 44, pitch: -2 },
+  { name: '그린존 · 크리스피크림', pos: [132.0, 63.2, 13.36], yaw: -66, pitch: 3 },
+  { name: '빅보드 밑 · 가챠/만두', pos: [147.86, 19.2, 13.11], yaw: 58, pitch: -2 },
+  { name: '외야 7 GATE · 자담', pos: [144.76, -14.4, 13.11], yaw: 44, pitch: -2 },
   { name: '우익 푸드코트 · 26번', pos: [68.0, -28.0, 21.0], yaw: -48, pitch: -8 },
   { name: '1루 2층 스타벅스', pos: [20.5, -93.16, 14.75], yaw: -123.4, pitch: 0.7 },
   { name: '4층 게이트 · 보조계단', pos: [-20.08, 24.1, 27.5], yaw: 117.6, pitch: -15.6 },
@@ -612,7 +612,7 @@ if (n.startsWith('M_Food219_')) {
           vec3 wp218 = cameraPosition - vViewPosition * mat3(viewMatrix);
           vec2 xy218 = vec2(wp218.x,-wp218.z)-vec2(157.055127,-25.867844);
           vec2 hall = vec2(dot(xy218,vec2(-.033994,.999422)),dot(xy218,vec2(-.999422,-.033994)));
-          float height218 = wp218.y - (13.18 - 1.64 * clamp((17.0 + wp218.z) / 23.30, 0.0, 1.0));
+          float height218 = wp218.y - 11.54;
           float facing218 = (normal * mat3(viewMatrix)).y;
           float floor218 = 1. - smoothstep(.017,.17,height218);
           float lid218 = smoothstep(2.26,2.36,height218);
@@ -667,7 +667,7 @@ if (n.startsWith('M_Food219_')) {
           vec2 apron = vec2(dot(xy217,vec2(-.033994,.999422)),dot(xy217,vec2(-.999422,-.033994)));
           vec2 rel = apron - vec2(55.25,-24.20);
           vec2 tk = vec2(dot(rel,vec2(-.20768,-.97820)),dot(rel,vec2(.97820,-.20768)));
-          float z217 = wp217.y - 13.18;
+          float z217 = wp217.y - 11.54;
           float interior217 = (1.-smoothstep(7.1,7.8,abs(tk.x))) * smoothstep(-2.08,.20,tk.y)
                     * (1.-smoothstep(2.97,3.65,tk.y)) * (1.-smoothstep(3.49,3.78,z217));
           float facing217 = (normal * mat3(viewMatrix)).y;
@@ -739,7 +739,7 @@ if (n.startsWith('M_Food219_')) {
           vec3 p215 = cameraPosition - vViewPosition * mat3(viewMatrix);
           vec2 rel215 = vec2(p215.x,-p215.z) - vec2(145.92242,36.68068);
           vec2 xy215 = vec2(dot(rel215,vec2(.033994,-.999422)),dot(rel215,vec2(.999422,.033994)));
-          float z215 = p215.y - 16.;
+          float z215 = p215.y - 14.36;
           if (xy215.x > .01 && xy215.x < 17.94 && xy215.y > .025 && xy215.y < 8.84 && z215 > -.03) {
             vec3 n215 = normal * mat3(viewMatrix);
             vec3 ln215 = vec3(dot(n215.xz,vec2(.034,.99942)),dot(n215.xz,vec2(.99942,-.034)),n215.y);
@@ -1048,20 +1048,20 @@ function showPhotoStop(x, y, z, yaw, pitch, title) {
   setView(fromBlender(x, y, z), yaw, pitch);
   writeHash(true); offerLift(); toast(title);
 }
-$('lf214gate').addEventListener('click', () => showPhotoStop(161.9472, -3.48861, 13.2956, -178.05191, 1.45251, '7번 게이트'));
+$('lf214gate').addEventListener('click', () => showPhotoStop(161.9472, -3.48861, 13.09, -178.05191, 1.45251, '7번 게이트'));
 $('lf214till').addEventListener('click', () => showPhotoStop(156.18311, -14.35083, 13.16, 133.1776, -8.73517, '랜더스샵'));
 $('lf214walk').addEventListener('click', () => showPhotoStop(155.59563, -14.14068, 13.14, -95.02171, -3.74905, '상품 통로'));
-$('lf215deck').addEventListener('click', () => showPhotoStop(139.15171, 40.25305, 14.69, -157.41846, -10.1378, '로케트 파티덱'));
-$('lf215outdoor').addEventListener('click', () => showPhotoStop(142.68918, 53.87792, 17.63, -101.09345, -5.18694, '테라스'));
-$('lf215room').addEventListener('click', () => showPhotoStop(150.98099, 35.63203, 17.64, -93.06503, -0.95953, '크리스피크림'));
+$('lf215deck').addEventListener('click', () => showPhotoStop(139.15171, 40.25305, 13.05, -157.41846, -10.1378, '로케트 파티덱'));
+$('lf215outdoor').addEventListener('click', () => showPhotoStop(142.68918, 53.87792, 15.99, -101.09345, -5.18694, '테라스'));
+$('lf215room').addEventListener('click', () => showPhotoStop(150.98099, 35.63203, 16.0, -93.06503, -0.95953, '크리스피크림'));
 $('lf216one').addEventListener('click', () => showPhotoStop(-6.24776, -119.39854, 13.65, 92.27217, 13.78461, '1루 외벽'));
 $('lf216three').addEventListener('click', () => showPhotoStop(-17.034, 120.271, 13.87, -90.27341, 9.76328, '3루 외벽'));
 $('lf216steps').addEventListener('click', () => showPhotoStop(-28.29717, -95.05585, 14.33, 31.03535, 7.4214, '4층 바깥계단'));
-$('lf217ticket').addEventListener('click', () => showPhotoStop(177.35186, 17.37755, 14.83, 81.06756, 3.09348, '외야 매표소'));
-$('lf217kiosk').addEventListener('click', () => showPhotoStop(168.26407, 33.79293, 14.85, -10.35671, -5.71051, '무인발권기'));
-$('lf217rear').addEventListener('click', () => showPhotoStop(183.96847, -2.26931, 14.9, 175.4851, 16.07676, '빅보드 후면'));
+$('lf217ticket').addEventListener('click', () => showPhotoStop(177.35186, 17.37755, 13.19, 81.06756, 3.09348, '외야 매표소'));
+$('lf217kiosk').addEventListener('click', () => showPhotoStop(168.26407, 33.79293, 13.21, -10.35671, -5.71051, '무인발권기'));
+$('lf217rear').addEventListener('click', () => showPhotoStop(183.96847, -2.26931, 13.26, 175.4851, 16.07676, '빅보드 후면'));
 $('lf218covered').addEventListener('click', () => showPhotoStop(148.94512, -14.82715, 13.15, 92.05573, -0.2153, '빅보드 통로'));
-$('lf218cards').addEventListener('click', () => showPhotoStop(148.79229, 26.73167, 14.77, 39.06202, -2.43893, '포토카드존'));
+$('lf218cards').addEventListener('click', () => showPhotoStop(148.79229, 26.73167, 13.13, 39.06202, -2.43893, '포토카드존'));
 $('lf218food').addEventListener('click', () => showPhotoStop(148.87822, -10.50693, 13.1, -60.33043, -0.79555, '외야 매장'));
 $('lf220wide').addEventListener('click', () => showPhotoStop(-32.4, 0.03, 31.6, -0.01989, -19.50245, '홈 뒤 전경'));
 $('lf220field').addEventListener('click', () => showPhotoStop(20.2, 0, 58, 0.0, -89.93085, '내야 위에서'));
