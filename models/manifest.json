@@ -1,7 +1,7 @@
 {
- "version": "v227",
- "blend": "landers_v227_board.blend",
- "generated": "2026-12-24 20:44",
+ "version": "v229",
+ "blend": "landers_v229_rail.blend",
+ "generated": "2026-12-25 11:50",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -42,9 +42,9 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 30016704,
-   "tris": 3407432,
-   "objects": 146
+   "bytes": 30096488,
+   "tris": 3424096,
+   "objects": 149
   },
   {
    "name": "Exterior",
@@ -4848,14 +4848,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "4556c2ddc470a7e3",
+   "tag": "af162dc7e55f42ae",
    "bytes": 493702,
    "gzip": 154937
   },
   "models/Details.glb": {
-   "tag": "d98ee9ef2eb599c6",
-   "bytes": 30016704,
-   "gzip": 24261521
+   "tag": "73e2ca9b8eb8f41a",
+   "bytes": 30096488,
+   "gzip": 24318113
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -5228,9 +5228,9 @@
    "gzip": 11258146
   },
   "models/mobile/Details.glb": {
-   "tag": "0a763660e11bc243",
-   "bytes": 17011984,
-   "gzip": 13562562
+   "tag": "4e2bb243000c8d0a",
+   "bytes": 17083584,
+   "gzip": 13610776
   },
   "models/mobile/Entrances.glb": {
    "tag": "d37c7f345212741c",
@@ -5352,10 +5352,10 @@
   {
    "name": "Details",
    "file": "mobile/Details.glb",
-   "source": "d98ee9ef2eb599c6",
+   "source": "73e2ca9b8eb8f41a",
    "recipe": "be36540cd9d3212e",
-   "bytes": 17011984,
-   "tris": 2056350
+   "bytes": 17083584,
+   "tris": 2070564
   },
   {
    "name": "Exterior",

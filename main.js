@@ -1048,6 +1048,8 @@ function showPhotoStop(x, y, z, yaw, pitch, title) {
   setView(fromBlender(x, y, z), yaw, pitch);
   writeHash(true); offerLift(); toast(title);
 }
+$('lf229fr3').addEventListener('click', () => showPhotoStop(36.56004, 46.49275, 2.2, 113.0228, -13.0308, '3루 프렌들리존 입구'));
+$('lf229top').addEventListener('click', () => showPhotoStop(27.80854, 62.16364, 9.36, -59.61898, -29.03519, '31B·118B 계단'));
 $('lf214gate').addEventListener('click', () => showPhotoStop(161.9472, -3.48861, 13.09, -178.05191, 1.45251, '7번 게이트'));
 $('lf214till').addEventListener('click', () => showPhotoStop(156.18311, -14.35083, 13.16, 133.1776, -8.73517, '랜더스샵'));
 $('lf214walk').addEventListener('click', () => showPhotoStop(155.59563, -14.14068, 13.14, -95.02171, -3.74905, '상품 통로'));
@@ -1081,6 +1083,30 @@ $('alohaCafe').addEventListener('click', () =>
   showPhotoStop(-13.7528, 20.0799, 0.5150, -99.82, -7.31, '알로하 카페 · B1 알로하'));
 $('alohaView').addEventListener('click', () =>
   showPhotoStop(-14.2025, 3.6574, 0.4750, -14.44, 3.83, '알로하 카페 · 관람창'));
+
+// 걷기 전용. 3루 하단 지주 사이로 충돌 광선이 빠져나가지 않도록
+// 상부 손잡이 바로 아래까지 수직면을 잇는다. 단위는 모델과 같은 cm.
+function addThirdBaseGuard(details) {
+  if (!details.getObjectByName('SM_Field3_Handrail229')) return;
+  const positions = [], indices = [];
+  for (const [x,y,z,top] of [
+    [3619.365, 4845.54, 100, 185],
+    [3595.285, 4888.355, 100.0, 178.0],
+    [3499.058, 5052.496, 182.0, 260.0],
+    [2960.187, 5971.676, 656.0, 734.0],
+    [2863.96, 6135.816, 757.14, 835.14]
+  ]) {
+    const i = positions.length / 3;
+    positions.push(x,z,-y, x,top,-y);
+    if (i) indices.push(i-2,i-1,i, i,i-1,i+1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  const guard = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({visible:false}));
+  guard.name = 'LowerThirdBaseWalkGuard';
+  details.add(guard);
+}
 
 // 3루 30B. Keep door transforms below the centimetre-scale root so walking
 // uses the very same moving leaves as the visible geometry.
@@ -1437,6 +1463,7 @@ async function loadAll() {
     if (f.name === 'Entrances') { bindSuiteDoors(g); bindGalleryDoors(g); }
     const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
     if (parasols) parasols.visible = params.get('parasol') === '1';
+    if (f.name === 'Details') addThirdBaseGuard(g);
     root.add(g);
     layers[f.name] = g;
   }
