@@ -1050,6 +1050,10 @@ function showPhotoStop(x, y, z, yaw, pitch, title) {
 }
 $('lf229fr3').addEventListener('click', () => showPhotoStop(36.56004, 46.49275, 2.2, 113.0228, -13.0308, '3루 프렌들리존 입구'));
 $('lf229top').addEventListener('click', () => showPhotoStop(27.80854, 62.16364, 9.36, -59.61898, -29.03519, '31B·118B 계단'));
+$('lf230rim').addEventListener('click', () => showPhotoStop(64.96734, 78.41279, 9.36, -58.81802, -32.50246, '115B 끝계단'));
+$('lf230well').addEventListener('click', () => showPhotoStop(71.65755, 68.68993, 9.93, 117.22809, -37.32447, '115B 하부 전경'));
+$('lf231join').addEventListener('click', () => showPhotoStop(60.62667, 77.23825, 9.36, 24.65706, -1.12221, '115B 뒤 중간 통로'));
+$('lf231edge').addEventListener('click', () => showPhotoStop(55.46255, 86.51833, 14.78, -61.42914, -27.32056, '207B·그린존 경계'));
 $('lf214gate').addEventListener('click', () => showPhotoStop(161.9472, -3.48861, 13.09, -178.05191, 1.45251, '7번 게이트'));
 $('lf214till').addEventListener('click', () => showPhotoStop(156.18311, -14.35083, 13.16, 133.1776, -8.73517, '랜더스샵'));
 $('lf214walk').addEventListener('click', () => showPhotoStop(155.59563, -14.14068, 13.14, -95.02171, -3.74905, '상품 통로'));
@@ -1086,26 +1090,93 @@ $('alohaView').addEventListener('click', () =>
 
 // 걷기 전용. 3루 하단 지주 사이로 충돌 광선이 빠져나가지 않도록
 // 상부 손잡이 바로 아래까지 수직면을 잇는다. 단위는 모델과 같은 cm.
-function addThirdBaseGuard(details) {
-  if (!details.getObjectByName('SM_Field3_Handrail229')) return;
+function addWalkGuard(details, name, paths) {
   const positions = [], indices = [];
-  for (const [x,y,z,top] of [
-    [3619.365, 4845.54, 100, 185],
-    [3595.285, 4888.355, 100.0, 178.0],
-    [3499.058, 5052.496, 182.0, 260.0],
-    [2960.187, 5971.676, 656.0, 734.0],
-    [2863.96, 6135.816, 757.14, 835.14]
-  ]) {
-    const i = positions.length / 3;
-    positions.push(x,z,-y, x,top,-y);
-    if (i) indices.push(i-2,i-1,i, i,i-1,i+1);
+  for (const path of paths) {
+    const start = positions.length;
+    for (const [x,y,z,top] of path) {
+      const i = positions.length / 3;
+      if (positions.length > start) indices.push(i-2,i-1,i, i,i-1,i+1);
+      positions.push(x,z,-y, x,top,-y);
+    }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setIndex(indices);
   const guard = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({visible:false}));
-  guard.name = 'LowerThirdBaseWalkGuard';
+  guard.name = name;
   details.add(guard);
+}
+
+function addThirdBaseGuard(details) {
+  // 207B 끝계단 쪽 난간에서 그린존 전면으로 이어지는 상단 모서리.
+  if (details.getObjectByName('SM_Field3_Edge231')) {
+    addWalkGuard(details, 'GreenCornerWalkGuard', [[
+      [5657.607, 8601.739, 1318, 1424],
+      [5697.386, 8474.403, 1318, 1424],
+      [5737.064, 8347.222, 1318, 1424],
+      [5776.656, 8220.168, 1318, 1424],
+      [5816.177, 8093.223, 1318, 1424],
+      [5855.643, 7966.36, 1318, 1424],
+      [5883.116, 7872.712, 1318, 1424],
+      [5906.393, 7872.11, 1318, 1424],
+      [5933.778, 7877.991, 1318, 1424],
+      [5961.142, 7883.907, 1318, 1424],
+      [5988.475, 7889.868, 1318, 1424],
+      [6015.771, 7895.884, 1318, 1424],
+      [6043.027, 7901.961, 1318, 1424],
+      [6070.238, 7908.109, 1318, 1424],
+      [6097.397, 7914.334, 1318, 1424],
+      [6124.499, 7920.645, 1318, 1424],
+      [6148.65, 7926.081, 1318, 1424],
+      [6173.031, 7931.171, 1318, 1424],
+      [6197.547, 7936.056, 1318, 1424],
+      [6222.104, 7940.878, 1318, 1424],
+      [6246.608, 7945.781, 1318, 1424],
+      [6270.966, 7950.905, 1318, 1424],
+      [6295.083, 7956.395, 1318, 1424],
+      [6318.866, 7962.39, 1318, 1424],
+      [6342.221, 7969.034, 1318, 1424],
+      [6365.054, 7976.47, 1318, 1424],
+      [6387.27, 7984.84, 1318, 1424],
+      [6408.777, 7994.285, 1318, 1424],
+      [6429.48, 8004.949, 1318, 1424],
+      [6449.286, 8016.974, 1318, 1424],
+      [6468.099, 8030.5, 1318, 1424],
+      [6485.828, 8045.673, 1318, 1424],
+      [6505.682, 8057.625, 1318, 1424]
+    ]]);
+  }
+  if (details.getObjectByName('SM_Field3_Handrail229')) {
+    addWalkGuard(details, 'LowerThirdBaseWalkGuard', [[
+      [3619.365, 4845.54, 100, 185],
+      [3595.285, 4888.355, 100.0, 178.0],
+      [3499.058, 5052.496, 182.0, 260.0],
+      [2960.187, 5971.676, 656.0, 734.0],
+      [2863.96, 6135.816, 757.14, 835.14]
+    ]]);
+  }
+  // 115B 개구부 양쪽 경사와 L열 앞. 짧은 계단과 좌석 진입로는 열어 둔다.
+  if (details.getObjectByName('SM_Field3_BayRail230')) {
+    addWalkGuard(details, 'Bay115WalkGuard', [
+      [
+        [6780.47, 7156.083, 442.0, 526.0],
+        [6542.775, 7516.363, 656.0, 740.0],
+        [6547.446, 7524.718, 656.0, 739.0],
+        [6715.675, 7567.534, 656.0, 739.0],
+        [6890.75, 7619.948, 656.0, 739.0],
+        [7053.539, 7676.456, 656.0, 739.0],
+        [7062.203, 7667.863, 656.0, 740.0],
+        [7052.885, 7362.392, 416.0, 500.0]
+      ],
+      [
+        [7053.539, 7676.456, 656.0, 739.0],
+        [7067.347, 7688.213, 656.0, 739.0],
+        [7104.299, 7759.315, 656.0, 739.0],
+        [7118.971, 7766.767, 656.0, 739.0]
+      ]
+    ]);
+  }
 }
 
 // 3루 30B. Keep door transforms below the centimetre-scale root so walking

@@ -1,7 +1,7 @@
 {
- "version": "v229",
- "blend": "landers_v229_rail.blend",
- "generated": "2026-12-25 11:50",
+ "version": "v231",
+ "blend": "landers_v231_join.blend",
+ "generated": "2026-12-25 15:46",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -28,9 +28,9 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 7179020,
-   "tris": 733401,
-   "objects": 57
+   "bytes": 7199464,
+   "tris": 734961,
+   "objects": 58
   },
   {
    "name": "Structures",
@@ -42,14 +42,14 @@
   {
    "name": "Details",
    "file": "Details.glb",
-   "bytes": 30096488,
-   "tris": 3424096,
-   "objects": 149
+   "bytes": 30274980,
+   "tris": 3456540,
+   "objects": 153
   },
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 10700048,
+   "bytes": 10704664,
    "tris": 500709,
    "objects": 55
   },
@@ -4848,14 +4848,14 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "af162dc7e55f42ae",
+   "tag": "be956653d1e04252",
    "bytes": 493702,
    "gzip": 154937
   },
   "models/Details.glb": {
-   "tag": "73e2ca9b8eb8f41a",
-   "bytes": 30096488,
-   "gzip": 24318113
+   "tag": "f27e603e3da2ed1c",
+   "bytes": 30274980,
+   "gzip": 24448487
   },
   "models/DugArm.bin": {
    "tag": "ff6898a2efcb9595",
@@ -4890,9 +4890,9 @@
    "gzip": 24094053
   },
   "models/Exterior.glb": {
-   "tag": "4f04f6ec78203b83",
-   "bytes": 10700048,
-   "gzip": 9890882
+   "tag": "2ca1fc796b68a718",
+   "bytes": 10704664,
+   "gzip": 9894232
   },
   "models/Fence.glb": {
    "tag": "c6540200b5abee08",
@@ -5218,9 +5218,9 @@
    "bytes": 228
   },
   "models/Stands.glb": {
-   "tag": "32a293dec7e91d0c",
-   "bytes": 7179020,
-   "gzip": 5959773
+   "tag": "e3837191db8c663c",
+   "bytes": 7199464,
+   "gzip": 5971342
   },
   "models/Structures.glb": {
    "tag": "dae82037a4f8b9a9",
@@ -5228,9 +5228,9 @@
    "gzip": 11258146
   },
   "models/mobile/Details.glb": {
-   "tag": "4e2bb243000c8d0a",
-   "bytes": 17083584,
-   "gzip": 13610776
+   "tag": "7de1e334ae921ddc",
+   "bytes": 17191180,
+   "gzip": 13697342
   },
   "models/mobile/Entrances.glb": {
    "tag": "d37c7f345212741c",
@@ -5238,9 +5238,9 @@
    "gzip": 11930924
   },
   "models/mobile/Exterior.glb": {
-   "tag": "45fa4fd7c1e02df4",
-   "bytes": 4487116,
-   "gzip": 3780728
+   "tag": "99b2059af30c0a5d",
+   "bytes": 4487120,
+   "gzip": 3780665
   },
   "models/mobile/Fence.glb": {
    "tag": "a83d9dc2d26817e3",
@@ -5258,9 +5258,9 @@
    "gzip": 1575153
   },
   "models/mobile/Stands.glb": {
-   "tag": "c8b052e95c41de1e",
-   "bytes": 3815248,
-   "gzip": 3071285
+   "tag": "c9de506ecdec9f78",
+   "bytes": 3833440,
+   "gzip": 3082454
   },
   "models/mobile/Structures.glb": {
    "tag": "8b2d1ebd3778d4de",
@@ -5336,10 +5336,10 @@
   {
    "name": "Stands",
    "file": "mobile/Stands.glb",
-   "source": "32a293dec7e91d0c",
+   "source": "e3837191db8c663c",
    "recipe": "be36540cd9d3212e",
-   "bytes": 3815248,
-   "tris": 467409
+   "bytes": 3833440,
+   "tris": 468969
   },
   {
    "name": "Structures",
@@ -5352,17 +5352,17 @@
   {
    "name": "Details",
    "file": "mobile/Details.glb",
-   "source": "73e2ca9b8eb8f41a",
+   "source": "f27e603e3da2ed1c",
    "recipe": "be36540cd9d3212e",
-   "bytes": 17083584,
-   "tris": 2070564
+   "bytes": 17191180,
+   "tris": 2092180
   },
   {
    "name": "Exterior",
    "file": "mobile/Exterior.glb",
-   "source": "4f04f6ec78203b83",
+   "source": "2ca1fc796b68a718",
    "recipe": "be36540cd9d3212e",
-   "bytes": 4487116,
+   "bytes": 4487120,
    "tris": 453140
   },
   {
