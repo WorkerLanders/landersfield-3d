@@ -1,6 +1,7 @@
 // 랜더스필드 3D 둘러보기 — Blender 실측 모델(glb) + 자유 카메라(비행·걷기) + 좌석 시점
 // 좌표: Blender(m) (x, y, z) = (중견수 쪽, 3루 쪽, 위)  →  three (x, z, −y).  glb는 cm라 root를 0.01배.
 import * as THREE from 'three';
+import { createLandy } from './landy.js?v=1';
 import { makeSeats } from './seat-lod.js?v=2';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -236,8 +237,13 @@ const layers = {};          // 이름 → THREE.Group
 let bounds = new THREE.Box3(new THREE.Vector3(-200, -5, -200), new THREE.Vector3(200, 50, 200));
 
 // ---------- 상태 ----------
+// 전경의 도드람 게이트 바로가기와 같은 아치 앞. 걷기에서는 경사로를 바라본다.
+const DODRAM = { ...OVERVIEW_GATES[0], pitch: -2 };
+let landy;
+let animating = false, cameraReturning = false;
+const lastView = { pos: new THREE.Vector3(), yaw: NaN, pitch: NaN };
 const state = {
-  pos: new THREE.Vector3(), yaw: 0, pitch: 0, mode: 'fly', speed: 10, vy: 0, grounded: false,
+  pos: new THREE.Vector3(), yaw: 0, pitch: 0, mode: null, speed: 1.5, vy: 0, grounded: false,
   lastSafe: new THREE.Vector3(),
 };
 let dirty = true;
@@ -250,9 +256,13 @@ function setView(p, yawDeg, pitchDeg) {
   state.vy = 0;
   markDirty();
 }
-function applyCamera() {
+function applyCamera(dt = 0) {
+  lastView.pos.copy(state.pos);
+  lastView.pitch = state.pitch;
+  lastView.yaw = state.yaw;
   camera.position.copy(state.pos);
   camera.rotation.set(state.pitch, state.yaw - Math.PI / 2, 0);
+  cameraReturning = state.mode === 'walk' && landy.follow(camera, state, castFirst, dt);
 }
 function forward(v = new THREE.Vector3()) {
   const cp = Math.cos(state.pitch);
@@ -1024,6 +1034,7 @@ function goSky(x, y, h, yaw, label) {
   cancelFly();
   closePanelIfNarrow();
   setView(fromBlender(x,y,h),yaw,-3);
+  if (state.mode === 'walk') landy.reset(state);
   state.grounded = false;
   state.lastSafe.copy(state.pos);
   state.lastSafe.y -= EYE;
@@ -1371,8 +1382,8 @@ function indexMotionDetails() {
 
 let lastMotion = -Infinity, preview = false, slowFrames = 0;
 function updatePreview(now) {
-  const moving = !camera.position.equals(state.pos) || camera.rotation.y !== state.yaw - Math.PI / 2
-    || camera.rotation.x !== state.pitch || sunState.playing;
+  const moving = !lastView.pos.equals(state.pos) || lastView.yaw !== state.yaw
+    || lastView.pitch !== state.pitch || cameraReturning || sunState.playing;
   const elapsed = now - lastMotion;
   if (moving) lastMotion = now;
   const active = sunState.quality !== 'high' && (moving ? elapsed < 350 || preview : preview && elapsed < 180);
@@ -1464,7 +1475,7 @@ async function loadAll() {
   const assets = manifest.assets;
   const cache = await openAssetCache(assets);
   const canUnzip = typeof DecompressionStream !== 'undefined' && typeof TransformStream !== 'undefined';
-  const modelPaths = new Set(['data/seats.json']);
+  const modelPaths = new Set(['data/seats.json', 'models/Landy.glb']);
   for (const model of [...files, ...inst]) {
     for (const path of [model.file, model.matrices, model.sky]) {
       if (path) modelPaths.add('models/' + path);
@@ -1474,7 +1485,7 @@ async function loadAll() {
     ? [...modelPaths].reduce((sum, path) => sum + ((canUnzip && assets[path]?.gzip) || assets[path]?.bytes || 0), 0)
     : [...files, ...inst].reduce((s, f) => s + f.bytes, 0);
   let loaded = 0, decoded = 0, pending = false;
-  const models = files.length + inst.length;
+  const models = files.length + inst.length + 1;
   function progress() {
     if (pending) return;
     pending = true;
@@ -1572,7 +1583,8 @@ async function loadAll() {
     for (const file of files) await loadLayer(file);
   }
   const layersP = loadLayers();
-  const [instances, seats] = await Promise.all([instP, seatsP, layersP]);
+  const [instances, seats, avatar] = await Promise.all([instP, seatsP, model('Landy.glb'), layersP]);
+  landy = createLandy(scene, avatar, EYE, lite);
   draco.dispose();
   const textureReads = [];
   function readTexture(path) {
@@ -2069,13 +2081,14 @@ async function buildBVH() {
     if (!m.geometry.boundsTree) m.geometry.computeBoundsTree();
     done += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
     if (performance.now() - slice > 8) {
-      $('walkNote').textContent = `충돌 준비 중… ${Math.round((done / total) * 100)}%`;
+      const note = $('loadText') || $('walkNote');
+      note.textContent = `걷기 준비 중… ${Math.round((done / total) * 100)}%`;
       await new Promise(requestAnimationFrame);
       slice = performance.now();
     }
   }
   bvhReady = true;
-  $('walkNote').textContent = '걷기: 중력·충돌이 켜지고 계단을 오를 수 있습니다.';
+  $('walkNote').textContent = '랜디와 함께 걸으며 계단을 오르거나 점프할 수 있습니다.';
 }
 let bvhPromise = null;
 const ensureBVH = () => (bvhPromise ||= buildBVH());
@@ -2134,7 +2147,8 @@ function moveHorizontal(feet, mv) {
 function walkStep(dt, mvH) {
   if (collidersDirty) refreshColliders();
   const feet = state.pos.clone(); feet.y -= EYE;
-  near = colliders.filter((c) => c.box.distanceToPoint(feet) < 4);
+  // 한 프레임의 이동량과 3인칭 카메라까지 포함한다.
+  near = colliders.filter((c) => c.box.distanceToPoint(state.pos) < 6);
   feet.add(moveHorizontal(feet, mvH));
   state.vy = Math.max(-45, state.vy - GRAVITY * dt);
   _o.set(feet.x, feet.y + STEP, feet.z);
@@ -2145,29 +2159,54 @@ function walkStep(dt, mvH) {
   else if (state.grounded && state.vy <= 0 && feet.y - groundY < STEP) { y = groundY; state.vy = 0; }   // 내려가는 계단에 붙기
   else state.grounded = false;
   feet.y = y;
-  if (state.grounded) state.lastSafe.copy(feet);
+  if (state.grounded) {
+    state.lastSafe.copy(feet);
+    landy.ground(y, g.normal);
+  }
   if (feet.y < bounds.min.y - 30) { feet.copy(state.lastSafe); state.vy = 0; toast('떨어져서 마지막 자리로 돌아왔습니다'); }
   state.pos.copy(feet).setY(feet.y + EYE);
 }
 
-async function setMode(mode, quiet = false) {
-  if (mode === state.mode) return;
+const walkPitch = pitch => THREE.MathUtils.clamp(pitch, -65 * DEG, 25 * DEG);
+let modeRequest = 0;
+async function setMode(mode, quiet = false, start = null) {
+  const request = ++modeRequest;
+  if (!landy || (mode === state.mode && !start)) return;
   if (mode === 'walk') {
-    if (!bvhReady) { toast('충돌 준비 중…'); await ensureBVH(); }
-    refreshColliders();
+    if (!bvhReady) {
+      if (!quiet) toast('걷기 준비 중…');
+      await ensureBVH();
+      if (request !== modeRequest) return;
+    }
+    if (collidersDirty) refreshColliders();
     // 발밑 바닥으로 바로 내려선다
     near = colliders;
-    const g = castFirst(state.pos, DOWN, 2000);
-    if (!g) { toast('발밑에 바닥이 없습니다 — 바닥 위로 가서 다시 해 보세요'); return; }
+    const origin = start ? fromBlender(...start.pos) : state.pos;
+    const g = castFirst(origin, DOWN, 2000);
+    if (!g) {
+      if (!state.mode) return setMode('fly', true);
+      toast('발밑에 바닥이 없습니다 — 바닥 위로 가서 다시 해 보세요');
+      return;
+    }
+    cancelFly();
+    if (start) setView(origin, start.yaw, start.pitch);
     state.pos.y -= g.distance - EYE;
     state.vy = 0; state.grounded = true;
     state.lastSafe.copy(state.pos).setY(state.pos.y - EYE);
-    state.pitch = Math.max(-20 * DEG, Math.min(20 * DEG, state.pitch));
+    state.pitch = walkPitch(state.pitch);
+    landy.reset(state);
+    landy.ground(state.lastSafe.y, g.normal);
+    near = colliders.filter(c => c.box.distanceToPoint(state.pos) < 6);
+  } else {
+    landy.hide();
+    state.grounded = false;
   }
   state.mode = mode;
+  updateSpeed();
   for (const b of $('modeSeg').children) b.classList.toggle('on', b.dataset.mode === mode);
   $('modeBadge').textContent = mode === 'walk' ? '걷기' : '비행';
   $('upBtn').textContent = mode === 'walk' ? '⤒' : '▲';
+  $('upBtn').setAttribute('aria-label', mode === 'walk' ? '점프' : '위로');
   $('downBtn').style.visibility = mode === 'walk' ? 'hidden' : 'visible';
   if (!quiet) toast(mode === 'walk' ? '걷기 — 중력·충돌 켬' : '비행 — 자유 카메라');
   markDirty();
@@ -2180,12 +2219,13 @@ const SENS = 0.0022;
 function look(dx, dy, k = 1) {
   if (dx || dy) cancelFly();
   state.yaw -= dx * SENS * k;
-  state.pitch = Math.max(-89 * DEG, Math.min(89 * DEG, state.pitch - dy * SENS * k));
+  const pitch = state.pitch - dy * SENS * k;
+  state.pitch = state.mode === 'walk' ? walkPitch(pitch) : THREE.MathUtils.clamp(pitch, -89 * DEG, 89 * DEG);
   markDirty();
 }
 const typing = (e) => e.target instanceof HTMLElement && e.target.closest('select, input, textarea');
 addEventListener('keydown', (e) => {
-  if (typing(e)) return;
+  if (typing(e) || $('loading')) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
@@ -2281,10 +2321,16 @@ if (matchMedia('(pointer: coarse)').matches) $('touchUD').style.display = 'flex'
 
 // ---------- 패널 ----------
 function updateSpeed() {
-  state.speed = Math.pow(200, +$('speed').value / 100);   // 1 ~ 200 m/s
+  const value = +$('speed').value;
+  state.speed = state.mode === 'walk' ? 1.5 * 2 ** ((value - 45) / 45) : 200 ** (value / 100);
   $('speedVal').textContent = `${state.speed < 10 ? state.speed.toFixed(1) : Math.round(state.speed)} m/s`;
 }
 $('speed').addEventListener('input', updateSpeed);
+$('dodramStart').addEventListener('click', async () => {
+  closePanelIfNarrow();
+  await setMode('walk', true, DODRAM);
+  writeHash(true);
+});
 $('menuBtn').addEventListener('click', () => toggleOverlay('panel'));
 for (const b of $('modeSeg').children) b.addEventListener('click', () => setMode(b.dataset.mode));
 $('sunAz').addEventListener('input', () => updateSun(false));
@@ -2356,17 +2402,21 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-// ---------- 시점 링크 (#x,y,z,yaw,pitch — Blender m·도) ----------
+// ---------- 시점 링크 (#x,y,z,yaw,pitch[,walk] — Blender m·도) ----------
 let lastHash = '';
 function writeHash(force = false) {
   const p = state.pos;
-  const h = `#${[p.x, -p.z, p.y].map((v) => v.toFixed(2)).join(',')},${(state.yaw / DEG).toFixed(1)},${(state.pitch / DEG).toFixed(1)}`;
+  const h = `#${[p.x, -p.z, p.y].map((v) => v.toFixed(2)).join(',')},${(state.yaw / DEG).toFixed(1)},${(state.pitch / DEG).toFixed(1)}${state.mode === 'walk' ? ',walk' : ''}`;
   if (h !== lastHash || force) { history.replaceState(null, '', h); lastHash = h; }
 }
 function readHash() {
-  const v = location.hash.slice(1).split(',').map(Number);
-  if (v.length >= 5 && v.every(Number.isFinite)) { setView(fromBlender(v[0], v[1], v[2]), v[3], v[4]); return true; }
-  return false;
+  const parts = location.hash.slice(1).split(',');
+  const walk = parts[5] === 'walk';
+  if (parts.length !== (walk ? 6 : 5)) return null;
+  const v = parts.slice(0, 5).map(Number);
+  if (parts.slice(0, 5).some(value => !value.trim()) || !v.every(Number.isFinite)) return null;
+  setView(fromBlender(v[0], v[1], v[2]), v[3], v[4]);
+  return walk ? 'walk' : 'fly';
 }
 
 // ---------- 매 프레임 ----------
@@ -2387,7 +2437,11 @@ function update(dt) {
     state.pos.addScaledVector(_mv, state.speed * (fast ? 4 : 1) * (slow ? 0.2 : 1) * dt);
     return true;
   }
-  const speed = (fast ? 4.5 : 1.5) * (slow ? 0.4 : 1);
+  if (!fwd && !side && state.grounded && !collidersDirty && !dirty) {
+    animating = landy.animate(dt, 0, 0, true);
+    return false;
+  }
+  const speed = state.speed * (fast ? 3 : 1) * (slow ? 0.4 : 1);
   _f.set(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
   _r.set(Math.sin(state.yaw), 0, Math.cos(state.yaw));
   _mv.set(0, 0, 0).addScaledVector(_f, fwd).addScaledVector(_r, side);
@@ -2395,6 +2449,7 @@ function update(dt) {
   _mv.multiplyScalar(speed * dt);
   const before = state.pos.clone();
   walkStep(dt, _mv);
+  animating = landy.animate(dt, state.pos.x - before.x, state.pos.z - before.z, state.grounded);
   return before.distanceToSquared(state.pos) > 1e-10;
 }
 
@@ -2414,26 +2469,31 @@ function frame(now) {
     updateSun(true);
   }
   const flying = updateFly(dt);
+  animating = false;
   const moved = update(dt);
   const doorMoved = updateSuiteDoors(state.pos, dt);
   const galleryMoved = updateGalleryDoors(state.pos, dt);
   offerLift();
   if (moved) cancelFly();
   updatePreview(now);
-  if (flying || moved || dirty || doorMoved || galleryMoved) {
-    applyCamera();
+  const changed = flying || moved || dirty || doorMoved || galleryMoved || cameraReturning;
+  if (changed) {
+    applyCamera(dt);
     updateDetail();
     updateOverviewControls();
     if (gameLights.level > 0.01) updateGlows();
     if (zoneView.on) updateZoneLabels();
-    renderer.render(scene, camera);
     dirty = false;
-    frames++;
     const p = state.pos;
     const camAz = (((FIELD_AZIMUTH - state.yaw / DEG) % 360) + 360) % 360;
     $('pos').innerHTML = `X <b>${p.x.toFixed(1)}</b> Y <b>${(-p.z).toFixed(1)}</b> Z <b>${p.y.toFixed(1)}</b> m · 방위 <b>${Math.round(camAz)}° ${dir8(camAz)}</b>`;
     updateCompass();
     hashT = now;
+  }
+  // 제자리 호흡만 바뀌면 좌석 LOD·HUD·공유 주소 갱신을 건너뛴다.
+  if (changed || animating) {
+    renderer.render(scene, camera);
+    frames++;
   }
   if (hashT && now - hashT > 500) { writeHash(); hashT = 0; }
   if (now - fpsT > 1000) {
@@ -2512,7 +2572,10 @@ fitView();
     buildSeatUI();
     setQuality($('quality').value);
     updateSun();
-    if (!readHash()) goPreset(0, true);
+    const savedMode = readHash();
+    if (savedMode) await setMode(savedMode, true);
+    else await setMode('walk', true, DODRAM);
+    applyCamera();
     $('loading').remove();
     requestAnimationFrame(frame);
   } catch (err) {

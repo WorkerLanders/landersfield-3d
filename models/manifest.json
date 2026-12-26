@@ -4904,6 +4904,11 @@
    "bytes": 9482896,
    "gzip": 9461404
   },
+  "models/Landy.glb": {
+   "tag": "d3f760fa0c4aff07",
+   "bytes": 2496956,
+   "gzip": 1075242
+  },
   "models/Logos.glb": {
    "tag": "b2acab20187fb751",
    "bytes": 7539900,
