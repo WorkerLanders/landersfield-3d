@@ -1,7 +1,7 @@
 // 랜더스필드 3D 둘러보기 — Blender 실측 모델(glb) + 자유 카메라(비행·걷기) + 좌석 시점
 // 좌표: Blender(m) (x, y, z) = (중견수 쪽, 3루 쪽, 위)  →  three (x, z, −y).  glb는 cm라 root를 0.01배.
 import * as THREE from 'three';
-import { createLandy } from './landy.js?v=1';
+import { createLandy } from './landy.js?v=2';
 import { makeSeats } from './seat-lod.js?v=2';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -2088,7 +2088,9 @@ async function buildBVH() {
     }
   }
   bvhReady = true;
-  $('walkNote').textContent = '랜디와 함께 걸으며 계단을 오르거나 점프할 수 있습니다.';
+  $('walkNote').textContent = touchDevice
+    ? '랜디와 함께 걸으며 계단을 오르거나 점프할 수 있습니다.'
+    : '이동 중 Shift를 누르면 달리고, 놓으면 다시 걷습니다. Space로 점프합니다.';
 }
 let bvhPromise = null;
 const ensureBVH = () => (bvhPromise ||= buildBVH());
@@ -2449,7 +2451,7 @@ function update(dt) {
   _mv.multiplyScalar(speed * dt);
   const before = state.pos.clone();
   walkStep(dt, _mv);
-  animating = landy.animate(dt, state.pos.x - before.x, state.pos.z - before.z, state.grounded);
+  animating = landy.animate(dt, state.pos.x - before.x, state.pos.z - before.z, state.grounded, fast);
   return before.distanceToSquared(state.pos) > 1e-10;
 }
 

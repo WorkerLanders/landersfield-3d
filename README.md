@@ -12,7 +12,8 @@ Three.js로 그리고, 모델은 Draco 압축 glb입니다.
 | 클릭 / 드래그 | 마우스 잠금(Esc로 풀기) / 둘러보기 |
 | W A S D, 방향키 | 이동 |
 | E · Q | 위 · 아래 (걷기 모드에서는 Space 점프) |
-| Shift · Ctrl · 휠 | 빠르게 · 천천히 · 기본 속도 |
+| Shift + 이동 | 걷기 모드에서 달리기, 비행 모드에서 가속. Shift를 놓으면 기본 속도로 돌아갑니다. |
+| Ctrl · 휠 | 천천히 이동 · 기본 속도 조절 |
 | G | 비행 ↔ 걷기 (중력·충돌·계단) |
 | 1 ~ 9 | 시점 바로가기 |
 | M · H | 메뉴 · 도움말 숨기기 |
@@ -39,7 +40,7 @@ Three.js로 그리고, 모델은 Draco 압축 glb입니다.
 ## 파일
 
 - `index.html`, `main.js`, `seat-lod.js` — 페이지와 좌석 렌더링
-- `landy.js`, `models/Landy.glb` — 3인칭 카메라와 랜디의 대기·걷기 동작. 패키징 시 `assets/landy/Landy.glb`에서 복사합니다.
+- `landy.js`, `models/Landy.glb` — 3인칭 카메라와 랜디의 대기·걷기·달리기 동작. 패키징 시 `assets/landy/Landy-Web.glb`에서 복사합니다.
 - `models/*.glb`, `models/manifest.json` — 단계별 모델(그라운드·로고·펜스·관중석·구조물·좌석·외관·출입구)
 - `models/mobile/*.glb` — 같은 모델에서 만든 간편 보기 리소스
 - `data/seats.json` — 좌석 번호 표(등판 뒤 번호 위치·방향)

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-const STRIDE = 1.02; // Walk 한 주기(두 걸음)의 이동 거리, m
+// 좌우 두 걸음의 이동 거리(m). scripts/landy/motion.py와 같은 값.
+const WALK_STRIDE = 1.02, RUN_STRIDE = 1.94;
 const BOOM = 4.35;
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -30,6 +31,12 @@ export function createLandy(scene, gltf, eyeHeight, lite) {
   const action = name => mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)).play();
   const idle = action('Idle');
   const walk = action('Walk');
+  // 배포 도중 이전 모델이 캐시에 남아 있어도 걷기 모드는 유지한다.
+  const runClip = THREE.AnimationClip.findByName(gltf.animations, 'Run');
+  const run = runClip && mixer.clipAction(runClip).play();
+  // 두 동작의 같은 쪽 발이 동시에 닿도록 진행률을 직접 맞춘다.
+  walk.paused = true;
+  if (run) run.paused = true;
   const shadow = makeShadow();
   body.visible = shadow.visible = false;
   scene.add(body, shadow);
@@ -38,6 +45,7 @@ export function createLandy(scene, gltf, eyeHeight, lite) {
   const normal = new THREE.Vector3();
   const idleInterval = 1 / (lite ? 12 : 18);
   let elapsed = 0, weight = 0, distance = BOOM;
+  let phase = 0, runWeight = 0;
   let heading = 0, elevation = 1;
 
   function reset(state) {
@@ -45,8 +53,12 @@ export function createLandy(scene, gltf, eyeHeight, lite) {
     distance = BOOM;
     elevation = 1;
     heading = body.rotation.y = Math.PI / 2 + state.yaw;
-    walk.time = 0;
+    phase = runWeight = walk.time = 0;
     walk.setEffectiveWeight(0);
+    if (run) {
+      run.time = 0;
+      run.setEffectiveWeight(0);
+    }
     idle.setEffectiveWeight(1);
     mixer.update(0);
   }
@@ -58,7 +70,7 @@ export function createLandy(scene, gltf, eyeHeight, lite) {
     shadow.quaternion.setFromUnitVectors(UP, normal);
   }
 
-  function animate(dt, dx, dz, grounded) {
+  function animate(dt, dx, dz, grounded, sprint = false) {
     elapsed += dt;
     const travel = Math.hypot(dx, dz);
     const moving = travel > 1e-5;
@@ -70,12 +82,22 @@ export function createLandy(scene, gltf, eyeHeight, lite) {
 
     // 벽에 막혀 멈췄을 때나 점프 중에는 제자리걸음이 나오지 않게 한다.
     const target = moving && grounded ? 1 : 0;
+    if (target) {
+      const running = sprint && run ? 1 : 0;
+      runWeight = weight ? THREE.MathUtils.damp(runWeight, running, 18, elapsed) : running;
+      if (Math.abs(runWeight - running) < .005) runWeight = running;
+      // 충돌 처리 뒤 실제 이동 거리만큼 진행한다. Shift 전환 중에도 발 순서를 유지한다.
+      const stride = running ? RUN_STRIDE : WALK_STRIDE;
+      const duration = running ? runClip.duration : walk.getClip().duration;
+      phase = (phase + Math.min(travel / stride, 2.25 * elapsed / duration)) % 1;
+      walk.time = phase * walk.getClip().duration;
+      if (run) run.time = phase * runClip.duration;
+    }
     weight = THREE.MathUtils.damp(weight, target, 16, elapsed);
     if (Math.abs(weight - target) < .005) weight = target;
     idle.setEffectiveWeight(1 - weight);
-    walk.setEffectiveWeight(weight);
-    const rate = travel * walk.getClip().duration / (STRIDE * Math.max(elapsed, .001));
-    walk.setEffectiveTimeScale(target ? Math.min(rate, 2.25) : 0);
+    walk.setEffectiveWeight(weight * (1 - runWeight));
+    if (run) run.setEffectiveWeight(weight * runWeight);
     mixer.update(elapsed);
     elapsed = 0;
     return true;
