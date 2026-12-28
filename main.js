@@ -1163,8 +1163,8 @@ function showPhotoStop(x, y, z, yaw, pitch, title) {
   setView(fromBlender(x, y, z), yaw, pitch);
   writeHash(true); offerLift(); toast(title);
 }
-$('dugout1B').addEventListener('click', () => showPhotoStop(3.76752, -28.59572, 0.92, 147.8581, -4.79758, '1루 홈 덕아웃'));
-$('dugout3B').addEventListener('click', () => showPhotoStop(-6.90568, 21.53009, 0.93, 34.56069, -5.7967, '3루 원정 덕아웃'));
+$('dugout1B').addEventListener('click', () => showPhotoStop(3.28928, -29.50219, 0.88, 147.94437, -4.19944, '1루 홈 덕아웃'));
+$('dugout3B').addEventListener('click', () => showPhotoStop(-7.53701, 22.32358, 0.88, 36.05855, -4.64922, '3루 원정 덕아웃'));
 $('lf229fr3').addEventListener('click', () => showPhotoStop(36.56004, 46.49275, 2.2, 113.0228, -13.0308, '3루 프렌들리존 입구'));
 $('lf229top').addEventListener('click', () => showPhotoStop(27.80854, 62.16364, 9.36, -59.61898, -29.03519, '31B·118B 계단'));
 $('lf230rim').addEventListener('click', () => showPhotoStop(64.96734, 78.41279, 9.36, -58.81802, -32.50246, '115B 끝계단'));

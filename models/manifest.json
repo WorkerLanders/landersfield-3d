@@ -1,14 +1,14 @@
 {
- "version": "v257",
- "blend": "landers_v257_dugouts.blend",
- "generated": "2026-12-28 18:22",
+ "version": "v258",
+ "blend": "landers_v258_depth.blend",
+ "generated": "2026-12-29 08:23",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
    "name": "Field",
    "file": "Field.glb",
-   "bytes": 9485836,
-   "tris": 9744,
+   "bytes": 9485644,
+   "tris": 9734,
    "objects": 14
   },
   {
@@ -28,15 +28,15 @@
   {
    "name": "Stands",
    "file": "Stands.glb",
-   "bytes": 10283396,
+   "bytes": 10283704,
    "tris": 866013,
    "objects": 69
   },
   {
    "name": "Structures",
    "file": "Structures.glb",
-   "bytes": 15221500,
-   "tris": 936274,
+   "bytes": 15763084,
+   "tris": 994230,
    "objects": 50
   },
   {
@@ -4848,7 +4848,7 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "5d9304307685872d",
+   "tag": "dcf4ea0933ee717d",
    "bytes": 493702,
    "gzip": 154780
   },
@@ -4900,9 +4900,9 @@
    "gzip": 2152792
   },
   "models/Field.glb": {
-   "tag": "60622981856c3315",
-   "bytes": 9485836,
-   "gzip": 9460038
+   "tag": "dcf82997130d9db5",
+   "bytes": 9485644,
+   "gzip": 9459881
   },
   "models/Landy.glb": {
    "tag": "0e9b1a26422678a7",
@@ -5223,14 +5223,14 @@
    "bytes": 228
   },
   "models/Stands.glb": {
-   "tag": "31428c3174e841f0",
-   "bytes": 10283396,
-   "gzip": 8542631
+   "tag": "b396ac032f40d4e3",
+   "bytes": 10283704,
+   "gzip": 8542936
   },
   "models/Structures.glb": {
-   "tag": "9e06b56459961d64",
-   "bytes": 15221500,
-   "gzip": 13519025
+   "tag": "f4ab2eb2b80f0057",
+   "bytes": 15763084,
+   "gzip": 13991913
   },
   "models/mobile/Details.glb": {
    "tag": "0e9bdfb3d3422d7f",
@@ -5253,9 +5253,9 @@
    "gzip": 1231950
   },
   "models/mobile/Field.glb": {
-   "tag": "bcdfdb4ac5413091",
-   "bytes": 346596,
-   "gzip": 323854
+   "tag": "d7512596ce418743",
+   "bytes": 346424,
+   "gzip": 323690
   },
   "models/mobile/Logos.glb": {
    "tag": "0ce94c52bea42f64",
@@ -5263,14 +5263,14 @@
    "gzip": 2022864
   },
   "models/mobile/Stands.glb": {
-   "tag": "b5d1bac7f56f95dd",
-   "bytes": 5233616,
-   "gzip": 4328288
+   "tag": "8c6295c01acd1488",
+   "bytes": 5233552,
+   "gzip": 4328172
   },
   "models/mobile/Structures.glb": {
-   "tag": "b609f283a06ffcc6",
-   "bytes": 8803300,
-   "gzip": 7281713
+   "tag": "52921c8891b09707",
+   "bytes": 9289224,
+   "gzip": 7669778
   },
   "textures/choi210_albedo.webp": {
    "tag": "700bcf7383e39b50",
@@ -5317,10 +5317,10 @@
   {
    "name": "Field",
    "file": "mobile/Field.glb",
-   "source": "60622981856c3315",
+   "source": "dcf82997130d9db5",
    "recipe": "be36540cd9d3212e",
-   "bytes": 346596,
-   "tris": 9448
+   "bytes": 346424,
+   "tris": 9438
   },
   {
    "name": "Logos",
@@ -5341,18 +5341,18 @@
   {
    "name": "Stands",
    "file": "mobile/Stands.glb",
-   "source": "31428c3174e841f0",
+   "source": "b396ac032f40d4e3",
    "recipe": "be36540cd9d3212e",
-   "bytes": 5233616,
+   "bytes": 5233552,
    "tris": 560282
   },
   {
    "name": "Structures",
    "file": "mobile/Structures.glb",
-   "source": "9e06b56459961d64",
+   "source": "f4ab2eb2b80f0057",
    "recipe": "be36540cd9d3212e",
-   "bytes": 8803300,
-   "tris": 840406
+   "bytes": 9289224,
+   "tris": 898362
   },
   {
    "name": "Details",
