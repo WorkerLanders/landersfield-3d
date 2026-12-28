@@ -107,7 +107,9 @@
   #view.locked ~ #cross { display: block; }
   #toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 6; background: var(--panel-solid); border: 1px solid var(--line);
            border-radius: 99px; padding: 7px 16px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  #dugoutLinks { margin-bottom: 6px; }
   #skyLinks, #choiLinks, #alohaLinks { margin-top: 10px; }
+  #dugoutLinks button + button,
   #skyLinks button + button, #choiLinks button + button, #alohaLinks button + button { border-left: 1px solid var(--line); }
   #skyLift { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(16%, 106px);
     border-radius: 24px; background: var(--accent); color: #fff; font-weight: 600; padding: 12px 18px;
@@ -260,6 +262,18 @@
     <div class="row"><label for="speed">속도</label><input type="range" id="speed" min="0" max="100" value="45"><span class="val" id="speedVal"></span></div>
     <p class="note" id="walkNote">랜디와 함께 걸으며 계단을 오르거나 점프할 수 있습니다.</p>
     <button type="button" class="btn" id="dodramStart" style="width:100%;text-align:center;margin-bottom:6px">도드람 게이트에서 걷기</button>
+    <div class="seg" id="dugoutLinks">
+      <button type="button" id="dugout1B">1루 홈 덕아웃</button>
+      <button type="button" id="dugout3B">3루 원정 덕아웃</button>
+    </div>
+    <div class="seg" id="firstBaseWalk">
+      <button type="button" id="ticket1B">1루 매표소</button>
+      <button type="button" id="starGate">스타벅스 게이트</button>
+    </div>
+    <div class="seg" id="firstBaseHome">
+      <button type="button" id="gateThree">3번 게이트</button>
+      <button type="button" id="skyGate">스카이박스 입구</button>
+    </div>
     <div class="seg" id="skyLinks">
       <button type="button" id="sky1">1층 승강기</button>
       <button type="button" id="sky3">3층 스카이박스</button>
@@ -475,7 +489,7 @@
   document.getElementById('loadRetry').onclick = () => location.reload();
 </script>
 <script type="module">
-  import('./main.js?v=v240-grade').catch(window.showViewerError);
+  import('./main.js?v=v257-dugouts').catch(window.showViewerError);
 </script>
 </body>
 </html>

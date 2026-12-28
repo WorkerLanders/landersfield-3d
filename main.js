@@ -544,7 +544,7 @@ function fixMaterial(mesh) {
   const n = m.name || '';
   // Preserve grain and lettering at shallow angles along the right-field line.
   const bullpen = /^M_(Logo_Bullpen_(NoLimits|Banner|Kimchi)$|RF26_DodramCanopy$|RF172_)/.test(n);
-  if (bullpen || /^M_(Food219|Board218|Square217|Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
+  if (bullpen || /^M_(Wall256|Food219|Board218|Square217|Wing216|Deck215|Shop214|F212|Aloha211|Choi210|Sky209|Concourse208|Square207|Hall19[5789]|Gate20[123])_/.test(n) || /^M_(BBQ171_|RF167_OiledAsh|Logo_BBQ_|Logo_RF167_(Whale|Mart|Pork)|RF26_(UpperGoraeitCampaign|RedColumnEnamel|WeatheredZinc))/.test(n)) {
     const aniso = Math.min(matchMedia('(pointer: coarse)').matches ? 8 : 16, renderer.capabilities.getMaxAnisotropy());
     for (const t of [m.map, m.roughnessMap, m.normalMap]) {
       if (t && aniso > t.anisotropy) { t.anisotropy = aniso; t.needsUpdate = true; }
@@ -552,6 +552,85 @@ function fixMaterial(mesh) {
   }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  if (n.startsWith('M_Market251_') || n.startsWith('M_Kiosk251_')) {
+    for (const texture of [m.map, m.normalMap, m.roughnessMap]) {
+      if (!texture) continue;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      texture.needsUpdate = true;
+    }
+    if (n === 'M_Kiosk251_Brand') {
+      m.alphaTest = .48;
+      m.transparent = false;
+      m.depthWrite = true;
+    }
+    // Reflected light under the two curved awnings and contact at the base of the facade.
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        vec3 pos251 = cameraPosition - vViewPosition * mat3(viewMatrix);
+        vec2 r251 = vec2(pos251.x, -pos251.z) - vec2(51.31, -3.876);
+        float s251 = 104. * (atan(r251.y,r251.x) + .4114);
+        float d251 = length(r251) - 104.;
+        float z251 = pos251.y - 11.535;
+        float roof251 = (1. - smoothstep(2.3,3.64,d251)) * (1. - smoothstep(2.39,2.52,z251))
+          * smoothstep(-11.7,-11.1,s251) * (1. - smoothstep(10.27,10.9,s251));
+        float base251 = (1. - smoothstep(.10,.42,z251)) * (1. - smoothstep(.23,.79,d251));
+        float wall251 = 1. - smoothstep(.18,.68,d251);
+        outgoingLight *= (1.-.30*base251-.12*wall251)
+          * mix(vec3(1.),vec3(.83,.79,.74),roof251);
+        #include <opaque_fragment>
+      `);
+    };
+  }
+  if (n.startsWith('M_Left253_') || n.startsWith('M_Terrain250_') || n.startsWith('M_Edge252_') || n.startsWith('M_Verge252_')) {
+    // Grazing views along the plaza wash out the joints without anisotropy.
+    for (const tex of [m.map, m.normalMap, m.roughnessMap]) {
+      if (!tex) continue;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      tex.needsUpdate = true;
+    }
+  }
+  if (n.startsWith('M_Access248_') || n.startsWith('M_Portal249_')) {
+    if (m.map) {
+      m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      m.map.needsUpdate = true;
+    }
+    if (n.endsWith('_Lamp')) {
+      mesh.castShadow = false;
+      m.emissive.setHex(0xffdfa2);
+      m.emissiveIntensity = .88;
+    } else if (n.endsWith('_Signs')) {
+      m.emissive.copy(m.color);
+      m.emissiveMap = m.map;
+      m.emissiveIntensity = .18;
+    } else if (!n.endsWith('_Glass')) {
+      // Warm reflected light beneath the first-base deck. Soften wall/floor contacts
+      // in the shaded arcade even where real-time shadows are disabled.
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 pos248 = cameraPosition - vViewPosition * mat3(viewMatrix);
+          vec2 q248 = vec2(pos248.x,-pos248.z) + vec2(31.583,58.869);
+          float s248 = dot(q248, vec2(.83205,-.5547));
+          float d248 = dot(q248, vec2(-.5547,-.83205));
+          float z248 = pos248.y - 7.74;
+          float bay248 = smoothstep(-17.,-8.,s248) * (1.-smoothstep(56.,63.,s248));
+          float reach248 = 7.4 + 2.56*smoothstep(-3.,4.,s248)*(1.-smoothstep(20.,23.,s248));
+          float roof248 = (1.-smoothstep(reach248-2.,reach248+1.4,d248))*bay248;
+          float curve248 = (1.-smoothstep(-21.,-10.,s248))*smoothstep(13.,22.,pos248.z);
+          float front248 = length(pos248.xz - vec2(10.6,0.));
+          roof248 = max(roof248,(1.-smoothstep(79.,84.,front248))*curve248);
+          float bridge249 = smoothstep(1.6,4.2,s248) * (1.-smoothstep(20.,23.,s248)) * smoothstep(8.,10.,d248) * (1.-smoothstep(16.8,18.4,d248));
+          float gate249 = smoothstep(10.8,12.,pos248.z)*(1.-smoothstep(33.,38.,pos248.z)) * smoothstep(-72.,-69.7,pos248.x);
+          roof248 = max(roof248,max(bridge249,gate249));
+          float lamp248 = max(0.,1.-distance(vec2(mod(s248-1.5,6.)-3.,d248-5.45),vec2(0.))*.29);
+          float ao248 = .71+.29*smoothstep(.0,.66,max(z248,.5*abs((normal*mat3(viewMatrix)).y)));
+          float warm248 = 1.0-.37*roof248-.07*max(bridge249,gate249)+.105*lamp248*bay248;
+          outgoingLight *= mix(vec3(1.),vec3(1.13,1.02,.91),roof248)*warm248*ao248;
+          #include <opaque_fragment>
+        `);
+      };
+    }
+  }
+
 if (n.startsWith('M_Food219_')) {
     if (n.endsWith('_Glass')) {
       m.transparent = true; m.depthWrite = false; m.opacity = .16;
@@ -863,6 +942,12 @@ if (n.startsWith('M_Food219_')) {
   } else if (n.startsWith('M_Choi210_')) {
     m.emissive.copy(m.color); m.emissiveMap = m.map;
     m.emissiveIntensity = /Pillar|Precast/.test(n) ? .07 : /Gold|Print/.test(n) ? .38 : .22;
+  } else if (n.startsWith('M_Room254_')) {
+    // Modest bounce inside the separated rooms and underneath the ramp.
+    m.emissive.copy(m.color);
+    m.emissiveMap = m.map;
+    m.emissiveIntensity = /Light/.test(n) ? 1.5 : /Board/.test(n) ? .12 : /Ash|Linen/.test(n) ? .38 : .27;
+    if (m.map) m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   } else if (n === 'M_Sky209_WhiteLED') {
     m.emissive.setHex(0xfff5e7); m.emissiveIntensity = 2.2;
     mesh.castShadow = false;
@@ -912,6 +997,25 @@ if (n.startsWith('M_Food219_')) {
     m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true;
     mesh.castShadow = false;
   }
+  // Keep the full silicone lattice close up. Past the subpixel threshold, integrate
+  // its measured coverage into the LED colour to avoid aliasing across the field.
+  if (n === 'M_Wall256_Silicone' || n === 'M_Wall256_Pixels') {
+    const wire = n === 'M_Wall256_Silicone';
+    mesh.castShadow = false;
+    if (wire) {
+      m.transparent = true;
+      m.depthWrite = false;
+      m.side = THREE.FrontSide;
+    }
+    m.customProgramCacheKey = () => wire ? 'lf256-guard' : 'lf256-led';
+    m.onBeforeCompile = shader => {
+      const code = wire
+        ? 'diffuseColor.a *= 1.0 - lfFar;'
+        : 'outgoingLight = mix(outgoingLight, outgoingLight * .8502 + vec3(.004,.006,.005), lfFar);';
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+        'float lfFar = smoothstep(4.6, 15.0, length(vViewPosition));\n' + code + '\n#include <opaque_fragment>');
+    };
+  }
   if (/^M_Logo_(BigBoard|Backstop_LED|LineScore413)/.test(n) && m.map) {
     m.emissiveMap = m.map; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.9;
   } else if (n === 'M_LED_Ribbon' || n === 'M_Light_Panel' || n === 'M_LineScore_Led' || n === 'M_Clock_Orange' || n === 'M_Facade_PinkLight') {
@@ -941,17 +1045,17 @@ if (n.startsWith('M_Food219_')) {
 }
 
 const SKY_DOOR_DATA = [
-  ["R18",25.732758,-85.342941,-0.550695,-0.834707,25.333664,-85.058075],
-  ["R17",21.480503,-82.537514,-0.550699,-0.834704,21.081411,-82.252647],
-  ["R16",17.228243,-79.732086,-0.550699,-0.834704,16.829151,-79.44722],
-  ["R15",12.975988,-76.926651,-0.550693,-0.834708,12.576894,-76.641792],
-  ["R14",8.723742,-74.121223,-0.550694,-0.834707,8.324648,-73.836365],
-  ["R13",4.471478,-71.315788,-0.550695,-0.834707,4.072384,-71.030922],
-  ["R12",0.219232,-68.510368,-0.550693,-0.834708,-0.179862,-68.22551],
-  ["R11",-4.033035,-65.704926,-0.550694,-0.834707,-4.432129,-65.420067],
-  ["R10",-8.285291,-62.899502,-0.5507,-0.834703,-8.684383,-62.614632],
-  ["R9",-12.537546,-60.094078,-0.550693,-0.834708,-12.936641,-59.809212],
-  ["R8",-16.791077,-57.2878,-0.550694,-0.834707,-17.19017,-57.002934],
+  ["R18",17.622295,-79.992052,-0.550695,-0.834707,17.223201,-79.707186],
+  ["R17",14.128866,-77.687261,-0.550699,-0.834704,13.729774,-77.402394],
+  ["R16",10.635432,-75.38247,-0.550699,-0.834704,10.23634,-75.097604],
+  ["R15",7.142003,-73.077671,-0.550693,-0.834708,6.742909,-72.792812],
+  ["R14",3.648581,-70.772879,-0.550694,-0.834707,3.249487,-70.488021],
+  ["R13",0.155145,-68.468081,-0.550695,-0.834707,-0.243949,-68.183215],
+  ["R12",-3.338278,-66.163296,-0.550693,-0.834708,-3.737372,-65.878438],
+  ["R11",-6.831716,-63.858492,-0.550694,-0.834707,-7.23081,-63.573633],
+  ["R10",-10.325147,-61.553704,-0.5507,-0.834703,-10.724239,-61.268834],
+  ["R9",-13.818577,-59.248916,-0.550693,-0.834708,-14.217672,-58.96405],
+  ["R8",-17.313054,-56.943425,-0.550694,-0.834707,-17.712147,-56.658559],
   ["R7",-21.259075,-54.82835,-0.397473,-0.917614,-21.701551,-54.617069],
   ["R6",-26.028648,-52.86021,-0.405466,-0.91411,-26.469265,-52.645081],
   ["R5",-30.955099,-49.971367,-0.556504,-0.830845,-31.352196,-49.683727],
@@ -968,17 +1072,17 @@ const SKY_DOOR_DATA = [
   ["L5",-30.841696,50.048611,-0.556808,0.830641,-30.424658,50.306496],
   ["L6",-25.8901,52.920662,-0.402004,0.915638,-25.434202,53.101162],
   ["L7",-21.126003,54.886295,-0.40019,0.916432,-20.669748,55.065895],
-  ["L8",-16.667015,57.369652,-0.550694,0.834707,-16.248096,57.624466],
-  ["L9",-12.414751,60.175083,-0.550694,0.834707,-11.995832,60.429897],
-  ["L10",-8.162486,62.980522,-0.550699,0.834704,-7.743568,63.23534],
-  ["L11",-3.910243,65.785942,-0.550693,0.834708,-3.491324,66.040756],
-  ["L12",0.342012,68.59137,-0.5507,0.834704,0.760929,68.846191],
-  ["L13",4.594275,71.396812,-0.550694,0.834707,5.013194,71.651627],
-  ["L14",8.846536,74.202232,-0.550692,0.834708,9.265455,74.457047],
-  ["L15",13.098789,77.007668,-0.550694,0.834707,13.517708,77.262482],
-  ["L16",17.351042,79.813103,-0.550699,0.834704,17.769958,80.067924],
-  ["L17",21.603298,82.61853,-0.550694,0.834707,22.022217,82.873344],
-  ["L18",25.855587,85.423981,-0.550694,0.834707,26.274506,85.678795],
+  ["L8",-16.903559,57.213593,-0.550694,0.834707,-16.48464,57.468407],
+  ["L9",-13.410122,59.518388,-0.550694,0.834707,-12.991203,59.773202],
+  ["L10",-9.916686,61.823191,-0.550699,0.834704,-9.497768,62.078009],
+  ["L11",-6.423267,64.127977,-0.550693,0.834708,-6.004348,64.382791],
+  ["L12",-2.929839,66.43277,-0.5507,0.834704,-2.510922,66.687591],
+  ["L13",0.563595,68.737576,-0.550694,0.834707,0.982514,68.992391],
+  ["L14",4.05703,71.042361,-0.550692,0.834708,4.475949,71.297176],
+  ["L15",7.550456,73.347162,-0.550694,0.834707,7.969375,73.601976],
+  ["L16",11.043882,75.651962,-0.550699,0.834704,11.462798,75.906783],
+  ["L17",14.537312,77.956754,-0.550694,0.834707,14.956231,78.211568],
+  ["L18",18.030768,80.261567,-0.550694,0.834707,18.449687,80.516381],
 ];
 // 3F suite entries use the same hinge coordinates (in metres) as the Blender model.
 const galleryDoors = [];
@@ -1059,6 +1163,8 @@ function showPhotoStop(x, y, z, yaw, pitch, title) {
   setView(fromBlender(x, y, z), yaw, pitch);
   writeHash(true); offerLift(); toast(title);
 }
+$('dugout1B').addEventListener('click', () => showPhotoStop(3.76752, -28.59572, 0.92, 147.8581, -4.79758, '1루 홈 덕아웃'));
+$('dugout3B').addEventListener('click', () => showPhotoStop(-6.90568, 21.53009, 0.93, 34.56069, -5.7967, '3루 원정 덕아웃'));
 $('lf229fr3').addEventListener('click', () => showPhotoStop(36.56004, 46.49275, 2.2, 113.0228, -13.0308, '3루 프렌들리존 입구'));
 $('lf229top').addEventListener('click', () => showPhotoStop(27.80854, 62.16364, 9.36, -59.61898, -29.03519, '31B·118B 계단'));
 $('lf230rim').addEventListener('click', () => showPhotoStop(64.96734, 78.41279, 9.36, -58.81802, -32.50246, '115B 끝계단'));
@@ -2775,7 +2881,8 @@ function indexMotionDetails() {
     const name = o.parent.name + ' ' + o.name;
     let range;
     const hall = /SM_Hall\d+_/.test(name);
-    if (/Seat_Number/.test(o.material.name)) range = 0;
+    if (o.material.name === 'M_Wall256_Silicone') range = 16;
+    else if (/Seat_Number/.test(o.material.name)) range = 0;
     else if (hall) range = 42;
     else if (/Fastener|_Joint$|_ShellEdge$|_Lip$|_Bolt|^M_FR[13]_(Trim|Cast|Steel)$/.test(o.material.name)) range = 18;
     else if (/SM_Int_\w+Text|SM_Sky_\w*(Text|Labels)|Numbers/.test(name)) range = 35;
@@ -2815,6 +2922,10 @@ function updateDetail() {
     : lite ? (preview ? 3 : 6) : (preview ? 5 : 9);
   for (const update of seatBatches) update(camera.position, viewFrustum, range, shadow);
   for (const { mesh, box, range, hall } of motionDetails) {
+    if (mesh.material.name === 'M_Wall256_Silicone') {
+      mesh.layers.set(box.distanceToPoint(camera.position) < range ? 0 : 1);
+      continue;
+    }
     const cull = preview || (lite && sunState.quality === 'low' && range > 0);
     const show = !cull || shadow || (
       (!hall || camera.position.y < box.max.y + 10) &&
@@ -2869,7 +2980,7 @@ async function saveAsset(cache, key, data, tag) {
 }
 
 async function loadAll() {
-  const response = await fetch('models/manifest.json', { cache: 'no-cache' });
+  const response = await fetch('models/manifest.json' + new URL(import.meta.url).search, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`models/manifest.json HTTP ${response.status}`);
   manifest = await response.json();
   $('ver').textContent = manifest.version;
@@ -2978,6 +3089,17 @@ async function loadAll() {
     const parasols = g.getObjectByName('SM_BBQ167_ParasolStudy');
     if (parasols) parasols.visible = params.get('parasol') === '1';
     if (f.name === 'Details') addThirdBaseGuard(g);
+    if (f.name === 'Exterior' && g.getObjectByName('SM_Left253_GreenFence')) addWalkGuard(g, 'Left253FenceGuard', [[[5975.306,10521.851,775.6,1009.6],[6155.888,10604.03,775.6,1009.6],[6336.495,10686.195,775.6,1009.6],[6530.861,10754.018,775.6,1009.6],[6726.898,10820.091,775.6,1009.6],[6936.647,10868.764,775.6,1009.6],[7147.678,10909.019,775.6,1009.6],[7359.463,10932.7,775.6,1009.6],[7564.822,10939.357,775.6,1009.6],[7780.061,10912.273,775.6,1009.6],[7993.739,10875.246,775.6,1009.6],[8203.826,10834.444,775.6,1009.6],[8412.682,10787.625,775.6,1009.6],[8620.973,10738.054,775.6,1009.6],[8827.393,10680.735,775.6,1009.6],[9033.295,10621.443,775.6,1009.6],[9237.163,10554.865,775.6,1009.6],[9440.029,10485.137,775.6,1009.6],[9641.286,10410.344,775.6,1009.6],[9840.678,10330.344,775.6,1009.6],[10039.067,10247.543,775.6,1009.6],[10234.538,10157.469,775.6,1009.6],[10429.01,10065.108,775.6,1009.6],[10620.9,9966.972,775.6,1009.6],[10810.788,9864.806,775.6,1009.6],[10999.053,9759.374,775.6,1009.6],[11183.891,9647.718,775.6,1009.6],[11367.323,9533.678,775.6,1009.6],[11547.615,9414.474,775.6,1009.6],[11725.323,9291.412,776.868,1010.868],[11901.292,9165.754,784.668,1018.668],[12072.861,9034.093,799.468,1033.468],[12242.61,8900.14,816.703,1050.703],[12409.375,8762.445,833.937,1067.937],[12572.455,8620.475,851.172,1085.172],[12733.525,8476.243,868.407,1102.407],[12890.533,8327.618,885.642,1119.642],[13074.786,8208.34,902.876,1136.876],[13277.306,8108.714,920.111,1154.111],[13504.131,8031.793,937.346,1171.346],[13717.767,7938.223,954.581,1188.581],[13909.193,7816.63,971.815,1205.815],[13989.879,7606.106,989.05,1223.05],[14036.301,7369.801,1006.285,1240.285],[14050.476,7259.135,1014.197,1248.197],[14064.648,7148.471,1022.109,1256.109],[14163.011,6924.619,1039.437,1273.437],[14325.684,6718.456,1056.765,1290.765],[14480.438,6527.378,1074.093,1308.093],[14633.618,6339.305,1091.421,1325.421]]]);
+    // 우측 외야 일체형 탁자와 벤치. 계단보다 낮은 좌판 아래로 통과하지 않도록 한다.
+    if (f.name === 'Exterior' && g.getObjectByName('SM_Edge252_Tables')) {
+      addWalkGuard(g, 'Edge252TableGuard', [
+        [[15239.395,-6393.35,1153.5,1230.5],[15335.919,-6219.326,1153.5,1230.5],[15485.458,-6302.269,1153.5,1230.5],[15388.934,-6476.292,1153.5,1230.5],[15239.395,-6393.35,1153.5,1230.5]],
+        [[15447.96,-6015.334,1153.5,1230.5],[15546.919,-5842.684,1153.5,1230.5],[15695.277,-5927.719,1153.5,1230.5],[15596.318,-6100.369,1153.5,1230.5],[15447.96,-6015.334,1153.5,1230.5]],
+        [[15652.914,-5633.373,1153.5,1230.5],[15736.597,-5452.822,1153.5,1230.5],[15891.742,-5524.73,1153.5,1230.5],[15808.06,-5705.28,1153.5,1230.5],[15652.914,-5633.373,1153.5,1230.5]],
+        [[15942.825,-4993.934,1153.5,1230.5],[16025.174,-4812.772,1153.5,1230.5],[16180.844,-4883.536,1153.5,1230.5],[16098.495,-5064.697,1153.5,1230.5],[15942.825,-4993.934,1153.5,1230.5]],
+        [[16094.832,-4633.298,1153.5,1230.5],[16162.044,-4445.992,1153.5,1230.5],[16322.997,-4503.746,1153.5,1230.5],[16255.785,-4691.052,1153.5,1230.5],[16094.832,-4633.298,1153.5,1230.5]]
+      ]);
+    }
     root.add(g);
     layers[f.name] = g;
   }
@@ -3738,6 +3860,19 @@ function updateSpeed() {
   $('speedVal').textContent = `${state.speed < 10 ? state.speed.toFixed(1) : Math.round(state.speed)} m/s`;
 }
 $('speed').addEventListener('input', updateSpeed);
+// Walk-in points along the first-base exterior, in Blender metres.
+for (const [id, x, y, yaw, pitch] of [
+  ['ticket1B', 44, -105.7, 123, 2],
+  ['starGate', -35.95, -65.52, 22, 5],
+  ['gateThree', -79.65, -15.25, 3, 6],
+  ['skyGate', -80.4, -2.5, 15, 7],
+]) {
+  $(id).addEventListener('click', async () => {
+    closePanelIfNarrow();
+    await setMode('walk', true, {pos: [x, y, 9.39], yaw, pitch});
+    writeHash(true);
+  });
+}
 $('dodramStart').addEventListener('click', async () => {
   closePanelIfNarrow();
   await setMode('walk', true, DODRAM);
