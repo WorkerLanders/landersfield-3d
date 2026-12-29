@@ -1,7 +1,7 @@
 {
  "version": "v262",
  "blend": "landers_v262_turn.blend",
- "generated": "2026-12-29 15:56",
+ "generated": "2026-12-29 16:02",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -5238,9 +5238,9 @@
    "gzip": 16598561
   },
   "models/mobile/Entrances.glb": {
-   "tag": "1c9dd044259eb77a",
-   "bytes": 17626480,
-   "gzip": 13303536
+   "tag": "53a049322885b040",
+   "bytes": 17831916,
+   "gzip": 13487139
   },
   "models/mobile/Exterior.glb": {
    "tag": "0ac892cb1baf8116",
@@ -5374,9 +5374,9 @@
    "name": "Entrances",
    "file": "mobile/Entrances.glb",
    "source": "49557d6cad84f9f0",
-   "recipe": "be36540cd9d3212e",
-   "bytes": 17626480,
-   "tris": 1980820
+   "recipe": "5f95bbb17a480e56",
+   "bytes": 17831916,
+   "tris": 1988384
   }
  ]
 }
