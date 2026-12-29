@@ -1154,6 +1154,7 @@ function rideLift() {
 liftAction.addEventListener('click', rideLift);
 $('sky1').addEventListener('click', () => goSky(-60.60, -1.32, 9.36, 90, '스카이박스 게이트 · 1층'));
 $('sky3').addEventListener('click', () => goSky(-52.14, -1.42, 18.312, 180, '스카이박스 · 3층'));
+$('hall309').addEventListener('click', () => goSky(-61.64, -9.53, 22.80, 91.56, '4층 중앙 통로 · 309번 앞'));
 
 
 // Left-field photo stops. The 112B view is above the bullpen.

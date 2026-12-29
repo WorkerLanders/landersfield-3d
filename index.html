@@ -111,6 +111,7 @@
   #skyLinks, #choiLinks, #alohaLinks { margin-top: 10px; }
   #dugoutLinks button + button,
   #skyLinks button + button, #choiLinks button + button, #alohaLinks button + button { border-left: 1px solid var(--line); }
+  #skyLinks #hall309 { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
   #skyLift { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(16%, 106px);
     border-radius: 24px; background: var(--accent); color: #fff; font-weight: 600; padding: 12px 18px;
     white-space: nowrap; box-shadow: 0 4px 18px #0005; }
@@ -277,6 +278,7 @@
     <div class="seg" id="skyLinks">
       <button type="button" id="sky1">1층 승강기</button>
       <button type="button" id="sky3">3층 스카이박스</button>
+      <button type="button" id="hall309">4층 중앙 통로</button>
     </div>
     <div class="seg" id="choiLinks">
       <button type="button" id="locker207">207B 최정존</button>
@@ -489,7 +491,7 @@
   document.getElementById('loadRetry').onclick = () => location.reload();
 </script>
 <script type="module">
-  import('./main.js?v=v263-lobby').catch(window.showViewerError);
+  import('./main.js?v=v264-landing').catch(window.showViewerError);
 </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
- "version": "v263",
- "blend": "landers_v263_lobby.blend",
- "generated": "2026-12-29 16:44",
+ "version": "v264",
+ "blend": "landers_v264_landing.blend",
+ "generated": "2026-12-29 17:16",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -56,8 +56,8 @@
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 34459336,
-   "tris": 2988425,
+   "bytes": 35612936,
+   "tris": 2989483,
    "objects": 261
   }
  ],
@@ -4848,9 +4848,9 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "4702b3576c1dc13b",
+   "tag": "9416f629d4a318b2",
    "bytes": 493702,
-   "gzip": 154781
+   "gzip": 154780
   },
   "models/Details.glb": {
    "tag": "4a7435ddc6671173",
@@ -4885,9 +4885,9 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "11e533bc9f2d1312",
-   "bytes": 34459336,
-   "gzip": 27443600
+   "tag": "2542aa95db2f397c",
+   "bytes": 35612936,
+   "gzip": 28509744
   },
   "models/Exterior.glb": {
    "tag": "c1b257c9fd41c8ff",
@@ -5238,9 +5238,9 @@
    "gzip": 16598561
   },
   "models/mobile/Entrances.glb": {
-   "tag": "492df26339f16d3c",
-   "bytes": 18344244,
-   "gzip": 13970543
+   "tag": "1d9c305997940ebb",
+   "bytes": 18637656,
+   "gzip": 14238995
   },
   "models/mobile/Exterior.glb": {
    "tag": "0ac892cb1baf8116",
@@ -5373,10 +5373,10 @@
   {
    "name": "Entrances",
    "file": "mobile/Entrances.glb",
-   "source": "11e533bc9f2d1312",
+   "source": "2542aa95db2f397c",
    "recipe": "00523e480c67c76b",
-   "bytes": 18344244,
-   "tris": 1991291
+   "bytes": 18637656,
+   "tris": 1992349
   }
  ]
 }
