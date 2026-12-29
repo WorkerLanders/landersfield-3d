@@ -1121,8 +1121,8 @@ function updateGalleryDoors(p, dt) {
 const liftAction = $('skyLift');
 function skyLobby(p, yaw) {
   const x = p.x, y = -p.z;
-  if (p.y > 8.15 && p.y < 10.1 && Math.abs(x + 52.51) < 1.17 &&
-      y > -.1 && y < 2.76 && Math.sin(yaw) > .26) return 1;
+  if (p.y > 8.15 && p.y < 10.1 && Math.abs(x + 60.60) < 1.42 &&
+      y > -2.10 && y < .86 && Math.sin(yaw) > .26) return 1;
   if (p.y > 17.15 && p.y < 19.1 && x < -51.71 && x > -53.86 &&
       Math.abs(y) < 2.60 && Math.cos(yaw) < -.26) return 3;
   return 0;
@@ -1149,10 +1149,10 @@ function goSky(x, y, h, yaw, label) {
 function rideLift() {
   const floor = skyLobby(state.pos, state.yaw);
   if (floor === 1) goSky(-52.75, -1.40, 18.312, 72, '3층 · 스카이박스');
-  if (floor === 3) goSky(-52.51, 1.42, 9.36, -92, '1층 · 스카이박스 게이트');
+  if (floor === 3) goSky(-60.60, -.71, 9.36, -92, '1층 · 스카이박스 게이트');
 }
 liftAction.addEventListener('click', rideLift);
-$('sky1').addEventListener('click', () => goSky(-52.44, .30, 9.36, 92, '스카이박스 게이트 · 1층'));
+$('sky1').addEventListener('click', () => goSky(-60.60, -1.32, 9.36, 90, '스카이박스 게이트 · 1층'));
 $('sky3').addEventListener('click', () => goSky(-52.14, -1.42, 18.312, 180, '스카이박스 · 3층'));
 
 
