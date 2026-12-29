@@ -1,7 +1,7 @@
 {
- "version": "v258",
- "blend": "landers_v258_depth.blend",
- "generated": "2026-12-29 08:23",
+ "version": "v259",
+ "blend": "landers_v259_rails.blend",
+ "generated": "2026-12-29 09:35",
  "units": "glTF 1 단위 = Blender 1 cm (보기에서 0.01배)",
  "files": [
   {
@@ -49,15 +49,15 @@
   {
    "name": "Exterior",
    "file": "Exterior.glb",
-   "bytes": 20000124,
-   "tris": 929278,
+   "bytes": 19963520,
+   "tris": 925702,
    "objects": 90
   },
   {
    "name": "Entrances",
    "file": "Entrances.glb",
-   "bytes": 32494968,
-   "tris": 2913894,
+   "bytes": 32646300,
+   "tris": 2973862,
    "objects": 261
   }
  ],
@@ -4848,7 +4848,7 @@
  },
  "assets": {
   "data/seats.json": {
-   "tag": "dcf4ea0933ee717d",
+   "tag": "3876f22ea82eb4be",
    "bytes": 493702,
    "gzip": 154780
   },
@@ -4885,14 +4885,14 @@
    "bytes": 988
   },
   "models/Entrances.glb": {
-   "tag": "3a33487c15931b55",
-   "bytes": 32494968,
-   "gzip": 25835093
+   "tag": "dd2d61e171d27e17",
+   "bytes": 32646300,
+   "gzip": 25957559
   },
   "models/Exterior.glb": {
-   "tag": "da98fc08a8cf385d",
-   "bytes": 20000124,
-   "gzip": 18394455
+   "tag": "fec4baf8536afb63",
+   "bytes": 19963520,
+   "gzip": 18364529
   },
   "models/Fence.glb": {
    "tag": "7c8e283793de7eee",
@@ -5238,14 +5238,14 @@
    "gzip": 16594931
   },
   "models/mobile/Entrances.glb": {
-   "tag": "38a74c3c7aa6f9c9",
-   "bytes": 17419344,
-   "gzip": 13041193
+   "tag": "8bac0cc84e95fd96",
+   "bytes": 17494500,
+   "gzip": 13125832
   },
   "models/mobile/Exterior.glb": {
-   "tag": "c7182ac106a328cc",
-   "bytes": 11241284,
-   "gzip": 9768703
+   "tag": "0ba0b525d4987d05",
+   "bytes": 11210300,
+   "gzip": 9743230
   },
   "models/mobile/Fence.glb": {
    "tag": "02284bc2c5f2681c",
@@ -5365,18 +5365,18 @@
   {
    "name": "Exterior",
    "file": "mobile/Exterior.glb",
-   "source": "da98fc08a8cf385d",
+   "source": "fec4baf8536afb63",
    "recipe": "be36540cd9d3212e",
-   "bytes": 11241284,
-   "tris": 878153
+   "bytes": 11210300,
+   "tris": 874577
   },
   {
    "name": "Entrances",
    "file": "mobile/Entrances.glb",
-   "source": "3a33487c15931b55",
+   "source": "dd2d61e171d27e17",
    "recipe": "be36540cd9d3212e",
-   "bytes": 17419344,
-   "tris": 1960686
+   "bytes": 17494500,
+   "tris": 1983682
   }
  ]
 }
